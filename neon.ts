@@ -1,20 +1,11 @@
 import { defineConfig } from "@neon/config/v1";
 
+const PERMANENT_BRANCHES = new Set(["staging"]);
+
 export default defineConfig({
-  // Declare your Neon services here
   auth: false,
-  // Branch policy: per-branch tuning
   branch: (branch) => {
-    if (branch.isDefault) {
-      // Default branch: no overrides, uses project defaults
-      return {};
-    }
-    if (!branch.exists) {
-      // New non-default branches: auto-expire
-      // Run `neon checkout <name>` to create a new branch with these settings
-      return { ttl: "7d" };
-    }
-    // Existing branch: no changes
-    return {};
+    if (branch.isDefault || PERMANENT_BRANCHES.has(branch.name) || branch.exists) return {};
+    return { ttl: "7d" };
   },
 });
