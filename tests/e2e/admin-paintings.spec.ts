@@ -95,3 +95,21 @@ test("shows photos in their real shape with their orientation", async ({ page })
   await photos.nth(2).getByRole("button", { name: "Remove" }).click();
   await expect(photos).toHaveCount(2);
 });
+
+test("the photo picker reacts to a chosen file and the page has no security-policy errors", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("pageerror", (error) => problems.push(error.message));
+  page.on("console", (message) => {
+    if (message.type() === "error" && /Content Security Policy/i.test(message.text())) problems.push(message.text());
+  });
+  const slug = `qa-painting-${run}-picker`;
+  await t.insertProductRow({ slug, title: `${title} picker`, category: "abstract", status: "draft" });
+  await page.goto(`/admin/paintings/${await t.productId(slug)}`);
+  await page.locator('input[type="file"]').setInputFiles({
+    name: "small-photo.jpg",
+    mimeType: "image/jpeg",
+    buffer: Buffer.alloc(150 * 1024, 1),
+  });
+  await expect(page.getByText(/^small-photo\.jpg: /)).toBeVisible({ timeout: 15_000 });
+  expect(problems).toEqual([]);
+});
