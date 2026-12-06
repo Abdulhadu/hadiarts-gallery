@@ -1,0 +1,66 @@
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { createTestDb, type TestDb } from "../helpers/test-db";
+
+const url = process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL;
+
+describe.skipIf(!url)("catalog repository (database)", () => {
+  let t: TestDb;
+
+  beforeAll(async () => {
+    t = await createTestDb(url!);
+    const portraits = await t.categoryId("painting", "portraits");
+    await t.insertProducts([
+      { slug: "t_one", title: "t_ One", categoryId: portraits, sortOrder: 1, status: "published", isFeatured: true },
+      { slug: "t_two", title: "t_ Two", categoryId: portraits, sortOrder: 2, status: "published" },
+      { slug: "t_three", title: "t_ Three", categoryId: portraits, sortOrder: 3, status: "published" },
+      { slug: "t_draft", title: "t_ Draft", categoryId: portraits, sortOrder: 4, status: "draft" },
+    ]);
+    await t.insertMedia("t_one", [
+      { cloudinaryId: "t_/one-detail", sortOrder: 2, kind: "detail" },
+      { cloudinaryId: "t_/one-main", sortOrder: 1, kind: "main" },
+    ]);
+  });
+
+  afterAll(async () => {
+    await t?.cleanup();
+  });
+
+  it("pages published paintings in sort order with keyset pagination and skips drafts", async () => {
+    const first = await t.repo.listPublished({ typeKey: "painting", categorySlug: "portraits", limit: 2 });
+    const tRows = first.filter((p) => p.slug.startsWith("t_"));
+    expect(tRows.map((p) => p.slug)).toEqual(["t_one", "t_two"]);
+    const last = first.at(-1)!;
+    const second = await t.repo.listPublished({
+      typeKey: "painting",
+      categorySlug: "portraits",
+      after: { sortOrder: last.sortOrder, id: last.id },
+      limit: 10,
+    });
+    expect(second.map((p) => p.slug)).toContain("t_three");
+    expect(second.map((p) => p.slug)).not.toContain("t_draft");
+  });
+
+  it("attaches the first image by sort order as the card image", async () => {
+    const rows = await t.repo.listPublished({ typeKey: "painting", categorySlug: "portraits", limit: 10 });
+    expect(rows.find((p) => p.slug === "t_one")?.media?.cloudinaryId).toBe("t_/one-main");
+    expect(rows.find((p) => p.slug === "t_two")?.media).toBeNull();
+  });
+
+  it("returns nothing for another category", async () => {
+    const rows = await t.repo.listPublished({ typeKey: "painting", categorySlug: "nature", limit: 10 });
+    expect(rows.some((p) => p.slug.startsWith("t_"))).toBe(false);
+  });
+
+  it("finds a published painting by slug with all images, and hides drafts", async () => {
+    const detail = await t.repo.findPublishedBySlug("t_one");
+    expect(detail?.categoryName).toBe("Portraits");
+    expect(detail?.media.map((m) => m.cloudinaryId)).toEqual(["t_/one-main", "t_/one-detail"]);
+    expect(await t.repo.findPublishedBySlug("t_draft")).toBeNull();
+  });
+
+  it("lists featured paintings", async () => {
+    const featured = await t.repo.listFeatured(6);
+    expect(featured.map((p) => p.slug)).toContain("t_one");
+    expect(featured.map((p) => p.slug)).not.toContain("t_two");
+  });
+});

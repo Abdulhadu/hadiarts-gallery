@@ -1,18 +1,12 @@
 import "server-only";
-import { neon } from "@neondatabase/serverless";
-import { drizzle } from "drizzle-orm/neon-http";
 import { requireEnv } from "@/lib/env";
-import * as schema from "./schema";
+import { connectDatabase, type Database } from "./connect";
 
-function createDb() {
-  return drizzle(neon(requireEnv("DATABASE_URL")), { schema, casing: "snake_case" });
-}
+let instance: Database | undefined;
 
-let instance: ReturnType<typeof createDb> | undefined;
-
-export function db() {
-  instance ??= createDb();
+export function db(): Database {
+  instance ??= connectDatabase(requireEnv("DATABASE_URL")).db;
   return instance;
 }
 
-export { schema };
+export type { Database };

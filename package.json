@@ -27,6 +27,7 @@
     "clsx": "^2.1.1",
     "drizzle-orm": "^0.45.4",
     "next": "15.5.29",
+    "pg": "^8.23.1",
     "pino": "^10.4.0",
     "react": "19.1.0",
     "react-dom": "19.1.0",
@@ -41,6 +42,7 @@
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@types/node": "^20",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@vitejs/plugin-react": "^6.3.1",
@@ -52,6 +54,7 @@
     "prettier-plugin-tailwindcss": "^0.8.1",
     "tailwindcss": "^4",
     "typescript": "^5",
+    "vite": "8.4.1",
     "vitest": "^5.1.2"
   },
   "packageManager": "pnpm@12.26.0",
