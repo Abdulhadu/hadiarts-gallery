@@ -3,7 +3,10 @@ import { AppError } from "@/lib/errors";
 
 export type Cursor = { sortOrder: number; id: string };
 
-const wire = z.object({ s: z.number().int(), i: z.uuid() });
+const INT4_MIN = -2_147_483_648;
+const INT4_MAX = 2_147_483_647;
+
+const wire = z.object({ s: z.number().int().min(INT4_MIN).max(INT4_MAX), i: z.uuid() });
 
 export function encodeCursor(cursor: Cursor): string {
   return Buffer.from(JSON.stringify({ s: cursor.sortOrder, i: cursor.id })).toString("base64url");

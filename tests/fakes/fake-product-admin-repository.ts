@@ -1,4 +1,4 @@
-import type { NewProductRow, ProductWriter } from "@/modules/catalog/product-admin-types";
+import type { NewProductRow, ProductUpdateRow, ProductWriter } from "@/modules/catalog/product-admin-types";
 
 export class FakeProductWriter implements ProductWriter {
   readonly rows = new Map<string, NewProductRow>();
@@ -16,11 +16,18 @@ export class FakeProductWriter implements ProductWriter {
     return { id };
   }
 
-  async update(id: string, row: NewProductRow): Promise<boolean> {
+  async update(id: string, row: ProductUpdateRow): Promise<{ slug: string } | null> {
     this.throwIfArmed();
-    if (!this.rows.has(id)) return false;
-    this.rows.set(id, row);
-    return true;
+    const existing = this.rows.get(id);
+    if (!existing) return null;
+    const { publishAt, slug, ...rest } = row;
+    const next: NewProductRow = {
+      ...rest,
+      slug: slug ?? existing.slug,
+      publishedAt: publishAt ? (existing.publishedAt ?? publishAt) : null,
+    };
+    this.rows.set(id, next);
+    return { slug: next.slug };
   }
 
   private throwIfArmed() {

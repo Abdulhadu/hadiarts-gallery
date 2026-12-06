@@ -26,3 +26,10 @@ describe("cursor", () => {
     expect(() => decodeCursor(wrong)).toThrowError(expect.objectContaining({ code: "VALIDATION" }));
   });
 });
+
+describe("cursor bounds", () => {
+  it("rejects a sort order outside the database integer range", () => {
+    const wrong = Buffer.from(JSON.stringify({ s: 3_000_000_000, i: id })).toString("base64url");
+    expect(() => decodeCursor(wrong)).toThrowError(expect.objectContaining({ code: "VALIDATION" }));
+  });
+});

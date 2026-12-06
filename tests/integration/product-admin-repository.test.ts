@@ -1,4 +1,6 @@
+import { eq } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { products } from "@/db/schema";
 import { createProductAdminRepository } from "@/modules/catalog/product-admin-repository";
 import { createProductAdminService } from "@/modules/catalog/product-admin-service";
 import type { NewProductRow } from "@/modules/catalog/product-admin-types";
@@ -17,7 +19,7 @@ describe.skipIf(!url)("product admin repository (database)", () => {
     row = {
       typeKey: "painting",
       categoryId: await t.categoryId("painting", "abstract"),
-      slug: "t_repo-write",
+      slug: t.slug("repo-write"),
       title: "t_ Repo write",
       summary: null,
       story: null,
@@ -38,8 +40,8 @@ describe.skipIf(!url)("product admin repository (database)", () => {
 
   it("inserts, reports the slug as taken, and frees it for the same product", async () => {
     const { id } = await repo.insert(row);
-    expect(await repo.slugExists("t_repo-write")).toBe(true);
-    expect(await repo.slugExists("t_repo-write", id)).toBe(false);
+    expect(await repo.slugExists(t.slug("repo-write"))).toBe(true);
+    expect(await repo.slugExists(t.slug("repo-write"), id)).toBe(false);
   });
 
   it("lets the unique index reject a duplicate slug with code 23505", async () => {
@@ -50,14 +52,14 @@ describe.skipIf(!url)("product admin repository (database)", () => {
   });
 
   it("maps a real duplicate-slug race to CONFLICT through the service", async () => {
-    await repo.insert({ ...row, slug: "t-qa-race" });
+    await repo.insert({ ...row, slug: `${t.qaPrefix}race` });
     const racing = { ...repo, slugExists: async () => false };
     const service = createProductAdminService(racing);
     const input = {
       typeKey: "painting",
       categoryId: row.categoryId,
       title: "t_ Race",
-      slug: "t-qa-race",
+      slug: `${t.qaPrefix}race`,
       attributes: row.attributes,
     };
     const result = await service.createProduct(input);
@@ -66,13 +68,26 @@ describe.skipIf(!url)("product admin repository (database)", () => {
   });
 
   it("updates an existing product and returns false for a missing one", async () => {
-    const { id } = await repo.insert({ ...row, slug: "t_repo-update" });
-    expect(await repo.update(id, { ...row, slug: "t_repo-update", title: "t_ Updated" })).toBe(true);
-    expect(await repo.update("22222222-2222-4222-8222-222222222222", row)).toBe(false);
+    const { id } = await repo.insert({ ...row, slug: t.slug("repo-update") });
+    const { publishedAt: _publishedAt, ...base } = row;
+    const update = { ...base, slug: t.slug("repo-update"), title: "t_ Updated", publishAt: null };
+    expect(await repo.update(id, update)).toEqual({ slug: t.slug("repo-update") });
+    expect(await repo.update("22222222-2222-4222-8222-222222222222", update)).toBeNull();
+  });
+
+  it("keeps the slug and first publish date across later edits", async () => {
+    const first = new Date("2026-01-01T00:00:00Z");
+    const { id } = await repo.insert({ ...row, slug: t.slug("keep"), status: "published", publishedAt: first });
+    const { slug: _slug, publishedAt: _publishedAt, ...base } = row;
+    const saved = await repo.update(id, { ...base, title: "t_ Renamed", status: "published", publishAt: new Date() });
+    expect(saved?.slug).toBe(t.slug("keep"));
+    const [stored] = await t.db.select().from(products).where(eq(products.id, id));
+    expect(stored?.publishedAt?.toISOString()).toBe(first.toISOString());
+    expect(stored?.title).toBe("t_ Renamed");
   });
 
   it("refuses a category that belongs to another product type", async () => {
-    await expect(repo.insert({ ...row, slug: "t_wrong-type", typeKey: "crochet" })).rejects.toMatchObject({
+    await expect(repo.insert({ ...row, slug: t.slug("wrong-type"), typeKey: "crochet" })).rejects.toMatchObject({
       code: "VALIDATION",
     });
   });

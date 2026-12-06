@@ -18,11 +18,13 @@ Mirrors the milestones in the Claude Doc "HadiArts Gallery - Website Plan" (http
 ## Blockers
 
 - GitHub repo not created yet: run `scripts/setup-remote.ps1` (or connect GitHub to the Claude session)
-- Neon connection strings: install pnpm on Windows, rerun `neon init`, then add a `staging` branch
+- Neon connection strings: run `pnpm install`, then `neon init`, then `npx neon@latest checkout staging`
 - Rate limiting (Upstash) deferred by Hadi; public forms rely on Turnstile until it is added
 
 ## Change log
 
-| Date       | Change                                                                                                              |
-| ---------- | ------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-06 | M1 code, M2 design system and home page, M3 schema, migrations and product type registry built and verified locally |
+| Date       | Change                                                                                                                |
+| ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-06 | M3: catalog read and write services, admin sign-in with magic link and /admin guard; README quick start; `pnpm check` |
+| 2026-12-06 | Full Resend key added; rate limiting (Upstash) deferred; pnpm 12 build approval fixed (`allowBuilds`)                 |
+| 2026-12-06 | M1 code, M2 design system and home page, M3 schema, migrations and product type registry built and verified locally   |

@@ -1,5 +1,5 @@
+import { randomUUID } from "node:crypto";
 import { and, eq, inArray, like, or } from "drizzle-orm";
-import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { connectDatabase, type Database } from "@/db/connect";
 import { categories, productMedia, products, productTypes } from "@/db/schema";
 import { createCatalogRepository } from "@/modules/catalog/catalog-repository";
@@ -15,9 +15,13 @@ type ProductSeed = {
 
 type MediaSeed = { cloudinaryId: string; sortOrder: number; kind: "main" | "detail" };
 
+const TEST_SORT_BASE = -2_000_000_000;
+
 export async function createTestDb(url: string) {
   const { db, close } = connectDatabase(url);
-  if (!url.includes(".neon.tech")) await migrate(db as never, { migrationsFolder: "./drizzle" });
+  const runId = randomUUID().slice(0, 8);
+  const prefix = `t_${runId}_`;
+  const qaPrefix = `t-qa-${runId}-`;
 
   const typeIds = new Map<string, string>();
   async function typeId(key: string): Promise<string> {
@@ -32,6 +36,8 @@ export async function createTestDb(url: string) {
   return {
     db,
     repo: createCatalogRepository(db),
+    qaPrefix,
+    slug: (name: string) => `${prefix}${name}`,
 
     async categoryId(typeKey: string, slug: string): Promise<string> {
       const [row] = await db
@@ -47,6 +53,7 @@ export async function createTestDb(url: string) {
       await db.insert(products).values(
         seeds.map((s) => ({
           ...s,
+          sortOrder: TEST_SORT_BASE + s.sortOrder,
           productTypeId: painting,
           isFeatured: s.isFeatured ?? false,
           publishedAt: s.status === "published" ? new Date() : null,
@@ -67,7 +74,7 @@ export async function createTestDb(url: string) {
       const rows = await db
         .select({ id: products.id })
         .from(products)
-        .where(or(like(products.slug, "t\\_%"), like(products.slug, "t-qa-%")));
+        .where(or(like(products.slug, `${prefix.replaceAll("_", "\\_")}%`), like(products.slug, `${qaPrefix}%`)));
       if (rows.length)
         await db.delete(products).where(
           inArray(

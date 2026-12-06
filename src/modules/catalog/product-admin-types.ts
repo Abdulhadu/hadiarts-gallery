@@ -22,5 +22,10 @@ export type NewProductRow = {
 export interface ProductWriter {
   slugExists(slug: string, exceptId?: string): Promise<boolean>;
   insert(row: NewProductRow): Promise<{ id: string }>;
-  update(id: string, row: NewProductRow): Promise<boolean>;
+  update(id: string, row: ProductUpdateRow): Promise<{ slug: string } | null>;
 }
+
+export type ProductUpdateRow = Omit<NewProductRow, "slug" | "publishedAt"> & {
+  slug?: string;
+  publishAt: Date | null;
+};

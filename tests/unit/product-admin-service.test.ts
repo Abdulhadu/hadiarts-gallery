@@ -99,6 +99,36 @@ describe("updateProduct", () => {
     expect(repo.rows.get(created.data.id)?.summary).toBe("New");
   });
 
+  it("keeps the stored slug when an edit renames the title but sends no slug", async () => {
+    const created = await service.createProduct(valid);
+    if (!created.ok) throw new Error("setup failed");
+    const result = await service.updateProduct(created.data.id, { ...valid, title: "A new title" });
+    expect(result.ok && result.data.slug).toBe("mere-child");
+    expect(repo.rows.get(created.data.id)?.slug).toBe("mere-child");
+  });
+
+  it("changes the slug only when one is sent", async () => {
+    const created = await service.createProduct(valid);
+    if (!created.ok) throw new Error("setup failed");
+    const result = await service.updateProduct(created.data.id, { ...valid, slug: "Fresh Slug" });
+    expect(result.ok && result.data.slug).toBe("fresh-slug");
+  });
+
+  it("keeps the first publish date when a published painting is edited again", async () => {
+    const created = await service.createProduct({ ...valid, status: "published" });
+    if (!created.ok) throw new Error("setup failed");
+    const later = createProductAdminService(repo, () => new Date("2027-03-01T00:00:00Z"));
+    await later.updateProduct(created.data.id, { ...valid, status: "published", summary: "Typo fixed" });
+    expect(repo.rows.get(created.data.id)?.publishedAt).toEqual(now);
+  });
+
+  it("clears the publish date when a painting goes back to draft", async () => {
+    const created = await service.createProduct({ ...valid, status: "published" });
+    if (!created.ok) throw new Error("setup failed");
+    await service.updateProduct(created.data.id, { ...valid, status: "draft" });
+    expect(repo.rows.get(created.data.id)?.publishedAt).toBeNull();
+  });
+
   it("returns NOT_FOUND for a missing product", async () => {
     expectCode(await service.updateProduct("22222222-2222-4222-8222-222222222222", valid), "NOT_FOUND");
   });

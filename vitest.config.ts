@@ -15,6 +15,7 @@ export default defineConfig({
     environment: "jsdom",
     env: loadEnv("test", process.cwd(), ""),
     setupFiles: ["./tests/setup.ts"],
+    globalSetup: ["./tests/global-setup.ts"],
     include: ["tests/unit/**/*.test.{ts,tsx}", "tests/integration/**/*.test.{ts,tsx}"],
   },
 });

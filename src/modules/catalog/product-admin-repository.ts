@@ -1,11 +1,11 @@
-import { and, eq, ne } from "drizzle-orm";
+import { and, eq, ne, sql } from "drizzle-orm";
 import type { Database } from "@/db/connect";
 import { categories, products, productTypes } from "@/db/schema";
 import { AppError } from "@/lib/errors";
-import type { NewProductRow, ProductWriter } from "./product-admin-types";
+import type { NewProductRow, ProductUpdateRow, ProductWriter } from "./product-admin-types";
 
 export function createProductAdminRepository(db: Database): ProductWriter {
-  async function resolveTypeId(row: NewProductRow): Promise<string> {
+  async function resolveTypeId(row: Pick<NewProductRow, "categoryId" | "typeKey">): Promise<string> {
     const [match] = await db
       .select({ typeId: productTypes.id })
       .from(categories)
@@ -16,9 +16,21 @@ export function createProductAdminRepository(db: Database): ProductWriter {
     return match.typeId;
   }
 
-  function columns(row: NewProductRow, productTypeId: string) {
-    const { typeKey: _typeKey, ...rest } = row;
-    return { ...rest, productTypeId };
+  function editable(row: ProductUpdateRow | NewProductRow, productTypeId: string) {
+    return {
+      productTypeId,
+      categoryId: row.categoryId,
+      title: row.title,
+      summary: row.summary,
+      story: row.story,
+      status: row.status,
+      availability: row.availability,
+      priceCents: row.priceCents,
+      currency: row.currency,
+      attributes: row.attributes,
+      isFeatured: row.isFeatured,
+      sortOrder: row.sortOrder,
+    };
   }
 
   return {
@@ -33,19 +45,26 @@ export function createProductAdminRepository(db: Database): ProductWriter {
 
     async insert(row: NewProductRow): Promise<{ id: string }> {
       const typeId = await resolveTypeId(row);
-      const [created] = await db.insert(products).values(columns(row, typeId)).returning({ id: products.id });
+      const [created] = await db
+        .insert(products)
+        .values({ ...editable(row, typeId), slug: row.slug, publishedAt: row.publishedAt })
+        .returning({ id: products.id });
       if (!created) throw new AppError("INTERNAL", "Insert returned no row");
       return created;
     },
 
-    async update(id: string, row: NewProductRow): Promise<boolean> {
+    async update(id: string, row: ProductUpdateRow): Promise<{ slug: string } | null> {
       const typeId = await resolveTypeId(row);
-      const updated = await db
+      const [updated] = await db
         .update(products)
-        .set(columns(row, typeId))
+        .set({
+          ...editable(row, typeId),
+          ...(row.slug ? { slug: row.slug } : {}),
+          publishedAt: row.publishAt ? sql`coalesce(${products.publishedAt}, ${row.publishAt})` : null,
+        })
         .where(eq(products.id, id))
-        .returning({ id: products.id });
-      return updated.length > 0;
+        .returning({ slug: products.slug });
+      return updated ?? null;
     },
   };
 }
