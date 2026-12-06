@@ -23,12 +23,12 @@ function upload(n: number, overrides: Record<string, unknown> = {}) {
 }
 
 let store: FakeMediaStore;
-let destroy: ReturnType<typeof vi.fn>;
+let destroy: ReturnType<typeof vi.fn<(cloudinaryId: string) => Promise<void>>>;
 let service: ReturnType<typeof createMediaService>;
 
 beforeEach(() => {
   store = new FakeMediaStore();
-  destroy = vi.fn().mockResolvedValue(undefined);
+  destroy = vi.fn<(cloudinaryId: string) => Promise<void>>().mockResolvedValue(undefined);
   service = createMediaService(store, { secret, destroy });
 });
 
