@@ -52,3 +52,28 @@ export function verifyUploadResponse(
 export function imageUrl(cloudName: string, publicId: string, width: number): string {
   return `https://res.cloudinary.com/${cloudName}/image/upload/c_limit,w_${width},q_auto,f_auto/${publicId}`;
 }
+
+type Fetcher = (url: string, init: { method: string; body: URLSearchParams }) => Promise<Response>;
+
+export async function destroyImage(
+  config: CloudinaryConfig,
+  publicId: string,
+  now: Date = new Date(),
+  fetcher: Fetcher = fetch,
+): Promise<void> {
+  const timestamp = Math.floor(now.getTime() / 1000);
+  const body = new URLSearchParams({
+    public_id: publicId,
+    timestamp: String(timestamp),
+    api_key: config.apiKey,
+    signature: signParams({ public_id: publicId, timestamp }, config.apiSecret),
+  });
+  const response = await fetcher(`https://api.cloudinary.com/v1_1/${config.cloudName}/image/destroy`, {
+    method: "POST",
+    body,
+  });
+  const payload = (await response.json().catch(() => ({}))) as { result?: string; error?: { message?: string } };
+  if (!response.ok || (payload.result !== "ok" && payload.result !== "not found")) {
+    throw new Error(payload.error?.message ?? `Cloudinary destroy failed with status ${response.status}`);
+  }
+}

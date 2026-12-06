@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createUploadSignature, imageUrl, signParams, verifyUploadResponse } from "@/lib/cloudinary";
+import { createUploadSignature, destroyImage, imageUrl, signParams, verifyUploadResponse } from "@/lib/cloudinary";
 
 describe("signParams", () => {
   it("matches Cloudinary's documented example", () => {
@@ -54,5 +54,31 @@ describe("imageUrl", () => {
     expect(imageUrl("demo", "hadiarts/paintings/abc", 800)).toBe(
       "https://res.cloudinary.com/demo/image/upload/c_limit,w_800,q_auto,f_auto/hadiarts/paintings/abc",
     );
+  });
+});
+
+describe("destroyImage", () => {
+  it("sends a signed destroy request and accepts 'ok' or 'not found'", async () => {
+    const calls: { url: string; body: URLSearchParams }[] = [];
+    const fetcher = async (url: string, init: { body: URLSearchParams }) => {
+      calls.push({ url, body: init.body });
+      return new Response(JSON.stringify({ result: "ok" }), { status: 200 });
+    };
+    const config = { cloudName: "demo", apiKey: "123", apiSecret: "secret" };
+    await destroyImage(config, "hadiarts/paintings/abc", new Date("2026-12-06T10:00:00Z"), fetcher);
+    expect(calls[0]?.url).toBe("https://api.cloudinary.com/v1_1/demo/image/destroy");
+    const body = calls[0]!.body;
+    expect(body.get("public_id")).toBe("hadiarts/paintings/abc");
+    expect(body.get("api_key")).toBe("123");
+    expect(body.get("signature")).toBe(
+      signParams({ public_id: "hadiarts/paintings/abc", timestamp: 1796551200 }, "secret"),
+    );
+  });
+
+  it("throws when Cloudinary reports an error", async () => {
+    const fetcher = async () =>
+      new Response(JSON.stringify({ error: { message: "Invalid Signature" } }), { status: 401 });
+    const config = { cloudName: "demo", apiKey: "123", apiSecret: "secret" };
+    await expect(destroyImage(config, "x", new Date(), fetcher)).rejects.toThrow("Invalid Signature");
   });
 });

@@ -26,6 +26,11 @@ jobs:
           --health-retries 10
     env:
       TEST_DATABASE_URL: postgres://postgres:postgres@localhost:5432/hadiarts_test
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/hadiarts_test
+      ADMIN_EMAIL: admin@example.test
+      CLOUDINARY_CLOUD_NAME: demo
+      CLOUDINARY_API_KEY: "000000000000000"
+      CLOUDINARY_API_SECRET: ci-only-cloudinary-secret
       NEXT_PUBLIC_SITE_URL: http://localhost:3100
       NEXT_PUBLIC_WHATSAPP_NUMBER: "923137707410"
       AUTH_SECRET: ci-only-auth-secret-not-used-in-production
