@@ -28,11 +28,10 @@ recognized, run `npm install -g pnpm@12.26.0` and open a new terminal.
    npx neon@latest checkout staging --create
    ```
    - `init` links the folder to the Neon project and writes a `.neon` file. It may open your browser to log in.
-   - `checkout staging --create` creates the permanent `staging` branch (`neon.ts` keeps it from expiring) and writes
-     its `DATABASE_URL` into `.env`. Local dev and tests use staging. `neon.ts` is a settings file the CLI reads by
-     itself; never type it as part of a command.
-   - Do not add empty `DATABASE_URL=` lines to `.env.local`: Next.js reads `.env.local` first and an empty value
-     would hide the real one in `.env`.
+   - `checkout staging --create` creates the permanent `staging` branch (`neon.ts` keeps it from expiring) and adds
+     its `DATABASE_URL` and `DATABASE_URL_UNPOOLED` to `.env.local`. Local dev, `pnpm db:migrate` and the tests all
+     use staging. `neon.ts` is a settings file the CLI reads by itself; never type it as part of a command.
+   - Keep only one `DATABASE_URL` line in `.env.local`, and never an empty one.
    - For production, copy the `main` branch connection string from the Neon console (Connect button) into
      `.env.local` as `DATABASE_URL_PRODUCTION`. It is only needed before the first deploy.
 5. Upstash keys are optional for now (rate limiting is deferred).

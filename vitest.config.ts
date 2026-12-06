@@ -12,7 +12,8 @@ export default defineConfig({
     },
   },
   test: {
-    environment: "jsdom",
+    environment: "node",
+    hookTimeout: 30_000,
     env: loadEnv("test", process.cwd(), ""),
     setupFiles: ["./tests/setup.ts"],
     globalSetup: ["./tests/global-setup.ts"],

@@ -31,8 +31,9 @@ until it is changed on purpose.
 ## Databases and testing
 
 - Neon has two branches: `main` (production) and `staging` (development and tests). No other test database.
-- `DATABASE_URL` (in `.env`, written by `neon checkout staging`) points to staging; `DATABASE_URL_PRODUCTION` (in
-  `.env.local`) points to main and is only used by the sync script. Never put an empty `DATABASE_URL=` in `.env.local`.
+- `DATABASE_URL` in `.env.local` (written by `neon checkout staging`) points to staging; `DATABASE_URL_PRODUCTION`
+  points to main and is only used by the sync script. `drizzle.config.ts` and the tests read `.env.local` and `.env`.
+- Tests run in the `node` environment. A browser-component test opts into jsdom with `// @vitest-environment jsdom`.
 - Test data uses a unique prefix and is removed after the run.
 - Migrations only add or widen in one release and remove in a later release.
 

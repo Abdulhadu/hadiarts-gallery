@@ -21,20 +21,20 @@ Code is ahead of the plan; setup is behind it. Weeks 1 and 2 of code (M1, M2) an
 tested, but nothing is on GitHub, Vercel or Neon yet, so no milestone can be closed under the definition of done
 (merged with a green pipeline).
 
-| Milestone                 | Code                         | What closes it                                 |
-| ------------------------- | ---------------------------- | ---------------------------------------------- |
-| M0 Accounts and content   | Accounts done                | Photos, About, policies, DHL quotes from Hadi  |
-| M1 Skeleton and pipeline  | All written, passing locally | Push to GitHub, first green CI and preview     |
-| M2 Design system and home | All written, passing locally | M1's first green pipeline                      |
-| M3 Database and admin     | 6 of 11 tasks                | Neon connected, admin screens, content entered |
-| M4 to M9                  | Not started                  |                                                |
+| Milestone                 | Code                           | What closes it                                        |
+| ------------------------- | ------------------------------ | ----------------------------------------------------- |
+| M0 Accounts and content   | Accounts done                  | Photos, About, policies, DHL quotes from Hadi         |
+| M1 Skeleton and pipeline  | All written, passing locally   | Push to GitHub, first green CI and preview            |
+| M2 Design system and home | All written, passing locally   | M1's first green pipeline                             |
+| M3 Database and admin     | 7 of 11 tasks (Neon connected) | Migrations on staging, admin screens, content entered |
+| M4 to M9                  | Not started                    |                                                       |
 
 Tests today: 72 automated tests (11 of them need a database) and 18 browser tests, all passing.
 
 ## Blockers
 
-1. Neon is not connected. Run README step 4 (`neon init`, then `neon checkout staging --create`), then
-   `pnpm db:migrate`. Blocks: M3 admin screens tested for real, M3 content, everything after.
+1. Neon is connected (staging). Run `pnpm db:migrate` once to create the tables, then `pnpm test` should show
+   73 passed and nothing skipped.
 2. GitHub and Vercel are not set up. Run `scripts/setup-remote.ps1` (or connect GitHub to the Claude session).
    Blocks: closing M1 and M2, any preview link.
 3. Content for M0 (photos, texts, DHL quotes). Blocks: M3 content entry, M6 shipping calculator.
@@ -51,6 +51,7 @@ from the database. They can be built now, but are only verified for real once Ne
 
 | Date       | Change                                                                                                                |
 | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-06 | Neon connected; fixed `db:migrate` not reading `.env.local` and the Neon WebSocket failing under jsdom in tests       |
 | 2026-12-06 | Neon setup instructions fixed (`checkout staging --create`, `.env`); review items carried into M4 and M9; status page |
 | 2026-12-06 | M3: catalog read and write services, admin sign-in with magic link and /admin guard; README quick start; `pnpm check` |
 | 2026-12-06 | Full Resend key added; rate limiting (Upstash) deferred; pnpm 12 build approval fixed (`allowBuilds`)                 |
