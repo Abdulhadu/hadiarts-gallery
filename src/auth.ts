@@ -8,6 +8,8 @@ import { requireEnv } from "@/lib/env";
 import { isAdminEmail } from "@/modules/auth/admin-email";
 import { authConfig } from "./auth.config";
 
+const DEFAULT_FROM = "HadiArts Gallery <onboarding@resend.dev>";
+
 export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
   ...authConfig,
   secret: requireEnv("AUTH_SECRET"),
@@ -17,7 +19,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth(() => ({
     sessionsTable: sessions,
     verificationTokensTable: verificationTokens,
   }),
-  providers: [Resend({ apiKey: requireEnv("RESEND_API_KEY"), from: requireEnv("EMAIL_FROM") })],
+  providers: [Resend({ apiKey: process.env.RESEND_API_KEY, from: process.env.EMAIL_FROM ?? DEFAULT_FROM })],
   callbacks: {
     ...authConfig.callbacks,
     signIn: ({ user }) => isAdminEmail(user.email, process.env.ADMIN_EMAIL),

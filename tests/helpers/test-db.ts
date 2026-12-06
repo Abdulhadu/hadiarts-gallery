@@ -13,7 +13,7 @@ type ProductSeed = {
   isFeatured?: boolean;
 };
 
-type MediaSeed = { cloudinaryId: string; sortOrder: number; kind: "main" | "detail" };
+type MediaSeed = { cloudinaryId: string; sortOrder: number; kind: "main" | "detail"; width?: number; height?: number };
 
 const TEST_SORT_BASE = -2_000_000_000;
 
@@ -62,12 +62,43 @@ export async function createTestDb(url: string) {
       );
     },
 
+    async insertProductRow(seed: {
+      slug: string;
+      title: string;
+      category: string;
+      status: "draft" | "published";
+      isFeatured?: boolean;
+    }): Promise<void> {
+      const categoryId = await this.categoryId("painting", seed.category);
+      await db.insert(products).values({
+        slug: seed.slug,
+        title: seed.title,
+        status: seed.status,
+        isFeatured: seed.isFeatured ?? false,
+        publishedAt: seed.status === "published" ? new Date() : null,
+        categoryId,
+        productTypeId: await typeId("painting"),
+        sortOrder: TEST_SORT_BASE,
+        attributes: { medium: "Oil on canvas", widthCm: 40, heightCm: 50, year: 2025, frame: "none" },
+      });
+    },
+
+    async deleteProductsWhereSlugStarts(prefix: string): Promise<void> {
+      await db.delete(products).where(like(products.slug, `${prefix}%`));
+    },
+
+    async productId(slug: string): Promise<string> {
+      const [row] = await db.select({ id: products.id }).from(products).where(eq(products.slug, slug));
+      if (!row) throw new Error(`Missing product ${slug}`);
+      return row.id;
+    },
+
     async insertMedia(slug: string, seeds: MediaSeed[]): Promise<void> {
       const [product] = await db.select({ id: products.id }).from(products).where(eq(products.slug, slug));
       if (!product) throw new Error(`Missing product ${slug}`);
       await db
         .insert(productMedia)
-        .values(seeds.map((s) => ({ ...s, productId: product.id, width: 800, height: 1000, alt: `${slug} image` })));
+        .values(seeds.map((s) => ({ width: 800, height: 1000, ...s, productId: product.id, alt: `${slug} image` })));
     },
 
     async cleanup(): Promise<void> {

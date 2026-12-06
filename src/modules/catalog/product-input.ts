@@ -16,7 +16,7 @@ export const productInput = z.object({
     .default("USD"),
   attributes: z.unknown(),
   isFeatured: z.boolean().default(false),
-  sortOrder: z.number().int().min(0).max(1_000_000).default(0),
+  sortOrder: z.number().int().min(-2_147_483_648).max(2_147_483_647).default(0),
 });
 
 export type ProductInput = z.infer<typeof productInput>;

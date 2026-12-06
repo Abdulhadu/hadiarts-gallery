@@ -64,6 +64,22 @@ describe.skipIf(!url)("catalog repository (database)", () => {
     expect(await t.repo.findPublishedBySlug(t.slug("draft"))).toBeNull();
   });
 
+  it("lists only featured paintings that have a photo, so photo-less ones cannot crowd them out", async () => {
+    const portraits = await t.categoryId("painting", "portraits");
+    await t.insertProducts([
+      {
+        slug: t.slug("featured-bare"),
+        title: "t_ Bare",
+        categoryId: portraits,
+        sortOrder: 0,
+        status: "published",
+        isFeatured: true,
+      },
+    ]);
+    const featured = await t.repo.listFeatured(1);
+    expect(featured.map((p) => p.slug)).toEqual([t.slug("one")]);
+  });
+
   it("lists featured paintings", async () => {
     const featured = await t.repo.listFeatured(6);
     expect(featured.map((p) => p.slug)).toContain(t.slug("one"));

@@ -66,6 +66,15 @@ describe("createProduct", () => {
     expectCode(await service.createProduct(valid), "VALIDATION");
   });
 
+  it("accepts a negative position so a painting can go before all others", async () => {
+    const result = await service.createProduct({ ...valid, sortOrder: -2_000_000_000 });
+    expect(result.ok).toBe(true);
+  });
+
+  it("refuses a position outside the database integer range", async () => {
+    expectCode(await service.createProduct({ ...valid, sortOrder: 3_000_000_000 }), "VALIDATION");
+  });
+
   it("refuses a negative price", async () => {
     expectCode(await service.createProduct({ ...valid, priceCents: -1 }), "VALIDATION");
   });
