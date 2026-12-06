@@ -33,6 +33,7 @@
 ### Task 1: Developer quick start
 
 **Files:**
+
 - Modify: `package.json` (scripts), `README.md`, `neon.ts`
 
 - [ ] **Step 1:** Add script `"check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test"`.
@@ -43,10 +44,12 @@
 ### Task 2: Slug and cursor helpers
 
 **Files:**
+
 - Create: `src/lib/slug.ts`, `src/lib/cursor.ts`
 - Test: `tests/unit/slug.test.ts`, `tests/unit/cursor.test.ts`
 
 **Interfaces:**
+
 - Produces: `slugify(input: string): string` (throws `AppError("VALIDATION")` when empty after cleaning, max 120 chars); `encodeCursor(c: { sortOrder: number; id: string }): string`; `decodeCursor(raw: string): { sortOrder: number; id: string }` (throws `AppError("VALIDATION")` on any bad input).
 
 - [ ] **Step 1:** Tests: `slugify("Mère & Child — Oil!")` is `"mere-child-oil"`; `slugify("  ")` throws VALIDATION; a 300-char title gives at most 120 chars with no trailing dash. `decodeCursor(encodeCursor({sortOrder: 3, id: uuid}))` round-trips; `decodeCursor("%%%")` and a valid base64 of `{"x":1}` both throw VALIDATION.
@@ -57,10 +60,12 @@
 ### Task 3: Catalog read service
 
 **Files:**
+
 - Create: `src/modules/catalog/catalog-types.ts`, `src/modules/catalog/catalog-repository.ts`, `src/modules/catalog/catalog-service.ts`
 - Test: `tests/unit/catalog-service.test.ts`, `tests/integration/catalog-repository.test.ts`, `tests/fakes/fake-catalog-repository.ts`
 
 **Interfaces:**
+
 - Produces: `type ProductCard = { id; slug; title; categorySlug; availability; priceCents: number | null; currency; attributes; media: { cloudinaryId; width; height; alt } | null; sortOrder }`; `type ProductDetail = Omit<ProductCard, "media" | "sortOrder"> & { summary: string | null; story: string | null; categoryName: string; media: { cloudinaryId; width; height; alt; kind }[] }`; `interface CatalogReader { listPublished(q: { typeKey: string; categorySlug?: string; after?: { sortOrder: number; id: string }; limit: number }): Promise<ProductCard[]>; findPublishedBySlug(slug: string): Promise<ProductDetail | null>; listFeatured(limit: number): Promise<ProductCard[]> }`; `createCatalogService(repo: CatalogReader)` returning `listGallery(input: { category?: string; cursor?: string; limit?: number }): Promise<Result<{ items: ProductCard[]; nextCursor: string | null }>>`, `getProduct(slug: string): Promise<Result<ProductDetail>>` (NOT_FOUND when missing), `getFeatured(): Promise<Result<ProductCard[]>>` (limit 6).
 - `catalogRepository: CatalogReader` is the Drizzle implementation: one query per call, main image joined with a lateral subquery (no N+1), ordered by `(sort_order, id)`, keyset `where (sort_order, id) > (after)`.
 
@@ -73,10 +78,12 @@
 ### Task 4: Product write service
 
 **Files:**
+
 - Create: `src/modules/catalog/product-input.ts`, `src/modules/catalog/product-admin-repository.ts`, `src/modules/catalog/product-admin-service.ts`
 - Test: `tests/unit/product-admin-service.test.ts`, `tests/fakes/fake-product-admin-repository.ts`
 
 **Interfaces:**
+
 - Produces: `productInput` Zod schema `{ typeKey; categoryId: uuid; title (2–160); slug? ; summary? (≤300); story?; status: draft|published|archived; availability; priceCents?: int ≥ 0; currency: /^[A-Z]{3}$/ default "USD"; attributes: unknown; isFeatured: boolean default false }`; `interface ProductWriter { slugExists(slug: string, exceptId?: string): Promise<boolean>; insert(row: NewProductRow): Promise<{ id: string }>; update(id: string, row: NewProductRow): Promise<boolean> }`; `createProductAdminService(repo: ProductWriter, now?: () => Date)` returning `createProduct(input: unknown)` and `updateProduct(id: string, input: unknown)`, both `Promise<Result<{ id: string; slug: string }>>`.
 - Rules: slug = `slugify(input.slug ?? input.title)`; attributes parsed by `parseAttributes(typeKey, …)`; `publishedAt` set to `now()` when status is `published`, else null; existing slug → `CONFLICT`; repository errors with code `23505` → `CONFLICT`; `update` returning false → `NOT_FOUND`.
 
@@ -88,10 +95,12 @@
 ### Task 5: Admin sign-in and guard
 
 **Files:**
+
 - Create: `src/modules/auth/admin-email.ts`, `src/auth.ts`, `src/app/api/auth/[...nextauth]/route.ts`, `src/middleware.ts`, `src/app/admin/sign-in/page.tsx`, `src/app/admin/check-email/page.tsx`, `src/app/admin/(protected)/layout.tsx`, `src/app/admin/(protected)/page.tsx`
 - Test: `tests/unit/admin-email.test.ts`, `tests/e2e/admin-guard.spec.ts`
 
 **Interfaces:**
+
 - Produces: `isAdminEmail(email: string | null | undefined, allowed: string | undefined): boolean` (trim, lower-case, exact match, false when either side is empty); `auth`, `signIn`, `signOut`, `handlers` from `src/auth.ts`; `requireAdmin(): Promise<Session>` that redirects to `/admin/sign-in` when there is no admin session.
 - Auth.js: Resend provider (`from: EMAIL_FROM`), Drizzle adapter on our `users/accounts/sessions/verification_tokens` tables, `session.strategy: "jwt"`, `signIn` callback returns `isAdminEmail(...)`, pages `{ signIn: "/admin/sign-in", verifyRequest: "/admin/check-email", error: "/admin/sign-in" }`.
 - Middleware matches `/admin/:path*` except `/admin/sign-in` and `/admin/check-email`; no session → redirect to `/admin/sign-in`.
