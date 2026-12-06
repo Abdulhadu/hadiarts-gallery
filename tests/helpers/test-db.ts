@@ -62,6 +62,12 @@ export async function createTestDb(url: string) {
       );
     },
 
+    async productId(slug: string): Promise<string> {
+      const [row] = await db.select({ id: products.id }).from(products).where(eq(products.slug, slug));
+      if (!row) throw new Error(`Missing product ${slug}`);
+      return row.id;
+    },
+
     async insertMedia(slug: string, seeds: MediaSeed[]): Promise<void> {
       const [product] = await db.select({ id: products.id }).from(products).where(eq(products.slug, slug));
       if (!product) throw new Error(`Missing product ${slug}`);
