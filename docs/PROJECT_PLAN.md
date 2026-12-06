@@ -18,9 +18,8 @@ Mirrors the milestones in the Claude Doc "HadiArts Gallery - Website Plan" (http
 ## Blockers
 
 - GitHub repo not created yet: run `scripts/setup-remote.ps1` (or connect GitHub to the Claude session)
-- Neon connection strings: run `neon init` locally and add a `staging` branch
-- Resend: the full API key is needed (only a truncated one was shared)
-- Upstash Redis: account and keys not created yet
+- Neon connection strings: install pnpm on Windows, rerun `neon init`, then add a `staging` branch
+- Rate limiting (Upstash) deferred by Hadi; public forms rely on Turnstile until it is added
 
 ## Change log
 
