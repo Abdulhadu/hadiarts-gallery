@@ -108,7 +108,7 @@ export function PaintingForm({ categories, painting }: Props) {
         />
       </Field>
 
-      <Field id="year" label="Year" error={e.year}>
+      <Field id="year" label="Year (optional)" error={e.year}>
         <input
           id="year"
           name="year"

@@ -45,13 +45,14 @@ recognized, run `npm install -g pnpm@12.26.0` and open a new terminal.
 
 ## Everyday commands
 
-| Task                  | Command                            |
-| --------------------- | ---------------------------------- |
-| Dev server            | `pnpm dev`                         |
-| All checks            | `pnpm check`                       |
-| End-to-end            | `pnpm build && pnpm test:e2e`      |
-| New migration         | `pnpm db:generate --name <change>` |
-| Re-sync env to Vercel | `node scripts/sync-vercel-env.mjs` |
+| Task                                      | Command                                              |
+| ----------------------------------------- | ---------------------------------------------------- |
+| Dev server                                | `pnpm dev`                                           |
+| All checks                                | `pnpm check`                                         |
+| End-to-end                                | `pnpm build && pnpm test:e2e`                        |
+| New migration                             | `pnpm db:generate --name <change>`                   |
+| Import paintings from `content/paintings` | `pnpm import:paintings` (add `--dry-run` to preview) |
+| Re-sync env to Vercel                     | `node scripts/sync-vercel-env.mjs`                   |
 
 ## Release flow
 

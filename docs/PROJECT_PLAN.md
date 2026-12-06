@@ -29,7 +29,7 @@ tested, but nothing is on GitHub, Vercel or Neon yet, so no milestone can be clo
 | M3 Database and admin     | 11 of 14 tasks: paintings and photos admin done | Remaining admin screens, content entered      |
 | M4 to M9                  | Not started                                     |                                               |
 
-Tests today: 131 automated tests (database tests included) and 30 browser tests, all passing.
+Tests today: 154 automated tests (database tests included) and 30 browser tests, all passing.
 
 ## Blockers
 
@@ -49,12 +49,13 @@ pages if the content is ready first. Website images (hero, about) will be reques
 
 ## Change log
 
-| Date       | Change                                                                                                                |
-| ---------- | --------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-07 | Fixed: photo picker did nothing under `pnpm dev` (CSP blocked eval in development); regression tests added            |
-| 2026-12-06 | M3: admin paintings and photos (signed Cloudinary upload, real shapes), home page from the database; review fixes     |
-| 2026-12-06 | Neon connected; fixed `db:migrate` not reading `.env.local` and the Neon WebSocket failing under jsdom in tests       |
-| 2026-12-06 | Neon setup instructions fixed (`checkout staging --create`, `.env`); review items carried into M4 and M9; status page |
-| 2026-12-06 | M3: catalog read and write services, admin sign-in with magic link and /admin guard; README quick start; `pnpm check` |
-| 2026-12-06 | Full Resend key added; rate limiting (Upstash) deferred; pnpm 12 build approval fixed (`allowBuilds`)                 |
-| 2026-12-06 | M1 code, M2 design system and home page, M3 schema, migrations and product type registry built and verified locally   |
+| Date       | Change                                                                                                                           |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | Listings written for Hadi's first 9 paintings; `pnpm import:paintings` adds them with photos (category and size from file names) |
+| 2026-12-07 | Fixed: photo picker did nothing under `pnpm dev` (CSP blocked eval in development); regression tests added                       |
+| 2026-12-06 | M3: admin paintings and photos (signed Cloudinary upload, real shapes), home page from the database; review fixes                |
+| 2026-12-06 | Neon connected; fixed `db:migrate` not reading `.env.local` and the Neon WebSocket failing under jsdom in tests                  |
+| 2026-12-06 | Neon setup instructions fixed (`checkout staging --create`, `.env`); review items carried into M4 and M9; status page            |
+| 2026-12-06 | M3: catalog read and write services, admin sign-in with magic link and /admin guard; README quick start; `pnpm check`            |
+| 2026-12-06 | Full Resend key added; rate limiting (Upstash) deferred; pnpm 12 build approval fixed (`allowBuilds`)                            |
+| 2026-12-06 | M1 code, M2 design system and home page, M3 schema, migrations and product type registry built and verified locally              |

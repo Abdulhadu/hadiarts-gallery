@@ -7,7 +7,7 @@ export const paintingAttributes = z.object({
   medium: z.string().min(2).max(80),
   widthCm: z.number().positive().max(400),
   heightCm: z.number().positive().max(400),
-  year: z.number().int().min(1990).max(2100),
+  year: z.number().int().min(1990).max(2100).optional(),
   frame: z.enum(FRAMES).default("none"),
 });
 
