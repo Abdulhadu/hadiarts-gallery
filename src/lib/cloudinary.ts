@@ -77,3 +77,45 @@ export async function destroyImage(
     throw new Error(payload.error?.message ?? `Cloudinary destroy failed with status ${response.status}`);
   }
 }
+
+type UploadFetcher = (url: string, init: { method: string; body: FormData }) => Promise<Response>;
+
+export type ServerUpload = { publicId: string; version: number; signature: string; width: number; height: number };
+
+export async function uploadImageFile(
+  config: CloudinaryConfig,
+  file: { bytes: Uint8Array; filename: string; publicId: string },
+  now: Date = new Date(),
+  fetcher: UploadFetcher = fetch,
+): Promise<ServerUpload> {
+  const timestamp = Math.floor(now.getTime() / 1000);
+  const body = new FormData();
+  body.set("file", new Blob([new Uint8Array(file.bytes)]), file.filename);
+  body.set("api_key", config.apiKey);
+  body.set("timestamp", String(timestamp));
+  body.set("folder", PAINTING_FOLDER);
+  body.set("public_id", file.publicId);
+  body.set("signature", signParams({ folder: PAINTING_FOLDER, public_id: file.publicId, timestamp }, config.apiSecret));
+  const response = await fetcher(`https://api.cloudinary.com/v1_1/${config.cloudName}/image/upload`, {
+    method: "POST",
+    body,
+  });
+  const json = (await response.json().catch(() => ({}))) as {
+    public_id?: string;
+    version?: number;
+    signature?: string;
+    width?: number;
+    height?: number;
+    error?: { message?: string };
+  };
+  if (!response.ok || !json.public_id || !json.version || !json.signature || !json.width || !json.height) {
+    throw new Error(json.error?.message ?? `Cloudinary upload failed with status ${response.status}`);
+  }
+  return {
+    publicId: json.public_id,
+    version: json.version,
+    signature: json.signature,
+    width: json.width,
+    height: json.height,
+  };
+}

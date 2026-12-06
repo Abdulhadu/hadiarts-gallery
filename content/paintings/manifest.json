@@ -1,0 +1,110 @@
+[
+  {
+    "file": "horizental_landscape_50_x_60_cm.jpg",
+    "slug": "the-whale-and-the-ship",
+    "title": "The Whale and the Ship",
+    "summary": "A whale arches over a sailing ship in a storm. Gray-green waves rise around them, and a warm light breaks through the clouds behind.",
+    "story": "The painting holds the moment just before the whale comes down on the ship. The sails are already torn, the masts lean, and the whale's open jaw is turned toward the deck.\n\nMost of the canvas is sea and sky. The waves are built up in layers of gray, green and white, and on the right the clouds open to a pale orange glow that lights the whale's back and the top of the wave.",
+    "medium": "Oil on canvas",
+    "alt": "A whale leaping over a sailing ship in a stormy sea",
+    "status": "published",
+    "isFeatured": true,
+    "sortOrder": 1
+  },
+  {
+    "file": "vertical_hourse_portrait_60_x_90.jpg",
+    "slug": "palomino-on-the-shore",
+    "title": "Palomino on the Shore",
+    "summary": "A palomino horse gallops along a beach at sunset, its pale mane lifted by the wind, with calm water and a line of trees on the far shore.",
+    "story": "The horse runs toward the viewer at an angle with one front leg raised, throwing wet sand up behind its back hooves. Its coat is built from layers of gold and cream so the muscles show under the light.\n\nThe sky moves from deep blue at the top right to a soft glow over the water. The sea is kept calm, so all the movement in the painting stays with the horse. It is signed in the lower right corner.",
+    "medium": "Oil on canvas",
+    "alt": "A palomino horse galloping on a beach at sunset",
+    "status": "published",
+    "isFeatured": true,
+    "sortOrder": 2
+  },
+  {
+    "file": "horizental_landscape_50_x_60_cm_2.jpg",
+    "slug": "evening-lane",
+    "title": "Evening Lane",
+    "summary": "A dirt road curves past small brick buildings under a row of trees, with the setting sun turning the leaves yellow and the road gold.",
+    "story": "This is a village road at the end of the day. The sun sits low between the tree trunks on the right, and its light turns the canopy yellow and green.\n\nThe road and the grass are painted with thick, raised strokes, so the canvas has a texture you can see up close. A small brick building stands at each side of the scene, one in the field on the left and one by the road on the right.",
+    "medium": "Oil on canvas",
+    "alt": "A village road under trees at sunset",
+    "status": "published",
+    "isFeatured": false,
+    "sortOrder": 3
+  },
+  {
+    "file": "horizental_landscape_50_x_60_cm_3.jpeg",
+    "slug": "the-running-foal",
+    "title": "The Running Foal",
+    "summary": "A young bay horse in a halter gallops across a sandy paddock, throwing up a spray of dust, with a fence and open fields behind it.",
+    "story": "The foal is caught mid-stride with its weight on the front legs. Light falls on its shoulder and flank, and the dust behind it is painted in loose, quick strokes of white and brown.\n\nBehind the dark paddock wall and the rails, flat fields run back to a line of trees, and a branch of green leaves hangs into the top left corner.",
+    "medium": "Oil on canvas",
+    "alt": "A bay foal galloping in a sandy paddock",
+    "status": "published",
+    "isFeatured": false,
+    "sortOrder": 4
+  },
+  {
+    "file": "abstract_square_180_x_180_cm.jpg",
+    "slug": "rooted",
+    "title": "Rooted",
+    "summary": "A man's body grows out of a tree trunk that cracks the floor beneath it. He leans on his hands and lifts his face into a beam of light against deep violet.",
+    "story": "The figure stands in a spotlight on a pale, cracked floor. Below the waist his body becomes a trunk, and its roots split the ground, while his hands press flat on the floor in front of him and his head tilts up toward the light.\n\nOne way to read it is as someone held in place while reaching for something higher. The violet edges and the narrow beam keep the eye on the figure. At 180 by 180 cm, it is the largest painting in the collection.",
+    "medium": "Oil on canvas",
+    "alt": "A surreal figure rooted like a tree, reaching up into a beam of light",
+    "status": "published",
+    "isFeatured": true,
+    "sortOrder": 5
+  },
+  {
+    "file": "landscape_horizental_100_x_140_cm.jpeg",
+    "slug": "the-blue-beetle",
+    "title": "The Blue Beetle",
+    "summary": "A vintage blue Volkswagen Beetle with rust on the hood and a spare tire on its roof rack, parked on a dirt road in front of dark trees.",
+    "story": "The car is painted in close detail, from the faded blue paint and patches of rust to the reflections in the windows and the chrome bumper. The roof rack holds a spare tire, and the plate reads YBS 106.\n\nIn the top left corner is a painted copy of an old Volkswagen share certificate, which shows the same car from the front.",
+    "medium": "Oil on canvas",
+    "alt": "A vintage blue Volkswagen Beetle with a roof rack, parked on a dirt road",
+    "status": "published",
+    "isFeatured": true,
+    "sortOrder": 6
+  },
+  {
+    "file": "WhatsApp_Image_2022-09-03_at_1.04.05_PM.jpeg",
+    "slug": "tube-well-at-sunset",
+    "title": "Tube Well at Sunset",
+    "summary": "The sun sets over a village, turning the sky orange above a tube well, a charpai and two buckets beside a dirt path between green fields.",
+    "story": "There is nobody in the scene. A pipe leads from the tube well to a small tank, and a charpai stands near the large tree on the right. The bare trees on the left stand dark against the glow.\n\nHouses and low hills fade into the haze in the distance, and tall green crops edge the path on both sides in the foreground.",
+    "medium": "Oil on canvas",
+    "alt": "A village tube well and charpai at sunset",
+    "status": "published",
+    "isFeatured": false,
+    "sortOrder": 7
+  },
+  {
+    "file": "abstract_vertical_100_x_120_cm.jpeg",
+    "slug": "lion-in-pattern",
+    "title": "Lion in Pattern",
+    "summary": "A lion's face in bright pink, blue, yellow and green, layered with geometric patterns, looking straight out of the canvas.",
+    "story": "The mane and whiskers are painted with real fur detail, then broken up by bands of pink, turquoise and yellow pattern that run across the face like stencils.\n\nThe eyes stay clear and steady in the middle of all that color, so it still reads as a portrait of the animal.",
+    "medium": "Oil on canvas",
+    "alt": "A lion's face painted in bright colors and geometric patterns",
+    "status": "published",
+    "isFeatured": true,
+    "sortOrder": 8
+  },
+  {
+    "file": "landscape_vertical_100_x_120_cm.jpeg",
+    "slug": "the-path-to-the-red-roof",
+    "title": "The Path to the Red Roof",
+    "summary": "A dirt track curves out from under a large tree into a bright green field, toward a red-roofed house on a rock, with misty hills behind.",
+    "story": "The big tree on the left is built from many small strokes of yellow and green, and blue flowers grow along the edge of the path.\n\nThe track leads the eye from the bottom of the canvas across the field to the red roof, the one warm color in the painting, and on to the hills in the fog.",
+    "medium": "Oil on canvas",
+    "alt": "A dirt path through a green field toward a red-roofed house",
+    "status": "published",
+    "isFeatured": true,
+    "sortOrder": 9
+  }
+]

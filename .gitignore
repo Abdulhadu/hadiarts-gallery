@@ -47,3 +47,7 @@ next-env.d.ts
 
 # superpowers scratch
 /.superpowers
+
+# painting photos live on the PC and in Cloudinary, not in git
+/content/paintings/images/
+/content/paintings/import-report.md

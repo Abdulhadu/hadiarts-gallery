@@ -1,5 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { createUploadSignature, destroyImage, imageUrl, signParams, verifyUploadResponse } from "@/lib/cloudinary";
+import {
+  createUploadSignature,
+  destroyImage,
+  imageUrl,
+  signParams,
+  uploadImageFile,
+  verifyUploadResponse,
+} from "@/lib/cloudinary";
 
 describe("signParams", () => {
   it("matches Cloudinary's documented example", () => {
@@ -80,5 +87,56 @@ describe("destroyImage", () => {
       new Response(JSON.stringify({ error: { message: "Invalid Signature" } }), { status: 401 });
     const config = { cloudName: "demo", apiKey: "123", apiSecret: "secret" };
     await expect(destroyImage(config, "x", new Date(), fetcher)).rejects.toThrow("Invalid Signature");
+  });
+});
+
+describe("uploadImageFile", () => {
+  it("sends a signed upload with a fixed public id in the painting folder and returns the signed result", async () => {
+    let sent: FormData | undefined;
+    let target = "";
+    const fetcher = async (url: string, init: { body: FormData }) => {
+      target = url;
+      sent = init.body;
+      return new Response(
+        JSON.stringify({
+          public_id: "hadiarts/paintings/storm",
+          version: 17,
+          signature: "a".repeat(40),
+          width: 1280,
+          height: 854,
+        }),
+        { status: 200 },
+      );
+    };
+    const config = { cloudName: "demo", apiKey: "123", apiSecret: "secret" };
+    const result = await uploadImageFile(
+      config,
+      { bytes: new Uint8Array([1, 2, 3]), filename: "storm.jpg", publicId: "storm" },
+      new Date("2026-12-06T10:00:00Z"),
+      fetcher,
+    );
+    expect(target).toBe("https://api.cloudinary.com/v1_1/demo/image/upload");
+    expect(sent?.get("folder")).toBe("hadiarts/paintings");
+    expect(sent?.get("public_id")).toBe("storm");
+    expect(sent?.get("signature")).toBe(
+      signParams({ folder: "hadiarts/paintings", public_id: "storm", timestamp: 1796551200 }, "secret"),
+    );
+    expect(sent?.get("file")).toBeInstanceOf(Blob);
+    expect(result).toEqual({
+      publicId: "hadiarts/paintings/storm",
+      version: 17,
+      signature: "a".repeat(40),
+      width: 1280,
+      height: 854,
+    });
+  });
+
+  it("throws Cloudinary's message when the upload is refused", async () => {
+    const fetcher = async () =>
+      new Response(JSON.stringify({ error: { message: "Invalid api_key" } }), { status: 401 });
+    const config = { cloudName: "demo", apiKey: "123", apiSecret: "secret" };
+    await expect(
+      uploadImageFile(config, { bytes: new Uint8Array([1]), filename: "x.jpg", publicId: "x" }, new Date(), fetcher),
+    ).rejects.toThrow("Invalid api_key");
   });
 });

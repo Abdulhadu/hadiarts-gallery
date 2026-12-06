@@ -26,6 +26,11 @@ describe("product type registry", () => {
     expect(attrs.frame).toBe("gold");
   });
 
+  it("allows a painting without a year", () => {
+    const attrs = parseAttributes("painting", { medium: "Oil on canvas", widthCm: 60, heightCm: 50 });
+    expect(attrs.year).toBeUndefined();
+  });
+
   it("rejects invalid painting attributes with a VALIDATION error", () => {
     expect(() => parseAttributes("painting", { medium: "Oil", widthCm: -1 })).toThrowError(
       expect.objectContaining({ code: "VALIDATION" }),
