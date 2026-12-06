@@ -1,26 +1,114 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+@theme {
+  --color-wall: #f7f3ec;
+  --color-canvas: #ffffff;
+  --color-charcoal: #1e1c1a;
+  --color-graphite: #6b655e;
+  --color-sienna: #b5652b;
+  --color-sienna-deep: #95501f;
+  --color-gold: #c9a45c;
+  --color-studio: #141312;
+
+  --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;
+  --font-sans: var(--font-inter), Inter, system-ui, sans-serif;
+
+  --text-hero: 3.5rem;
+  --text-hero--line-height: 1.05;
+  --text-page: 2.5rem;
+  --text-page--line-height: 1.1;
+  --text-section: 1.75rem;
+  --text-section--line-height: 1.2;
+  --text-body: 1.0625rem;
+  --text-body--line-height: 1.7;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.4;
+
+  --container-content: 80rem;
+  --ease-gallery: cubic-bezier(0.22, 0.61, 0.36, 1);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-behavior: smooth;
+  }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+  body {
+    background: var(--color-wall);
+    color: var(--color-charcoal);
+    font-family: var(--font-sans);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-sienna);
+    outline-offset: 3px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .museum-label {
+    font-family: var(--font-sans);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    font-variant-caps: all-small-caps;
+    letter-spacing: 0.06em;
+    color: var(--color-graphite);
+  }
+
+  .spotlight {
+    background:
+      radial-gradient(ellipse 38% 55% at 50% 22%, rgb(255 236 200 / 0.16), transparent 70%), var(--color-studio);
+  }
+
+  .spotlight-art {
+    background:
+      radial-gradient(ellipse 30% 60% at 50% 20%, rgb(255 236 200 / 0.16), transparent 70%), var(--color-studio);
+  }
+
+  @media (min-width: 64rem) {
+    .spotlight-art {
+      background:
+        radial-gradient(ellipse 24% 62% at 76% 26%, rgb(255 236 200 / 0.17), transparent 72%), var(--color-studio);
+    }
+  }
+
+  .hang {
+    animation: hang 900ms var(--ease-gallery) both;
+  }
+
+  @keyframes hang {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
 }

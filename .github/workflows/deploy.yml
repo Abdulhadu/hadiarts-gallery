@@ -1,0 +1,60 @@
+name: Deploy
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+
+concurrency:
+  group: deploy-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: npm i -g vercel@latest
+      - name: Pick target
+        run: |
+          if [ "${{ github.event.workflow_run.head_branch }}" = "main" ] && [ "${{ github.event.workflow_run.event }}" = "push" ]; then
+            echo "TARGET=production" >> "$GITHUB_ENV"; echo "FLAG=--prod" >> "$GITHUB_ENV"
+          else
+            echo "TARGET=preview" >> "$GITHUB_ENV"; echo "FLAG=" >> "$GITHUB_ENV"
+          fi
+      - name: Link Vercel project when no project id is set
+        if: env.VERCEL_PROJECT_ID == ''
+        run: |
+          unset VERCEL_PROJECT_ID VERCEL_ORG_ID
+          vercel link --yes --project hadiarts-gallery --scope "${{ secrets.VERCEL_ORG_ID }}" --token "$VERCEL_TOKEN"
+          PROJECT_ID=$(node -p "require('./.vercel/project.json').projectId")
+          echo "VERCEL_PROJECT_ID=$PROJECT_ID" >> "$GITHUB_ENV"
+          echo "::notice::Add $PROJECT_ID as the VERCEL_PROJECT_ID secret"
+      - run: vercel pull --yes --environment=$TARGET --token=$VERCEL_TOKEN
+      - name: Migrate database
+        run: |
+          set -a
+          . ".vercel/.env.$TARGET.local"
+          set +a
+          if [ -z "${DATABASE_URL_UNPOOLED:-$DATABASE_URL}" ]; then
+            echo "::warning::No DATABASE_URL in Vercel $TARGET env, skipping migrations"
+          else
+            pnpm db:migrate
+          fi
+      - run: vercel build $FLAG --token=$VERCEL_TOKEN
+      - id: deploy
+        run: echo "url=$(vercel deploy --prebuilt $FLAG --token=$VERCEL_TOKEN)" >> "$GITHUB_OUTPUT"
+      - run: echo "Deployed ${{ env.TARGET }} to ${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
