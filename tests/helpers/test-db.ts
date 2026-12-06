@@ -67,12 +67,15 @@ export async function createTestDb(url: string) {
       title: string;
       category: string;
       status: "draft" | "published";
+      isFeatured?: boolean;
     }): Promise<void> {
       const categoryId = await this.categoryId("painting", seed.category);
       await db.insert(products).values({
         slug: seed.slug,
         title: seed.title,
         status: seed.status,
+        isFeatured: seed.isFeatured ?? false,
+        publishedAt: seed.status === "published" ? new Date() : null,
         categoryId,
         productTypeId: await typeId("painting"),
         sortOrder: TEST_SORT_BASE,
