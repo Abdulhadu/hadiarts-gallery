@@ -21,7 +21,16 @@ const eslintConfig = [
       "playwright-report/**",
       "test-results/**",
       "drizzle/**",
+      ".superpowers/**",
     ],
+  },
+  {
+    rules: {
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_", destructuredArrayIgnorePattern: "^_" },
+      ],
+    },
   },
 ];
 

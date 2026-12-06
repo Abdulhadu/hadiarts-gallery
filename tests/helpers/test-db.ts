@@ -1,4 +1,4 @@
-import { and, eq, inArray, like } from "drizzle-orm";
+import { and, eq, inArray, like, or } from "drizzle-orm";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { connectDatabase, type Database } from "@/db/connect";
 import { categories, productMedia, products, productTypes } from "@/db/schema";
@@ -64,7 +64,10 @@ export async function createTestDb(url: string) {
     },
 
     async cleanup(): Promise<void> {
-      const rows = await db.select({ id: products.id }).from(products).where(like(products.slug, "t\\_%"));
+      const rows = await db
+        .select({ id: products.id })
+        .from(products)
+        .where(or(like(products.slug, "t\\_%"), like(products.slug, "t-qa-%")));
       if (rows.length)
         await db.delete(products).where(
           inArray(
