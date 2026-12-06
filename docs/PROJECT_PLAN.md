@@ -15,16 +15,43 @@ Mirrors the milestones in the Claude Doc "HadiArts Gallery - Website Plan" (http
 | [M8 · SEO, speed and testing](milestones/M8.md)                | Week 7       | Not started                                                       |
 | [M9 · Launch](milestones/M9.md)                                | Week 8       | Not started                                                       |
 
+## Where we stand (2026-12-06)
+
+Code is ahead of the plan; setup is behind it. Weeks 1 and 2 of code (M1, M2) and half of M3 are written and
+tested, but nothing is on GitHub, Vercel or Neon yet, so no milestone can be closed under the definition of done
+(merged with a green pipeline).
+
+| Milestone                 | Code                         | What closes it                                 |
+| ------------------------- | ---------------------------- | ---------------------------------------------- |
+| M0 Accounts and content   | Accounts done                | Photos, About, policies, DHL quotes from Hadi  |
+| M1 Skeleton and pipeline  | All written, passing locally | Push to GitHub, first green CI and preview     |
+| M2 Design system and home | All written, passing locally | M1's first green pipeline                      |
+| M3 Database and admin     | 6 of 11 tasks                | Neon connected, admin screens, content entered |
+| M4 to M9                  | Not started                  |                                                |
+
+Tests today: 72 automated tests (11 of them need a database) and 18 browser tests, all passing.
+
 ## Blockers
 
-- GitHub repo not created yet: run `scripts/setup-remote.ps1` (or connect GitHub to the Claude session)
-- Neon connection strings: run `pnpm install`, then `neon init`, then `npx neon@latest checkout staging`
-- Rate limiting (Upstash) deferred by Hadi; public forms rely on Turnstile until it is added
+1. Neon is not connected. Run README step 4 (`neon init`, then `neon checkout staging --create`), then
+   `pnpm db:migrate`. Blocks: M3 admin screens tested for real, M3 content, everything after.
+2. GitHub and Vercel are not set up. Run `scripts/setup-remote.ps1` (or connect GitHub to the Claude session).
+   Blocks: closing M1 and M2, any preview link.
+3. Content for M0 (photos, texts, DHL quotes). Blocks: M3 content entry, M6 shipping calculator.
+4. Resend's test sender only delivers to the Resend account owner's address until a domain is verified in Resend.
+
+Rate limiting (Upstash) is deferred by Hadi; it is listed in M9.
+
+## Next
+
+The M3 admin screens: categories, paintings with Cloudinary upload, then the home page reading featured paintings
+from the database. They can be built now, but are only verified for real once Neon is connected.
 
 ## Change log
 
 | Date       | Change                                                                                                                |
 | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-06 | Neon setup instructions fixed (`checkout staging --create`, `.env`); review items carried into M4 and M9; status page |
 | 2026-12-06 | M3: catalog read and write services, admin sign-in with magic link and /admin guard; README quick start; `pnpm check` |
 | 2026-12-06 | Full Resend key added; rate limiting (Upstash) deferred; pnpm 12 build approval fixed (`allowBuilds`)                 |
 | 2026-12-06 | M1 code, M2 design system and home page, M3 schema, migrations and product type registry built and verified locally   |

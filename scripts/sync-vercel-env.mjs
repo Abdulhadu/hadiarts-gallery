@@ -1,6 +1,7 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 
 const ENV_FILE = ".env.local";
+const NEON_ENV_FILE = ".env";
 const PROJECT_NAME = "hadiarts-gallery";
 const API = "https://api.vercel.com";
 
@@ -70,7 +71,10 @@ function buildVariables(values) {
 }
 
 async function main() {
-  const { text, values } = readEnv(ENV_FILE);
+  const neon = existsSync(NEON_ENV_FILE) ? readEnv(NEON_ENV_FILE).values : {};
+  const local = readEnv(ENV_FILE);
+  const text = local.text;
+  const values = { ...neon, ...Object.fromEntries(Object.entries(local.values).filter(([, v]) => v)) };
   const token = values.VERCEL_TOKEN;
   const teamId = values.VERCEL_ORG_ID;
   if (!token || !teamId) throw new Error("VERCEL_TOKEN and VERCEL_ORG_ID must be set in .env.local");

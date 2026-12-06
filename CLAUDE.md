@@ -31,7 +31,8 @@ until it is changed on purpose.
 ## Databases and testing
 
 - Neon has two branches: `main` (production) and `staging` (development and tests). No other test database.
-- `.env.local` `DATABASE_URL` points to staging; `DATABASE_URL_PRODUCTION` to main and is only used by the sync script.
+- `DATABASE_URL` (in `.env`, written by `neon checkout staging`) points to staging; `DATABASE_URL_PRODUCTION` (in
+  `.env.local`) points to main and is only used by the sync script. Never put an empty `DATABASE_URL=` in `.env.local`.
 - Test data uses a unique prefix and is removed after the run.
 - Migrations only add or widen in one release and remove in a later release.
 
