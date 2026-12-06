@@ -53,9 +53,15 @@ export function Photos({ productId, title, images }: Props) {
 
   async function onFiles(files: FileList | null) {
     if (!files?.length) return;
-    const list = Array.from(files);
+    const room = Math.max(MAX_PHOTOS - photos.length, 0);
+    const list = Array.from(files).slice(0, room);
+    const skipped = Array.from(files).slice(room);
     const offset = lines.length;
-    setLines((all) => [...all, ...list.map((f) => ({ name: f.name, state: "uploading" as const }))]);
+    setLines((all) => [
+      ...all,
+      ...list.map((f) => ({ name: f.name, state: "uploading" as const })),
+      ...skipped.map((f) => ({ name: f.name, state: "failed" as const, message: "Photo limit reached, not uploaded" })),
+    ]);
     for (const [i, file] of list.entries()) {
       if (file.size > MAX_BYTES) {
         setLine(offset + i, { name: file.name, state: "failed", message: "Larger than 10 MB" });

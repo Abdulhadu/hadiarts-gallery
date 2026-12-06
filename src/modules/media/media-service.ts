@@ -20,6 +20,15 @@ const uploadResult = z.object({
 
 type Options = { secret: string; destroy: (cloudinaryId: string) => Promise<void> };
 
+function discard(destroy: Options["destroy"], cloudinaryId: string) {
+  return destroy(cloudinaryId).catch((error: unknown) => {
+    logger.warn(
+      { operation: "media.destroy", err: error instanceof Error ? error.message : String(error) },
+      "Cloudinary delete failed; the image is unlinked but still stored",
+    );
+  });
+}
+
 function ids(...values: string[]) {
   if (!values.every((v) => uuid.safeParse(v).success)) throw new AppError("VALIDATION", "Invalid id");
 }
@@ -42,12 +51,25 @@ export function createMediaService(store: MediaStore, options: Options) {
         if (!verifyUploadResponse(upload, options.secret)) {
           throw new AppError("VALIDATION", "The upload could not be verified with Cloudinary");
         }
-        const added = await store.addIfRoom(
-          productId,
-          { cloudinaryId: upload.publicId, width: upload.width, height: upload.height, alt: upload.alt || DEFAULT_ALT },
-          MAX_PHOTOS,
-        );
-        if (!added) throw new AppError("CONFLICT", `A painting can have at most ${MAX_PHOTOS} photos`);
+        const added = await store
+          .addIfRoom(
+            productId,
+            {
+              cloudinaryId: upload.publicId,
+              width: upload.width,
+              height: upload.height,
+              alt: upload.alt || DEFAULT_ALT,
+            },
+            MAX_PHOTOS,
+          )
+          .catch(async (error: unknown) => {
+            await discard(options.destroy, upload.publicId);
+            throw error;
+          });
+        if (!added) {
+          await discard(options.destroy, upload.publicId);
+          throw new AppError("CONFLICT", `A painting can have at most ${MAX_PHOTOS} photos`);
+        }
         return added;
       });
     },
@@ -78,12 +100,7 @@ export function createMediaService(store: MediaStore, options: Options) {
         ids(productId, imageId);
         const removed = await store.remove(productId, imageId);
         if (!removed) throw new AppError("NOT_FOUND", "Photo not found");
-        await options.destroy(removed.cloudinaryId).catch((error: unknown) => {
-          logger.warn(
-            { operation: "media.destroy", err: error instanceof Error ? error.message : String(error) },
-            "Cloudinary delete failed; the image is unlinked but still stored",
-          );
-        });
+        await discard(options.destroy, removed.cloudinaryId);
         return true as const;
       });
     },

@@ -1,0 +1,35 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const spies = vi.hoisted(() => ({
+  productAdminService: vi.fn(),
+  mediaService: vi.fn(),
+  adminCatalog: vi.fn(),
+  catalogService: vi.fn(),
+  cloudinaryConfig: vi.fn(),
+}));
+
+vi.mock("@/auth", () => ({
+  requireAdmin: vi.fn(async () => {
+    throw new Error("NEXT_REDIRECT /admin/sign-in");
+  }),
+}));
+vi.mock("@/modules/services", () => ({ ...spies, hasDatabase: () => true }));
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
+
+const ID = "11111111-1111-4111-8111-111111111111";
+
+describe("admin painting actions", () => {
+  beforeEach(() => vi.clearAllMocks());
+
+  it("refuses every exported action without an admin session and touches no service", async () => {
+    const actions = await import("@/app/admin/(protected)/paintings/actions");
+    const exported = Object.entries(actions).filter(([, value]) => typeof value === "function");
+    expect(exported.length).toBeGreaterThanOrEqual(6);
+    for (const [name, action] of exported) {
+      const call = (action as (...args: unknown[]) => Promise<unknown>)({}, new FormData(), ID, [ID], "alt");
+      await expect(call, `${name} must refuse`).rejects.toThrow("NEXT_REDIRECT");
+    }
+    for (const spy of Object.values(spies)) expect(spy).not.toHaveBeenCalled();
+  });
+});

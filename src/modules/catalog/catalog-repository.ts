@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, gt, isNotNull, or, sql, type SQL } from "drizzle-orm";
 import type { Database } from "@/db/connect";
 import { categories, productMedia, products, productTypes } from "@/db/schema";
 import type { CardMedia, CatalogReader, ListPublishedQuery, ProductCard, ProductDetail } from "./catalog-types";
@@ -68,7 +68,7 @@ export function createCatalogRepository(db: Database): CatalogReader {
     },
 
     listFeatured(limit: number) {
-      return cards(eq(products.isFeatured, true), limit);
+      return cards(and(eq(products.isFeatured, true), isNotNull(mainImage.cloudinaryId)), limit);
     },
 
     async findPublishedBySlug(slug: string): Promise<ProductDetail | null> {

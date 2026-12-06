@@ -21,15 +21,15 @@ Code is ahead of the plan; setup is behind it. Weeks 1 and 2 of code (M1, M2) an
 tested, but nothing is on GitHub, Vercel or Neon yet, so no milestone can be closed under the definition of done
 (merged with a green pipeline).
 
-| Milestone                 | Code                           | What closes it                                        |
-| ------------------------- | ------------------------------ | ----------------------------------------------------- |
-| M0 Accounts and content   | Accounts done                  | Photos, About, policies, DHL quotes from Hadi         |
-| M1 Skeleton and pipeline  | All written, passing locally   | Push to GitHub, first green CI and preview            |
-| M2 Design system and home | All written, passing locally   | M1's first green pipeline                             |
-| M3 Database and admin     | 7 of 11 tasks (Neon connected) | Migrations on staging, admin screens, content entered |
-| M4 to M9                  | Not started                    |                                                       |
+| Milestone                 | Code                                            | What closes it                                |
+| ------------------------- | ----------------------------------------------- | --------------------------------------------- |
+| M0 Accounts and content   | Accounts done                                   | Photos, About, policies, DHL quotes from Hadi |
+| M1 Skeleton and pipeline  | All written, passing locally                    | Push to GitHub, first green CI and preview    |
+| M2 Design system and home | All written, passing locally                    | M1's first green pipeline                     |
+| M3 Database and admin     | 11 of 14 tasks: paintings and photos admin done | Remaining admin screens, content entered      |
+| M4 to M9                  | Not started                                     |                                               |
 
-Tests today: 72 automated tests (11 of them need a database) and 18 browser tests, all passing.
+Tests today: 127 automated tests (database tests included) and 28 browser tests, all passing.
 
 ## Blockers
 
@@ -44,13 +44,14 @@ Rate limiting (Upstash) is deferred by Hadi; it is listed in M9.
 
 ## Next
 
-The M3 admin screens: categories, paintings with Cloudinary upload, then the home page reading featured paintings
-from the database. They can be built now, but are only verified for real once Neon is connected.
+Hadi uploads his paintings through /admin (M3 manual guide). Then the remaining M3 admin screens, or M4 gallery
+pages if the content is ready first. Website images (hero, about) will be requested from Hadi when those pages are built.
 
 ## Change log
 
 | Date       | Change                                                                                                                |
 | ---------- | --------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-06 | M3: admin paintings and photos (signed Cloudinary upload, real shapes), home page from the database; review fixes     |
 | 2026-12-06 | Neon connected; fixed `db:migrate` not reading `.env.local` and the Neon WebSocket failing under jsdom in tests       |
 | 2026-12-06 | Neon setup instructions fixed (`checkout staging --create`, `.env`); review items carried into M4 and M9; status page |
 | 2026-12-06 | M3: catalog read and write services, admin sign-in with magic link and /admin guard; README quick start; `pnpm check` |

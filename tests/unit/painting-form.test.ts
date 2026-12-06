@@ -29,6 +29,14 @@ describe("parsePrice", () => {
     expect(parsePrice(" 99.99 ")).toBe(9999);
   });
 
+  it("accepts commas only as thousands separators", () => {
+    expect(parsePrice("1,200.50")).toBe(120050);
+    expect(parsePrice("12,345,678")).toBe(1234567800);
+    expect(parsePrice("12,50")).toBeNaN();
+    expect(parsePrice("1,2")).toBeNaN();
+    expect(parsePrice("1,20,000")).toBeNaN();
+  });
+
   it("treats an empty price as price on request", () => {
     expect(parsePrice("")).toBeUndefined();
   });

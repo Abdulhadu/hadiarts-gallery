@@ -66,6 +66,26 @@ describe("attach", () => {
     }
   });
 
+  it("deletes a refused upload from Cloudinary so it is not left behind", async () => {
+    for (let n = 1; n <= 12; n++) await service.attach(productId, upload(n));
+    await service.attach(productId, upload(13));
+    expect(destroy).toHaveBeenCalledWith("hadiarts/paintings/p13");
+  });
+
+  it("deletes the upload from Cloudinary when saving it fails", async () => {
+    store.addIfRoom = async () => {
+      throw new Error("database down");
+    };
+    const result = await service.attach(productId, upload(1));
+    expect(result.ok).toBe(false);
+    expect(destroy).toHaveBeenCalledWith("hadiarts/paintings/p1");
+  });
+
+  it("never deletes anything for a forged upload", async () => {
+    await service.attach(productId, upload(1, { publicId: "hadiarts/paintings/someone-elses" }));
+    expect(destroy).not.toHaveBeenCalled();
+  });
+
   it("uses a default description when none is given", async () => {
     const result = await service.attach(productId, upload(1, { alt: "  " }));
     expect(result.ok && result.data.alt).toBe("Painting photo");
