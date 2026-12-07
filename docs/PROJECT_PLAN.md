@@ -30,7 +30,7 @@ tested, but nothing is on GitHub, Vercel or Neon yet, so no milestone can be clo
 | M4 Gallery pages          | Part 1 built: gallery, categories, painting page | Zoom, room mock-ups, related paintings        |
 | M5 to M9                  | Not started                                      |                                               |
 
-Tests today: 159 automated tests (database tests included) and 42 browser tests, all passing.
+Tests today: 160 automated tests (database tests included) and 44 browser tests, all passing.
 
 ## Blockers
 
@@ -52,6 +52,7 @@ pages if the content is ready first. Website images (hero, about) will be reques
 
 | Date       | Change                                                                                                                           |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | Framed paintings (gold, black lacquer, walnut) on home, gallery and painting pages; full-screen phone menu; mobile layout fixes  |
 | 2026-12-07 | M4 part 1: public gallery, category pages and painting page; hidden categories never public; studio changes refresh public pages |
 | 2026-12-07 | Listings written for Hadi's first 9 paintings; `pnpm import:paintings` adds them with photos (category and size from file names) |
 | 2026-12-07 | Fixed: photo picker did nothing under `pnpm dev` (CSP blocked eval in development); regression tests added                       |

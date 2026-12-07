@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ButtonLink } from "@/components/ui/button-link";
 import { site } from "@/lib/site";
+import { MobileMenu } from "./mobile-menu";
 import { Wordmark } from "./wordmark";
 
 export function Header() {
@@ -29,31 +30,7 @@ export function Header() {
           <ButtonLink href="/commission" className="hidden min-h-11 px-5 sm:inline-flex">
             Commission a painting
           </ButtonLink>
-          <details className="group relative lg:hidden">
-            <summary className="flex h-11 cursor-pointer list-none items-center px-2 text-[0.95rem] [&::-webkit-details-marker]:hidden">
-              <span className="group-open:hidden">Menu</span>
-              <span className="hidden group-open:inline">Close</span>
-            </summary>
-            <nav
-              aria-label="Mobile"
-              className="border-charcoal/10 bg-canvas absolute right-0 mt-3 w-64 border p-5 shadow-[0_20px_40px_-20px_rgb(0_0_0/0.35)]"
-            >
-              <ul className="space-y-3">
-                {site.nav.map((item) => (
-                  <li key={item.href}>
-                    <Link href={item.href} className="hover:text-sienna block py-1">
-                      {item.label}
-                    </Link>
-                  </li>
-                ))}
-                <li className="pt-2">
-                  <ButtonLink href="/commission" className="w-full">
-                    Commission a painting
-                  </ButtonLink>
-                </li>
-              </ul>
-            </nav>
-          </details>
+          <MobileMenu items={site.nav} />
         </div>
       </div>
     </header>

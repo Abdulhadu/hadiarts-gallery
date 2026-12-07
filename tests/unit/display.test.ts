@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dimensionsLabel, galleryCards, priceLabel } from "@/modules/catalog/display";
+import { dimensionsLabel, frameFor, galleryCards, priceLabel } from "@/modules/catalog/display";
 import { makeCard } from "../fakes/fake-catalog-repository";
 
 describe("dimensionsLabel", () => {
@@ -37,5 +37,14 @@ describe("galleryCards", () => {
     });
     expect(withPhoto?.image?.srcSet).toContain("1200w");
     expect(withoutPhoto).toMatchObject({ image: null, price: "Price on request" });
+  });
+});
+
+describe("frameFor", () => {
+  it("uses the painting's own frame and a walnut display frame when it has none", () => {
+    expect(frameFor({ frame: "gold" })).toBe("gold");
+    expect(frameFor({ frame: "black" })).toBe("black");
+    expect(frameFor({ frame: "none" })).toBe("walnut");
+    expect(frameFor({})).toBe("walnut");
   });
 });
