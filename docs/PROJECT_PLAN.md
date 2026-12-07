@@ -21,15 +21,16 @@ Code is ahead of the plan; setup is behind it. Weeks 1 and 2 of code (M1, M2) an
 tested, but nothing is on GitHub, Vercel or Neon yet, so no milestone can be closed under the definition of done
 (merged with a green pipeline).
 
-| Milestone                 | Code                                            | What closes it                                |
-| ------------------------- | ----------------------------------------------- | --------------------------------------------- |
-| M0 Accounts and content   | Accounts done                                   | Photos, About, policies, DHL quotes from Hadi |
-| M1 Skeleton and pipeline  | All written, passing locally                    | Push to GitHub, first green CI and preview    |
-| M2 Design system and home | All written, passing locally                    | M1's first green pipeline                     |
-| M3 Database and admin     | 11 of 14 tasks: paintings and photos admin done | Remaining admin screens, content entered      |
-| M4 to M9                  | Not started                                     |                                               |
+| Milestone                 | Code                                             | What closes it                                |
+| ------------------------- | ------------------------------------------------ | --------------------------------------------- |
+| M0 Accounts and content   | Accounts done                                    | Photos, About, policies, DHL quotes from Hadi |
+| M1 Skeleton and pipeline  | All written, passing locally                     | Push to GitHub, first green CI and preview    |
+| M2 Design system and home | All written, passing locally                     | M1's first green pipeline                     |
+| M3 Database and admin     | 11 of 14 tasks: paintings and photos admin done  | Remaining admin screens, content entered      |
+| M4 Gallery pages          | Part 1 built: gallery, categories, painting page | Zoom, room mock-ups, related paintings        |
+| M5 to M9                  | Not started                                      |                                               |
 
-Tests today: 154 automated tests (database tests included) and 30 browser tests, all passing.
+Tests today: 159 automated tests (database tests included) and 42 browser tests, all passing.
 
 ## Blockers
 
@@ -51,6 +52,7 @@ pages if the content is ready first. Website images (hero, about) will be reques
 
 | Date       | Change                                                                                                                           |
 | ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | M4 part 1: public gallery, category pages and painting page; hidden categories never public; studio changes refresh public pages |
 | 2026-12-07 | Listings written for Hadi's first 9 paintings; `pnpm import:paintings` adds them with photos (category and size from file names) |
 | 2026-12-07 | Fixed: photo picker did nothing under `pnpm dev` (CSP blocked eval in development); regression tests added                       |
 | 2026-12-06 | M3: admin paintings and photos (signed Cloudinary upload, real shapes), home page from the database; review fixes                |
