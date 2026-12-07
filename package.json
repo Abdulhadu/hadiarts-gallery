@@ -17,7 +17,8 @@
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
-    "import:paintings": "tsx scripts/import-paintings.ts"
+    "import:paintings": "tsx scripts/import-paintings.ts",
+    "frames:assign": "tsx scripts/assign-frames.ts"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.3",

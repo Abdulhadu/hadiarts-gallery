@@ -21,7 +21,7 @@ const STATUS = [
 ] as const;
 
 function initialValues(painting?: AdminPaintingDetail): Record<string, string> {
-  if (!painting) return { frame: "none", availability: "available", status: "draft", sortOrder: "0" };
+  if (!painting) return { frame: "walnut", availability: "available", status: "draft", sortOrder: "0" };
   const a = painting.attributes;
   return {
     title: painting.title,
@@ -121,9 +121,10 @@ export function PaintingForm({ categories, painting }: Props) {
 
       <Field id="frame" label="Frame" error={e.frame}>
         <select id="frame" name="frame" defaultValue={v.frame} className={inputClass}>
-          <option value="none">No frame</option>
+          <option value="walnut">Walnut wood</option>
           <option value="gold">Gold</option>
-          <option value="black">Black</option>
+          <option value="black">Black lacquer</option>
+          <option value="none">Not chosen (walnut)</option>
         </select>
       </Field>
 
