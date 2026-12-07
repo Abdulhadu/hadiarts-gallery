@@ -10,7 +10,7 @@ export default async function PricesPage() {
     <section>
       <h1 className="text-page">Commission prices</h1>
       <p className="text-graphite mt-3 max-w-[65ch]">
-        These prices show on the commission form. Leave a base price empty and buyers see “Hadi will confirm the price"
+        These prices show on the commission form. Leave a base price empty and buyers see “Hadi will confirm the price”
         for that size. Extras are added on top: each figure after the first, a background change, and rush.
       </p>
       {result.ok ? (
