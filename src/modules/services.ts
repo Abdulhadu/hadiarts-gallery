@@ -9,6 +9,8 @@ import { createProductAdminRepository } from "@/modules/catalog/product-admin-re
 import { createProductAdminService } from "@/modules/catalog/product-admin-service";
 import { createMediaRepository } from "@/modules/media/media-repository";
 import { createMediaService } from "@/modules/media/media-service";
+import { createPriceRepository } from "@/modules/commission/price-repository";
+import { createPriceService } from "@/modules/commission/price-service";
 
 export function hasDatabase(): boolean {
   return Boolean(env.DATABASE_URL);
@@ -40,4 +42,8 @@ export function mediaService() {
     secret: config.apiSecret,
     destroy: (publicId) => destroyImage(config, publicId),
   });
+}
+
+export function priceService() {
+  return createPriceService(createPriceRepository(db()));
 }

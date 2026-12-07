@@ -1,4 +1,5 @@
 import { sql } from "drizzle-orm";
+import { createPriceRepository } from "@/modules/commission/price-repository";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestDb, type TestDb } from "../helpers/test-db";
 
@@ -31,5 +32,42 @@ describe.skipIf(!url)("commission data (database)", () => {
     const b = await t.db.execute(sql`select nextval('order_number_seq')::int as n`);
     const [first, second] = [a, b].map((r) => (r as unknown as { rows: { n: number }[] }).rows[0]!.n);
     expect(second).toBe(first! + 1);
+  });
+});
+
+describe.skipIf(!url)("price repository (database)", () => {
+  let t: TestDb;
+
+  beforeAll(async () => {
+    t = await createTestDb(url!);
+  });
+
+  afterAll(async () => {
+    const repo = createPriceRepository(t.db);
+    await repo.update("30x40", {
+      basePriceCents: null,
+      extraFigureCents: 0,
+      backgroundChangeCents: 0,
+      rushCents: 0,
+      isActive: true,
+    });
+    await t?.cleanup();
+  });
+
+  it("lists painting sizes smallest first and saves a price for one size only", async () => {
+    const repo = createPriceRepository(t.db);
+    expect((await repo.list()).map((r) => r.sizeKey)).toEqual(["12x16", "16x20", "18x24", "24x36", "30x40"]);
+    const update = {
+      basePriceCents: 90000,
+      extraFigureCents: 15000,
+      backgroundChangeCents: 5000,
+      rushCents: 10000,
+      isActive: false,
+    };
+    expect(await repo.update("30x40", update)).toBe(true);
+    const rows = await repo.list();
+    expect(rows.find((r) => r.sizeKey === "30x40")).toMatchObject({ ...update, label: "30 × 40 in", widthCm: 76 });
+    expect(rows.find((r) => r.sizeKey === "24x36")?.basePriceCents).not.toBe(90000);
+    expect(await repo.update("99x99", update)).toBe(false);
   });
 });

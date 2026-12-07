@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { paintingFromForm, parsePrice } from "@/modules/catalog/painting-form";
+import { parsePrice } from "@/lib/money";
+import { paintingFromForm } from "@/modules/catalog/painting-form";
 import { productInput } from "@/modules/catalog/product-input";
 
 function form(fields: Record<string, string>): FormData {
