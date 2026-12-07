@@ -1,7 +1,8 @@
 import "server-only";
 import { db } from "@/db/client";
 import { destroyImage, type CloudinaryConfig } from "@/lib/cloudinary";
-import { sendEmail } from "@/lib/email";
+import { sendEmail, type EmailMessage } from "@/lib/email";
+import { logger } from "@/lib/logger";
 import { site } from "@/lib/site";
 import { env, requireEnv } from "@/lib/env";
 import { createAdminCatalogRepository } from "@/modules/catalog/admin-catalog-repository";
@@ -63,14 +64,23 @@ export function turnstileSecret(): string {
 
 const DEFAULT_FROM = "HadiArts Gallery <onboarding@resend.dev>";
 
+function emailSender(): (message: EmailMessage) => Promise<void> {
+  if (env.EMAIL_TRANSPORT === "log") {
+    return async (message) => {
+      logger.info({ operation: "email.logged", subject: message.subject }, "Email not sent (EMAIL_TRANSPORT=log)");
+    };
+  }
+  const config = { apiKey: requireEnv("RESEND_API_KEY"), from: env.EMAIL_FROM ?? DEFAULT_FROM };
+  return (message) => sendEmail(message, config);
+}
+
 export function orderService() {
   const cloud = cloudinaryConfig();
-  const email = { apiKey: requireEnv("RESEND_API_KEY"), from: env.EMAIL_FROM ?? DEFAULT_FROM };
   return createOrderService({
     store: createOrderRepository(db()),
     prices: createPriceRepository(db()),
     notifier: createEmailNotifier({
-      send: (message) => sendEmail(message, email),
+      send: emailSender(),
       adminEmail: requireEnv("ADMIN_EMAIL"),
       cloud,
       siteUrl: site.url,

@@ -13,6 +13,7 @@ export const serverEnvSchema = z.object({
   CLOUDINARY_API_SECRET: optionalString,
   RESEND_API_KEY: optionalString,
   EMAIL_FROM: optionalString,
+  EMAIL_TRANSPORT: z.enum(["resend", "log"]).default("resend"),
   ADMIN_EMAIL: z.email().optional(),
   AUTH_SECRET: optionalString,
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: optionalString,
