@@ -1,7 +1,14 @@
 import { and, asc, eq, isNotNull, ne, sql, type SQL } from "drizzle-orm";
 import type { Database } from "@/db/connect";
 import { categories, productMedia, products, productTypes } from "@/db/schema";
-import type { CardMedia, CatalogReader, ListPublishedQuery, ProductCard, ProductDetail } from "./catalog-types";
+import type {
+  BeforeAfterPair,
+  CardMedia,
+  CatalogReader,
+  ListPublishedQuery,
+  ProductCard,
+  ProductDetail,
+} from "./catalog-types";
 
 export function createCatalogRepository(db: Database): CatalogReader {
   const mainImage = db
@@ -17,7 +24,20 @@ export function createCatalogRepository(db: Database): CatalogReader {
     .limit(1)
     .as("main_image");
 
-  function cards(where: SQL | undefined, limit: number): Promise<ProductCard[]> {
+  const clientPhoto = db
+    .select({
+      cloudinaryId: productMedia.cloudinaryId,
+      width: productMedia.width,
+      height: productMedia.height,
+      alt: productMedia.alt,
+    })
+    .from(productMedia)
+    .where(and(eq(productMedia.productId, products.id), eq(productMedia.kind, "reference")))
+    .orderBy(asc(productMedia.sortOrder), asc(productMedia.id))
+    .limit(1)
+    .as("client_photo");
+
+  function cards(where: SQL | undefined, limit: number, first?: SQL): Promise<ProductCard[]> {
     return db
       .select({
         id: products.id,
@@ -46,7 +66,7 @@ export function createCatalogRepository(db: Database): CatalogReader {
           where,
         ),
       )
-      .orderBy(asc(products.sortOrder), asc(products.id))
+      .orderBy(...(first ? [first] : []), asc(products.sortOrder), asc(products.id))
       .limit(limit)
       .then((rows) =>
         rows.map(({ mediaId, mediaWidth, mediaHeight, mediaAlt, ...row }) => ({
@@ -73,6 +93,50 @@ export function createCatalogRepository(db: Database): CatalogReader {
 
     listFeatured(limit: number) {
       return cards(and(eq(products.isFeatured, true), isNotNull(mainImage.cloudinaryId)), limit);
+    },
+
+    listRelated(productId: string, categorySlug: string, limit: number) {
+      return cards(
+        and(eq(productTypes.key, "painting"), ne(products.id, productId), isNotNull(mainImage.cloudinaryId)),
+        limit,
+        sql`case when ${categories.slug} = ${categorySlug} then 0 else 1 end`,
+      );
+    },
+
+    async listBeforeAfter(categorySlug: string, limit: number): Promise<BeforeAfterPair[]> {
+      const rows = await db
+        .select({
+          slug: products.slug,
+          title: products.title,
+          beforeId: clientPhoto.cloudinaryId,
+          beforeWidth: clientPhoto.width,
+          beforeHeight: clientPhoto.height,
+          beforeAlt: clientPhoto.alt,
+          afterId: mainImage.cloudinaryId,
+          afterWidth: mainImage.width,
+          afterHeight: mainImage.height,
+          afterAlt: mainImage.alt,
+        })
+        .from(products)
+        .innerJoin(categories, eq(categories.id, products.categoryId))
+        .innerJoin(productTypes, eq(productTypes.id, products.productTypeId))
+        .innerJoinLateral(clientPhoto, sql`true`)
+        .innerJoinLateral(mainImage, sql`true`)
+        .where(
+          and(
+            eq(products.status, "published"),
+            eq(categories.isPublished, true),
+            eq(productTypes.isEnabled, true),
+            eq(categories.slug, categorySlug),
+          ),
+        )
+        .orderBy(asc(products.sortOrder), asc(products.id))
+        .limit(limit);
+      return rows.flatMap((r) => {
+        const before = toMedia(r.beforeId, r.beforeWidth, r.beforeHeight, r.beforeAlt);
+        const after = toMedia(r.afterId, r.afterWidth, r.afterHeight, r.afterAlt);
+        return before && after ? [{ slug: r.slug, title: r.title, before, after }] : [];
+      });
     },
 
     async findPublishedBySlug(slug: string): Promise<ProductDetail | null> {

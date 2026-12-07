@@ -31,8 +31,12 @@ export type ListPublishedQuery = {
   limit: number;
 };
 
+export type BeforeAfterPair = { slug: string; title: string; before: CardMedia; after: CardMedia };
+
 export interface CatalogReader {
   listPublished(query: ListPublishedQuery): Promise<ProductCard[]>;
   findPublishedBySlug(slug: string): Promise<ProductDetail | null>;
   listFeatured(limit: number): Promise<ProductCard[]>;
+  listRelated(productId: string, categorySlug: string, limit: number): Promise<ProductCard[]>;
+  listBeforeAfter(categorySlug: string, limit: number): Promise<BeforeAfterPair[]>;
 }

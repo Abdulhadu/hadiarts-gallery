@@ -1,4 +1,10 @@
-import type { CatalogReader, ListPublishedQuery, ProductCard, ProductDetail } from "@/modules/catalog/catalog-types";
+import type {
+  BeforeAfterPair,
+  CatalogReader,
+  ListPublishedQuery,
+  ProductCard,
+  ProductDetail,
+} from "@/modules/catalog/catalog-types";
 
 export function makeCard(n: number, overrides: Partial<ProductCard> = {}): ProductCard {
   return {
@@ -18,6 +24,8 @@ export function makeCard(n: number, overrides: Partial<ProductCard> = {}): Produ
 
 export class FakeCatalogRepository implements CatalogReader {
   readonly queries: ListPublishedQuery[] = [];
+  readonly relatedQueries: { productId: string; categorySlug: string; limit: number }[] = [];
+  readonly pairQueries: { categorySlug: string; limit: number }[] = [];
 
   constructor(
     private readonly cards: ProductCard[],
@@ -43,5 +51,15 @@ export class FakeCatalogRepository implements CatalogReader {
 
   async listFeatured(limit: number): Promise<ProductCard[]> {
     return this.cards.slice(0, limit);
+  }
+
+  async listRelated(productId: string, categorySlug: string, limit: number): Promise<ProductCard[]> {
+    this.relatedQueries.push({ productId, categorySlug, limit });
+    return this.cards.filter((c) => c.id !== productId).slice(0, limit);
+  }
+
+  async listBeforeAfter(categorySlug: string, limit: number): Promise<BeforeAfterPair[]> {
+    this.pairQueries.push({ categorySlug, limit });
+    return [];
   }
 }
