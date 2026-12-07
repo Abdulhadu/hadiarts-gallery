@@ -1,6 +1,8 @@
 import "server-only";
 import { db } from "@/db/client";
 import { destroyImage, type CloudinaryConfig } from "@/lib/cloudinary";
+import { sendEmail } from "@/lib/email";
+import { site } from "@/lib/site";
 import { env, requireEnv } from "@/lib/env";
 import { createAdminCatalogRepository } from "@/modules/catalog/admin-catalog-repository";
 import { createCatalogRepository } from "@/modules/catalog/catalog-repository";
@@ -9,6 +11,9 @@ import { createProductAdminRepository } from "@/modules/catalog/product-admin-re
 import { createProductAdminService } from "@/modules/catalog/product-admin-service";
 import { createMediaRepository } from "@/modules/media/media-repository";
 import { createMediaService } from "@/modules/media/media-service";
+import { createEmailNotifier } from "@/modules/commission/order-emails";
+import { createOrderRepository } from "@/modules/commission/order-repository";
+import { createOrderService } from "@/modules/commission/order-service";
 import { createPriceRepository } from "@/modules/commission/price-repository";
 import { createPriceService } from "@/modules/commission/price-service";
 
@@ -46,4 +51,32 @@ export function mediaService() {
 
 export function priceService() {
   return createPriceService(createPriceRepository(db()));
+}
+
+export function photoSessionSecret(): string {
+  return requireEnv("AUTH_SECRET");
+}
+
+export function turnstileSecret(): string {
+  return requireEnv("TURNSTILE_SECRET_KEY");
+}
+
+const DEFAULT_FROM = "HadiArts Gallery <onboarding@resend.dev>";
+
+export function orderService() {
+  const cloud = cloudinaryConfig();
+  const email = { apiKey: requireEnv("RESEND_API_KEY"), from: env.EMAIL_FROM ?? DEFAULT_FROM };
+  return createOrderService({
+    store: createOrderRepository(db()),
+    prices: createPriceRepository(db()),
+    notifier: createEmailNotifier({
+      send: (message) => sendEmail(message, email),
+      adminEmail: requireEnv("ADMIN_EMAIL"),
+      cloud,
+      siteUrl: site.url,
+      whatsappNumber: site.whatsappNumber,
+    }),
+    cloudinarySecret: cloud.apiSecret,
+    sessionSecret: photoSessionSecret(),
+  });
 }
