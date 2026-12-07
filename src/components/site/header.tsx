@@ -27,7 +27,7 @@ export function Header() {
           </ul>
         </nav>
         <div className="flex items-center gap-3">
-          <ButtonLink href="/commission" className="hidden min-h-11 px-5 sm:inline-flex">
+          <ButtonLink href="/commission" className="hidden min-h-11 px-5 whitespace-nowrap md:inline-flex">
             Commission a painting
           </ButtonLink>
           <MobileMenu items={site.nav} />

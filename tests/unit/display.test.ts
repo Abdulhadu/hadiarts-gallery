@@ -48,3 +48,12 @@ describe("frameFor", () => {
     expect(frameFor({})).toBe("walnut");
   });
 });
+
+describe("painting frame choices", () => {
+  it("lets the studio choose walnut, gold or black and shows walnut for 'none'", async () => {
+    const { FRAMES, paintingAttributes } = await import("@/modules/catalog/product-types/painting");
+    expect(FRAMES).toEqual(expect.arrayContaining(["walnut", "gold", "black"]));
+    expect(paintingAttributes.parse({ medium: "Oil", widthCm: 1, heightCm: 1, frame: "walnut" }).frame).toBe("walnut");
+    expect(frameFor({ frame: "none" })).toBe("walnut");
+  });
+});

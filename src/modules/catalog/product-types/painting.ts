@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { ProductTypeDefinition } from "./types";
 
-export const FRAMES = ["gold", "black", "none"] as const;
+export const FRAMES = ["walnut", "gold", "black", "none"] as const;
 
 export const paintingAttributes = z.object({
   medium: z.string().min(2).max(80),
