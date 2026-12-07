@@ -18,7 +18,8 @@
     "db:studio": "drizzle-kit studio",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
     "import:paintings": "tsx scripts/import-paintings.ts",
-    "frames:assign": "tsx scripts/assign-frames.ts"
+    "frames:assign": "tsx scripts/assign-frames.ts",
+    "predev": "tsx scripts/check-migrations.ts"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.3",

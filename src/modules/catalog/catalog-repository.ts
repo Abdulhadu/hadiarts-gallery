@@ -10,6 +10,9 @@ import type {
   ProductDetail,
 } from "./catalog-types";
 
+const CLIENT_PHOTO = "reference";
+const notClientPhoto = sql`${productMedia.kind}::text <> ${CLIENT_PHOTO}`;
+
 export function createCatalogRepository(db: Database): CatalogReader {
   const mainImage = db
     .select({
@@ -19,7 +22,7 @@ export function createCatalogRepository(db: Database): CatalogReader {
       alt: productMedia.alt,
     })
     .from(productMedia)
-    .where(and(eq(productMedia.productId, products.id), ne(productMedia.kind, "reference")))
+    .where(and(eq(productMedia.productId, products.id), notClientPhoto))
     .orderBy(asc(productMedia.sortOrder), asc(productMedia.id))
     .limit(1)
     .as("main_image");
@@ -32,7 +35,7 @@ export function createCatalogRepository(db: Database): CatalogReader {
       alt: productMedia.alt,
     })
     .from(productMedia)
-    .where(and(eq(productMedia.productId, products.id), eq(productMedia.kind, "reference")))
+    .where(and(eq(productMedia.productId, products.id), sql`${productMedia.kind}::text = ${CLIENT_PHOTO}`))
     .orderBy(asc(productMedia.sortOrder), asc(productMedia.id))
     .limit(1)
     .as("client_photo");

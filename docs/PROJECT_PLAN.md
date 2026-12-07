@@ -30,7 +30,7 @@ tested, but nothing is on GitHub, Vercel or Neon yet, so no milestone can be clo
 | M4 Gallery pages          | Built: gallery, viewer with zoom, room preview, before-and-after, related | 4G load time on the live site (M8)            |
 | M5 to M9                  | Not started                                                               |                                               |
 
-Tests today: 181 automated tests (database tests included) and 73 browser tests, all passing.
+Tests today: 187 automated tests (database tests included) and 73 browser tests, all passing.
 
 ## Blockers
 
@@ -50,16 +50,17 @@ pages if the content is ready first. Website images (hero, about) will be reques
 
 ## Change log
 
-| Date       | Change                                                                                                                                                          |
-| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-07 | M4 finished: full-screen viewer with zoom, room preview at true scale, before-and-after slider, 4 related paintings, client photo kind in admin; migration 0002 |
-| 2026-12-07 | Framed paintings (gold, black lacquer, walnut) on home, gallery and painting pages; full-screen phone menu; mobile layout fixes                                 |
-| 2026-12-07 | M4 part 1: public gallery, category pages and painting page; hidden categories never public; studio changes refresh public pages                                |
-| 2026-12-07 | Listings written for Hadi's first 9 paintings; `pnpm import:paintings` adds them with photos (category and size from file names)                                |
-| 2026-12-07 | Fixed: photo picker did nothing under `pnpm dev` (CSP blocked eval in development); regression tests added                                                      |
-| 2026-12-06 | M3: admin paintings and photos (signed Cloudinary upload, real shapes), home page from the database; review fixes                                               |
-| 2026-12-06 | Neon connected; fixed `db:migrate` not reading `.env.local` and the Neon WebSocket failing under jsdom in tests                                                 |
-| 2026-12-06 | Neon setup instructions fixed (`checkout staging --create`, `.env`); review items carried into M4 and M9; status page                                           |
-| 2026-12-06 | M3: catalog read and write services, admin sign-in with magic link and /admin guard; README quick start; `pnpm check`                                           |
-| 2026-12-06 | Full Resend key added; rate limiting (Upstash) deferred; pnpm 12 build approval fixed (`allowBuilds`)                                                           |
-| 2026-12-06 | M1 code, M2 design system and home page, M3 schema, migrations and product type registry built and verified locally                                             |
+| Date       | Change                                                                                                                                                                                                                                                  |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | Fixed: empty pages when migration 0002 was not applied (queries now work either way; `pnpm dev` warns about pending migrations; error logs show the database reason without query values). Room preview redrawn with a real sofa, lamp, plant and floor |
+| 2026-12-07 | M4 finished: full-screen viewer with zoom, room preview at true scale, before-and-after slider, 4 related paintings, client photo kind in admin; migration 0002                                                                                         |
+| 2026-12-07 | Framed paintings (gold, black lacquer, walnut) on home, gallery and painting pages; full-screen phone menu; mobile layout fixes                                                                                                                         |
+| 2026-12-07 | M4 part 1: public gallery, category pages and painting page; hidden categories never public; studio changes refresh public pages                                                                                                                        |
+| 2026-12-07 | Listings written for Hadi's first 9 paintings; `pnpm import:paintings` adds them with photos (category and size from file names)                                                                                                                        |
+| 2026-12-07 | Fixed: photo picker did nothing under `pnpm dev` (CSP blocked eval in development); regression tests added                                                                                                                                              |
+| 2026-12-06 | M3: admin paintings and photos (signed Cloudinary upload, real shapes), home page from the database; review fixes                                                                                                                                       |
+| 2026-12-06 | Neon connected; fixed `db:migrate` not reading `.env.local` and the Neon WebSocket failing under jsdom in tests                                                                                                                                         |
+| 2026-12-06 | Neon setup instructions fixed (`checkout staging --create`, `.env`); review items carried into M4 and M9; status page                                                                                                                                   |
+| 2026-12-06 | M3: catalog read and write services, admin sign-in with magic link and /admin guard; README quick start; `pnpm check`                                                                                                                                   |
+| 2026-12-06 | Full Resend key added; rate limiting (Upstash) deferred; pnpm 12 build approval fixed (`allowBuilds`)                                                                                                                                                   |
+| 2026-12-06 | M1 code, M2 design system and home page, M3 schema, migrations and product type registry built and verified locally                                                                                                                                     |

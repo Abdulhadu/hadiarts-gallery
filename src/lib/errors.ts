@@ -33,6 +33,24 @@ export function toAppError(error: unknown): AppError {
   return new AppError("INTERNAL", "Something went wrong");
 }
 
+type LoggedError = { name: string; message: string; cause?: { code?: string; message: string } };
+
+function withoutParams(message: string): string {
+  const cut = message.indexOf("\nparams:");
+  return cut === -1 ? message : message.slice(0, cut);
+}
+
+function describeError(error: unknown): LoggedError | string {
+  if (!(error instanceof Error)) return String(error);
+  const logged: LoggedError = { name: error.name, message: withoutParams(error.message) };
+  const cause = error.cause;
+  if (cause instanceof Error) {
+    const code = (cause as { code?: unknown }).code;
+    logged.cause = { ...(typeof code === "string" ? { code } : {}), message: withoutParams(cause.message) };
+  }
+  return logged;
+}
+
 export type Failure = {
   code: ErrorCode;
   message: string;
@@ -57,7 +75,7 @@ export async function withErrorHandling<T>(
       requestId,
       operation,
       code: appError.code,
-      err: error instanceof Error ? { name: error.name, message: error.message } : String(error),
+      err: describeError(error),
     });
     return {
       ok: false,
