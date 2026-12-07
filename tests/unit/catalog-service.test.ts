@@ -95,3 +95,24 @@ describe("getFeatured", () => {
     expect(result.ok && result.data).toHaveLength(6);
   });
 });
+
+describe("related and before-and-after", () => {
+  it("asks for 4 related paintings in the painting's category", async () => {
+    const repo = new FakeCatalogRepository([makeCard(1), makeCard(2, { categorySlug: "nature" })]);
+    const result = await createCatalogService(repo).getRelated(makeCard(1).id, "portraits");
+    expect(result.ok && result.data.map((c) => c.slug)).toEqual(["painting-2"]);
+    expect(repo.relatedQueries).toEqual([{ productId: makeCard(1).id, categorySlug: "portraits", limit: 4 }]);
+  });
+
+  it("refuses a malformed painting id", async () => {
+    const result = await createCatalogService(new FakeCatalogRepository([])).getRelated("nope", "portraits");
+    expect(!result.ok && result.error.code).toBe("VALIDATION");
+  });
+
+  it("returns up to 3 before-and-after pairs for a category", async () => {
+    const repo = new FakeCatalogRepository([]);
+    const result = await createCatalogService(repo).getBeforeAfter("portraits");
+    expect(result.ok && result.data).toEqual([]);
+    expect(repo.pairQueries).toEqual([{ categorySlug: "portraits", limit: 3 }]);
+  });
+});

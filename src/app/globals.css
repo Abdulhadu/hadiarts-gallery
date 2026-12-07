@@ -118,6 +118,15 @@
     --mat-width: clamp(12px, 3vw, 36px);
   }
 
+  .artwork-frame--mini {
+    --frame-width: 3px;
+    --mat-width: 0px;
+  }
+
+  .artwork-frame--mini .artwork-mat {
+    height: 100%;
+  }
+
   .artwork-frame--walnut {
     background:
       repeating-linear-gradient(90deg, rgb(0 0 0 / 0.08) 0 2px, transparent 2px 7px),
@@ -157,7 +166,9 @@
   }
 
   a:hover > .artwork-frame,
-  a:focus-visible > .artwork-frame {
+  a:focus-visible > .artwork-frame,
+  button:hover > .artwork-frame,
+  button:focus-visible > .artwork-frame {
     transform: translateY(-3px);
     box-shadow:
       inset 0 0 0 1px rgb(0 0 0 / 0.45),

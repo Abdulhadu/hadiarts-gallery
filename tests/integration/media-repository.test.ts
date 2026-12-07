@@ -59,4 +59,13 @@ describe.skipIf(!url)("media repository (database)", () => {
     expect(await repo.remove(productId, first!.id)).toEqual({ cloudinaryId: first!.cloudinaryId });
     expect(await repo.remove(productId, first!.id)).toBeNull();
   });
+
+  it("sets a photo's kind only for its own painting", async () => {
+    const [first] = await repo.list(productId);
+    expect(first!.kind).toBe("main");
+    expect(await repo.setKind(productId, first!.id, "reference")).toBe(true);
+    expect((await repo.list(productId))[0]!.kind).toBe("reference");
+    expect(await repo.setKind("33333333-3333-4333-8333-333333333333", first!.id, "detail")).toBe(false);
+    expect((await repo.list(productId))[0]!.kind).toBe("reference");
+  });
 });

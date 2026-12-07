@@ -129,6 +129,26 @@ describe("setAlt", () => {
   });
 });
 
+describe("setKind", () => {
+  it("marks a photo as the client's photo and back", async () => {
+    const a = await service.attach(productId, upload(1));
+    if (!a.ok) throw new Error("setup failed");
+    expect((await service.setKind(productId, a.data.id, "reference")).ok).toBe(true);
+    expect((await store.list(productId))[0]?.kind).toBe("reference");
+    expect((await service.setKind(productId, a.data.id, "main")).ok).toBe(true);
+    expect((await store.list(productId))[0]?.kind).toBe("main");
+  });
+
+  it("refuses an unknown kind and an unknown photo", async () => {
+    const a = await service.attach(productId, upload(1));
+    if (!a.ok) throw new Error("setup failed");
+    const bad = await service.setKind(productId, a.data.id, "selfie");
+    expect(!bad.ok && bad.error.code).toBe("VALIDATION");
+    const missing = await service.setKind(productId, "22222222-2222-4222-8222-222222222222", "detail");
+    expect(!missing.ok && missing.error.code).toBe("NOT_FOUND");
+  });
+});
+
 describe("remove", () => {
   it("removes the photo and deletes it from Cloudinary", async () => {
     const a = await service.attach(productId, upload(1));

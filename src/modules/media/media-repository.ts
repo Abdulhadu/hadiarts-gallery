@@ -1,10 +1,10 @@
 import { and, asc, count, eq, inArray, max, sql } from "drizzle-orm";
 import type { Database } from "@/db/connect";
 import { productMedia, products } from "@/db/schema";
-import type { MediaStore, NewImage, PaintingImage } from "./media-types";
+import type { MediaStore, NewImage, PaintingImage, PhotoKind } from "./media-types";
 import { orientationOf } from "./orientation";
 
-type Row = { id: string; cloudinaryId: string; width: number; height: number; alt: string; sortOrder: number };
+type Row = Omit<PaintingImage, "orientation">;
 
 const columns = {
   id: productMedia.id,
@@ -13,6 +13,7 @@ const columns = {
   height: productMedia.height,
   alt: productMedia.alt,
   sortOrder: productMedia.sortOrder,
+  kind: productMedia.kind,
 };
 
 function toImage(row: Row): PaintingImage {
@@ -77,6 +78,15 @@ export function createMediaRepository(db: Database): MediaStore {
       const updated = await db
         .update(productMedia)
         .set({ alt })
+        .where(and(eq(productMedia.id, id), eq(productMedia.productId, productId)))
+        .returning({ id: productMedia.id });
+      return updated.length > 0;
+    },
+
+    async setKind(productId: string, id: string, kind: PhotoKind) {
+      const updated = await db
+        .update(productMedia)
+        .set({ kind })
         .where(and(eq(productMedia.id, id), eq(productMedia.productId, productId)))
         .returning({ id: productMedia.id });
       return updated.length > 0;

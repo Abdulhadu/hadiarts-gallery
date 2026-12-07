@@ -8,7 +8,7 @@ Mirrors the milestones in the Claude Doc "HadiArts Gallery - Website Plan" (http
 | [M1 · Project skeleton and pipeline](milestones/M1.md)         | Week 1       | Code complete, waiting for the first push                         |
 | [M2 · Design system and home page](milestones/M2.md)           | Week 2       | Built and verified locally, closes with M1's first green pipeline |
 | [M3 · Database, admin and content](milestones/M3.md)           | Weeks 2 to 3 | In progress                                                       |
-| [M4 · Gallery pages](milestones/M4.md)                         | Weeks 3 to 4 | Not started                                                       |
+| [M4 · Gallery pages](milestones/M4.md)                         | Weeks 3 to 4 | Built and tested; 4G timing measured in M8                        |
 | [M5 · Commission flow](milestones/M5.md)                       | Weeks 4 to 5 | Not started                                                       |
 | [M6 · Pricing, shipping and the other pages](milestones/M6.md) | Weeks 5 to 6 | Not started                                                       |
 | [M7 · 3D virtual gallery](milestones/M7.md)                    | Weeks 6 to 7 | Not started                                                       |
@@ -21,16 +21,16 @@ Code is ahead of the plan; setup is behind it. Weeks 1 and 2 of code (M1, M2) an
 tested, but nothing is on GitHub, Vercel or Neon yet, so no milestone can be closed under the definition of done
 (merged with a green pipeline).
 
-| Milestone                 | Code                                             | What closes it                                |
-| ------------------------- | ------------------------------------------------ | --------------------------------------------- |
-| M0 Accounts and content   | Accounts done                                    | Photos, About, policies, DHL quotes from Hadi |
-| M1 Skeleton and pipeline  | All written, passing locally                     | Push to GitHub, first green CI and preview    |
-| M2 Design system and home | All written, passing locally                     | M1's first green pipeline                     |
-| M3 Database and admin     | 11 of 14 tasks: paintings and photos admin done  | Remaining admin screens, content entered      |
-| M4 Gallery pages          | Part 1 built: gallery, categories, painting page | Zoom, room mock-ups, related paintings        |
-| M5 to M9                  | Not started                                      |                                               |
+| Milestone                 | Code                                                                      | What closes it                                |
+| ------------------------- | ------------------------------------------------------------------------- | --------------------------------------------- |
+| M0 Accounts and content   | Accounts done                                                             | Photos, About, policies, DHL quotes from Hadi |
+| M1 Skeleton and pipeline  | All written, passing locally                                              | Push to GitHub, first green CI and preview    |
+| M2 Design system and home | All written, passing locally                                              | M1's first green pipeline                     |
+| M3 Database and admin     | 11 of 14 tasks: paintings and photos admin done                           | Remaining admin screens, content entered      |
+| M4 Gallery pages          | Built: gallery, viewer with zoom, room preview, before-and-after, related | 4G load time on the live site (M8)            |
+| M5 to M9                  | Not started                                                               |                                               |
 
-Tests today: 160 automated tests (database tests included) and 44 browser tests, all passing.
+Tests today: 181 automated tests (database tests included) and 73 browser tests, all passing.
 
 ## Blockers
 
@@ -50,15 +50,16 @@ pages if the content is ready first. Website images (hero, about) will be reques
 
 ## Change log
 
-| Date       | Change                                                                                                                           |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-12-07 | Framed paintings (gold, black lacquer, walnut) on home, gallery and painting pages; full-screen phone menu; mobile layout fixes  |
-| 2026-12-07 | M4 part 1: public gallery, category pages and painting page; hidden categories never public; studio changes refresh public pages |
-| 2026-12-07 | Listings written for Hadi's first 9 paintings; `pnpm import:paintings` adds them with photos (category and size from file names) |
-| 2026-12-07 | Fixed: photo picker did nothing under `pnpm dev` (CSP blocked eval in development); regression tests added                       |
-| 2026-12-06 | M3: admin paintings and photos (signed Cloudinary upload, real shapes), home page from the database; review fixes                |
-| 2026-12-06 | Neon connected; fixed `db:migrate` not reading `.env.local` and the Neon WebSocket failing under jsdom in tests                  |
-| 2026-12-06 | Neon setup instructions fixed (`checkout staging --create`, `.env`); review items carried into M4 and M9; status page            |
-| 2026-12-06 | M3: catalog read and write services, admin sign-in with magic link and /admin guard; README quick start; `pnpm check`            |
-| 2026-12-06 | Full Resend key added; rate limiting (Upstash) deferred; pnpm 12 build approval fixed (`allowBuilds`)                            |
-| 2026-12-06 | M1 code, M2 design system and home page, M3 schema, migrations and product type registry built and verified locally              |
+| Date       | Change                                                                                                                                                          |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-07 | M4 finished: full-screen viewer with zoom, room preview at true scale, before-and-after slider, 4 related paintings, client photo kind in admin; migration 0002 |
+| 2026-12-07 | Framed paintings (gold, black lacquer, walnut) on home, gallery and painting pages; full-screen phone menu; mobile layout fixes                                 |
+| 2026-12-07 | M4 part 1: public gallery, category pages and painting page; hidden categories never public; studio changes refresh public pages                                |
+| 2026-12-07 | Listings written for Hadi's first 9 paintings; `pnpm import:paintings` adds them with photos (category and size from file names)                                |
+| 2026-12-07 | Fixed: photo picker did nothing under `pnpm dev` (CSP blocked eval in development); regression tests added                                                      |
+| 2026-12-06 | M3: admin paintings and photos (signed Cloudinary upload, real shapes), home page from the database; review fixes                                               |
+| 2026-12-06 | Neon connected; fixed `db:migrate` not reading `.env.local` and the Neon WebSocket failing under jsdom in tests                                                 |
+| 2026-12-06 | Neon setup instructions fixed (`checkout staging --create`, `.env`); review items carried into M4 and M9; status page                                           |
+| 2026-12-06 | M3: catalog read and write services, admin sign-in with magic link and /admin guard; README quick start; `pnpm check`                                           |
+| 2026-12-06 | Full Resend key added; rate limiting (Upstash) deferred; pnpm 12 build approval fixed (`allowBuilds`)                                                           |
+| 2026-12-06 | M1 code, M2 design system and home page, M3 schema, migrations and product type registry built and verified locally                                             |

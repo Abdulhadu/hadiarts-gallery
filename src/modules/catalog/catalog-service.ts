@@ -1,11 +1,13 @@
 import { z } from "zod";
 import { decodeCursor, encodeCursor } from "@/lib/cursor";
 import { AppError, withErrorHandling, type Result } from "@/lib/errors";
-import type { CatalogReader, ProductCard, ProductDetail } from "./catalog-types";
+import type { BeforeAfterPair, CatalogReader, ProductCard, ProductDetail } from "./catalog-types";
 
 const DEFAULT_LIMIT = 24;
 const MAX_LIMIT = 60;
 const FEATURED_LIMIT = 6;
+const RELATED_LIMIT = 4;
+const PAIR_LIMIT = 3;
 const PAINTING = "painting";
 
 const slugParam = z
@@ -18,6 +20,8 @@ const galleryInput = z.object({
   cursor: z.string().max(200).optional(),
   limit: z.number().int().positive().optional(),
 });
+
+const relatedInput = z.object({ productId: z.uuid(), categorySlug: slugParam });
 
 export type GalleryPage = { items: ProductCard[]; nextCursor: string | null };
 
@@ -48,6 +52,22 @@ export function createCatalogService(repo: CatalogReader) {
         const product = parsed.success ? await repo.findPublishedBySlug(parsed.data) : null;
         if (!product) throw new AppError("NOT_FOUND", "Painting not found");
         return product;
+      });
+    },
+
+    getRelated(productId: string, categorySlug: string): Promise<Result<ProductCard[]>> {
+      return withErrorHandling("catalog.getRelated", async () => {
+        const parsed = relatedInput.safeParse({ productId, categorySlug });
+        if (!parsed.success) throw new AppError("VALIDATION", "Invalid painting", parsed.error.issues);
+        return repo.listRelated(parsed.data.productId, parsed.data.categorySlug, RELATED_LIMIT);
+      });
+    },
+
+    getBeforeAfter(categorySlug: string): Promise<Result<BeforeAfterPair[]>> {
+      return withErrorHandling("catalog.getBeforeAfter", async () => {
+        const parsed = slugParam.safeParse(categorySlug);
+        if (!parsed.success) throw new AppError("VALIDATION", "Invalid category");
+        return repo.listBeforeAfter(parsed.data, PAIR_LIMIT);
       });
     },
 

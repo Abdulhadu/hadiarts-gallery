@@ -3,15 +3,22 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import type { PaintingImage } from "@/modules/media/media-types";
-import { MAX_PHOTOS } from "@/modules/media/media-types";
+import { MAX_PHOTOS, type PhotoKind } from "@/modules/media/media-types";
 import { ORIENTATION_LABEL } from "@/modules/media/orientation";
-import { attachPhoto, describePhoto, getUploadSignature, movePhotos, removePhoto } from "../actions";
+import { attachPhoto, describePhoto, getUploadSignature, movePhotos, removePhoto, setPhotoKind } from "../actions";
 
 type Photo = PaintingImage & { url: string };
 type Props = { productId: string; title: string; images: Photo[] };
 type Line = { name: string; state: "uploading" | "done" | "failed"; message?: string };
 
 const MAX_BYTES = 10 * 1024 * 1024;
+const KIND_OPTIONS: [PhotoKind, string][] = [
+  ["main", "The painting"],
+  ["detail", "Close-up detail"],
+  ["wall", "On a wall"],
+  ["reference", "Client's photo (before)"],
+];
+
 const ACCEPT = "image/jpeg,image/png,image/webp";
 
 async function uploadToCloudinary(file: File) {
@@ -120,6 +127,14 @@ export function Photos({ productId, title, images }: Props) {
     });
   }
 
+  function changeKind(photo: Photo, kind: PhotoKind) {
+    startTransition(async () => {
+      const result = await setPhotoKind(productId, photo.id, kind);
+      if (result.ok) setPhotos((all) => all.map((p) => (p.id === photo.id ? { ...p, kind } : p)));
+      else setError(result.error.message);
+    });
+  }
+
   const full = photos.length >= MAX_PHOTOS;
 
   return (
@@ -176,7 +191,9 @@ export function Photos({ productId, title, images }: Props) {
                   />
                 </div>
                 <div className="min-w-0 flex-1 text-sm">
-                  {index === 0 ? <p className="text-sienna font-medium">Main photo</p> : null}
+                  {index === photos.findIndex((p) => p.kind !== "reference") ? (
+                    <p className="text-sienna font-medium">Main photo</p>
+                  ) : null}
                   <p>{ORIENTATION_LABEL[photo.orientation]}</p>
                   <p className="text-graphite">
                     {photo.width} × {photo.height} px
@@ -209,6 +226,21 @@ export function Photos({ productId, title, images }: Props) {
                   </div>
                 </div>
               </div>
+              <label className="mt-3 block text-xs font-medium">
+                What this photo shows
+                <select
+                  value={photo.kind === "process" ? "detail" : photo.kind}
+                  disabled={busy}
+                  onChange={(event) => changeKind(photo, event.target.value as PhotoKind)}
+                  className="border-charcoal/20 mt-1 block h-10 w-full rounded-[2px] border px-3 text-sm font-normal"
+                >
+                  {KIND_OPTIONS.map(([value, label]) => (
+                    <option key={value} value={value}>
+                      {label}
+                    </option>
+                  ))}
+                </select>
+              </label>
               <label className="mt-3 block text-xs font-medium">
                 Description for screen readers
                 <input

@@ -1,4 +1,4 @@
-import type { MediaStore, NewImage, PaintingImage } from "@/modules/media/media-types";
+import type { MediaStore, NewImage, PaintingImage, PhotoKind } from "@/modules/media/media-types";
 import { orientationOf } from "@/modules/media/orientation";
 
 export class FakeMediaStore implements MediaStore {
@@ -16,6 +16,7 @@ export class FakeMediaStore implements MediaStore {
       ...image,
       id: `00000000-0000-4000-8000-${String(++this.seq).padStart(12, "0")}`,
       sortOrder: current.length,
+      kind: "main",
       orientation: orientationOf(image.width, image.height),
     };
     this.images.set(productId, [...current, added]);
@@ -39,6 +40,13 @@ export class FakeMediaStore implements MediaStore {
     const image = (this.images.get(productId) ?? []).find((i) => i.id === id);
     if (!image) return false;
     image.alt = alt;
+    return true;
+  }
+
+  async setKind(productId: string, id: string, kind: PhotoKind): Promise<boolean> {
+    const image = (this.images.get(productId) ?? []).find((i) => i.id === id);
+    if (!image) return false;
+    image.kind = kind;
     return true;
   }
 
