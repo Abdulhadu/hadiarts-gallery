@@ -40,6 +40,37 @@ export function createUploadSignature(config: CloudinaryConfig, now: Date): Uplo
   };
 }
 
+export const PRIVATE_FORMATS = "jpg,jpeg,png,webp,heic";
+
+export type PrivateUploadSignature = UploadSignature & { type: "authenticated" };
+
+export function createPrivateUploadSignature(
+  config: CloudinaryConfig,
+  folder: string,
+  now: Date,
+): PrivateUploadSignature {
+  const timestamp = Math.floor(now.getTime() / 1000);
+  const params = { timestamp, folder, allowed_formats: PRIVATE_FORMATS, type: "authenticated" } as const;
+  return {
+    cloudName: config.cloudName,
+    apiKey: config.apiKey,
+    timestamp,
+    folder,
+    allowedFormats: PRIVATE_FORMATS,
+    type: "authenticated",
+    signature: signParams(params, config.apiSecret),
+  };
+}
+
+export function signedPrivateImageUrl(config: CloudinaryConfig, publicId: string, width: number): string {
+  const transformation = `c_limit,f_jpg,q_auto,w_${width}`;
+  const signature = createHash("sha1")
+    .update(`${transformation}/${publicId}${config.apiSecret}`)
+    .digest("base64url")
+    .slice(0, 8);
+  return `https://res.cloudinary.com/${config.cloudName}/image/authenticated/s--${signature}--/${transformation}/v1/${publicId}`;
+}
+
 export function verifyUploadResponse(
   response: { publicId: string; version: number; signature: string },
   secret: string,

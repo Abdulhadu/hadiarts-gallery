@@ -8,12 +8,15 @@ export default async function ProtectedLayout({ children }: Readonly<{ children:
   return (
     <>
       <div className="border-charcoal/10 mb-10 flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-        <nav aria-label="Studio" className="flex gap-6 text-sm font-medium">
+        <nav aria-label="Studio" className="flex flex-wrap gap-6 text-sm font-medium">
           <Link href="/admin" className="hover:text-sienna">
             Overview
           </Link>
           <Link href="/admin/paintings" className="hover:text-sienna">
             Paintings
+          </Link>
+          <Link href="/admin/prices" className="hover:text-sienna">
+            Prices
           </Link>
         </nav>
         <p className="text-graphite text-sm">Signed in as {session.user?.email}</p>

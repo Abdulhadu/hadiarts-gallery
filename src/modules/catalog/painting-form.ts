@@ -1,4 +1,4 @@
-const PRICE = /^(\d{1,3}(,\d{3})+|\d+)(\.\d{1,2})?$/;
+import { parsePrice } from "@/lib/money";
 
 function text(form: FormData, key: string): string | undefined {
   const value = form.get(key);
@@ -10,13 +10,6 @@ function text(form: FormData, key: string): string | undefined {
 function number(form: FormData, key: string): number | undefined {
   const value = text(form, key);
   return value === undefined ? undefined : Number(value);
-}
-
-export function parsePrice(raw: string): number | undefined {
-  const trimmed = raw.trim();
-  if (trimmed === "") return undefined;
-  if (!PRICE.test(trimmed)) return Number.NaN;
-  return Math.round(Number(trimmed.replaceAll(",", "")) * 100);
 }
 
 export function paintingFromForm(form: FormData): unknown {

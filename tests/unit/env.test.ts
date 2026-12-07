@@ -21,4 +21,14 @@ describe("parseServerEnv", () => {
   it("rejects a WhatsApp number with symbols", () => {
     expect(() => parseServerEnv({ ...base, NEXT_PUBLIC_WHATSAPP_NUMBER: "+92 313" })).toThrow();
   });
+
+  it("sends emails through Resend unless the log transport is chosen", () => {
+    expect(parseServerEnv({ NEXT_PUBLIC_WHATSAPP_NUMBER: "923001234567" }).EMAIL_TRANSPORT).toBe("resend");
+    expect(
+      parseServerEnv({ NEXT_PUBLIC_WHATSAPP_NUMBER: "923001234567", EMAIL_TRANSPORT: "log" }).EMAIL_TRANSPORT,
+    ).toBe("log");
+    expect(() => parseServerEnv({ NEXT_PUBLIC_WHATSAPP_NUMBER: "923001234567", EMAIL_TRANSPORT: "smtp" })).toThrow(
+      "EMAIL_TRANSPORT",
+    );
+  });
 });

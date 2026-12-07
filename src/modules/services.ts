@@ -1,6 +1,9 @@
 import "server-only";
 import { db } from "@/db/client";
 import { destroyImage, type CloudinaryConfig } from "@/lib/cloudinary";
+import { sendEmail, type EmailMessage } from "@/lib/email";
+import { logger } from "@/lib/logger";
+import { site } from "@/lib/site";
 import { env, requireEnv } from "@/lib/env";
 import { createAdminCatalogRepository } from "@/modules/catalog/admin-catalog-repository";
 import { createCatalogRepository } from "@/modules/catalog/catalog-repository";
@@ -9,6 +12,11 @@ import { createProductAdminRepository } from "@/modules/catalog/product-admin-re
 import { createProductAdminService } from "@/modules/catalog/product-admin-service";
 import { createMediaRepository } from "@/modules/media/media-repository";
 import { createMediaService } from "@/modules/media/media-service";
+import { createEmailNotifier } from "@/modules/commission/order-emails";
+import { createOrderRepository } from "@/modules/commission/order-repository";
+import { createOrderService } from "@/modules/commission/order-service";
+import { createPriceRepository } from "@/modules/commission/price-repository";
+import { createPriceService } from "@/modules/commission/price-service";
 
 export function hasDatabase(): boolean {
   return Boolean(env.DATABASE_URL);
@@ -39,5 +47,46 @@ export function mediaService() {
   return createMediaService(createMediaRepository(db()), {
     secret: config.apiSecret,
     destroy: (publicId) => destroyImage(config, publicId),
+  });
+}
+
+export function priceService() {
+  return createPriceService(createPriceRepository(db()));
+}
+
+export function photoSessionSecret(): string {
+  return requireEnv("AUTH_SECRET");
+}
+
+export function turnstileSecret(): string {
+  return requireEnv("TURNSTILE_SECRET_KEY");
+}
+
+const DEFAULT_FROM = "HadiArts Gallery <onboarding@resend.dev>";
+
+function emailSender(): (message: EmailMessage) => Promise<void> {
+  if (env.EMAIL_TRANSPORT === "log") {
+    return async (message) => {
+      logger.info({ operation: "email.logged", subject: message.subject }, "Email not sent (EMAIL_TRANSPORT=log)");
+    };
+  }
+  const config = { apiKey: requireEnv("RESEND_API_KEY"), from: env.EMAIL_FROM ?? DEFAULT_FROM };
+  return (message) => sendEmail(message, config);
+}
+
+export function orderService() {
+  const cloud = cloudinaryConfig();
+  return createOrderService({
+    store: createOrderRepository(db()),
+    prices: createPriceRepository(db()),
+    notifier: createEmailNotifier({
+      send: emailSender(),
+      adminEmail: requireEnv("ADMIN_EMAIL"),
+      cloud,
+      siteUrl: site.url,
+      whatsappNumber: site.whatsappNumber,
+    }),
+    cloudinarySecret: cloud.apiSecret,
+    sessionSecret: photoSessionSecret(),
   });
 }

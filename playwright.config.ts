@@ -2,6 +2,15 @@ import { defineConfig, devices } from "@playwright/test";
 
 const port = Number(process.env.PORT ?? 3100);
 
+const testServerEnv = Object.fromEntries(
+  Object.entries({
+    ...process.env,
+    NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
+    TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",
+    EMAIL_TRANSPORT: "log",
+  }).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
+);
+
 export default defineConfig({
   testDir: "./tests/e2e",
   fullyParallel: true,
@@ -21,6 +30,7 @@ export default defineConfig({
     command: `pnpm start --port ${port}`,
     url: `http://localhost:${port}`,
     reuseExistingServer: !process.env.CI,
+    env: testServerEnv,
     timeout: 120_000,
   },
 });
