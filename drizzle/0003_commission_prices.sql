@@ -1,0 +1,2 @@
+ALTER TABLE "commission_options" ALTER COLUMN "base_price_cents" DROP NOT NULL;--> statement-breakpoint
+ALTER TABLE "commission_options" ADD COLUMN "background_change_cents" integer DEFAULT 0 NOT NULL;

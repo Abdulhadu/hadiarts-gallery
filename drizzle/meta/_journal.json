@@ -22,6 +22,20 @@
       "when": 1796664221652,
       "tag": "0002_media_reference",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796671338098,
+      "tag": "0003_commission_prices",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796671338521,
+      "tag": "0004_commission_sizes_and_order_numbers",
+      "breakpoints": true
     }
   ]
 }
