@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
+import { FramedArtwork } from "@/components/art/framed-artwork";
 import { ButtonLink } from "@/components/ui/button-link";
 import { imageUrl } from "@/lib/cloudinary";
 import { env } from "@/lib/env";
 import { site } from "@/lib/site";
 import { whatsappLink } from "@/lib/whatsapp";
-import { dimensionsLabel, priceLabel, responsiveImage } from "@/modules/catalog/display";
+import { dimensionsLabel, frameFor, priceLabel, responsiveImage } from "@/modules/catalog/display";
 import { catalogService, hasDatabase } from "@/modules/services";
 
 export const revalidate = 3600;
@@ -64,15 +65,22 @@ export default async function PaintingPage({ params }: Props) {
       <div className="grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
         <div>
           {main ? (
-            <a href={imageUrl(cloud, main.cloudinaryId, 2400)} target="_blank" rel="noopener" className="block">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                {...responsiveImage(cloud, main)}
-                alt={main.alt}
-                sizes="(min-width: 1024px) 60vw, 100vw"
-                fetchPriority="high"
-                className="mx-auto h-auto max-h-[85svh] w-auto max-w-full shadow-[0_18px_40px_-18px_rgb(0_0_0/0.45)]"
-              />
+            <a
+              href={imageUrl(cloud, main.cloudinaryId, 2400)}
+              target="_blank"
+              rel="noopener"
+              className="mx-auto block w-fit max-w-full"
+            >
+              <FramedArtwork frame={frameFor(painting.attributes)} size="feature">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  {...responsiveImage(cloud, main)}
+                  alt={main.alt}
+                  sizes="(min-width: 1024px) 55vw, 90vw"
+                  fetchPriority="high"
+                  className="max-h-[72svh] !w-auto max-w-full"
+                />
+              </FramedArtwork>
             </a>
           ) : (
             <div className="bg-wall text-graphite flex aspect-[4/5] items-center justify-center">Photo coming soon</div>

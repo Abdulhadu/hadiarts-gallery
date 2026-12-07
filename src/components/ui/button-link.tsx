@@ -16,7 +16,7 @@ export function ButtonLink({ variant = "primary", className, ...props }: Props) 
   return (
     <Link
       className={cn(
-        "inline-flex min-h-12 items-center justify-center rounded-[2px] px-6 text-[0.95rem] font-medium tracking-wide transition-colors duration-300",
+        "inline-flex min-h-12 items-center justify-center rounded-[2px] px-6 text-center text-[0.95rem] font-medium tracking-wide transition-colors duration-300",
         variants[variant],
         className,
       )}

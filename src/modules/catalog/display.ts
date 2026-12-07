@@ -5,6 +5,12 @@ import type { CardMedia, ProductCard } from "./catalog-types";
 const CM_PER_INCH = 2.54;
 const WIDTHS = [480, 800, 1200, 1600] as const;
 
+export type FrameStyle = "gold" | "black" | "walnut";
+
+export function frameFor(attributes: Record<string, unknown>): FrameStyle {
+  return attributes.frame === "gold" || attributes.frame === "black" ? attributes.frame : "walnut";
+}
+
 export type ResponsiveImage = { src: string; srcSet: string; width: number; height: number; alt: string };
 
 export type GalleryCard = {
@@ -13,6 +19,7 @@ export type GalleryCard = {
   title: string;
   label: string;
   price: string;
+  frame: FrameStyle;
   image: ResponsiveImage | null;
 };
 
@@ -51,6 +58,7 @@ export function galleryCards(cards: readonly ProductCard[], cloudName: string): 
     title: card.title,
     label: paintingLabel(card.attributes),
     price: priceLabel(card.priceCents, card.currency),
+    frame: frameFor(card.attributes),
     image: card.media ? responsiveImage(cloudName, card.media) : null,
   }));
 }

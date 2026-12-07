@@ -1,5 +1,6 @@
 import { imageUrl } from "@/lib/cloudinary";
 import type { ProductCard } from "./catalog-types";
+import { frameFor, type FrameStyle } from "./display";
 
 const CM_PER_INCH = 2.54;
 const WIDTHS = [480, 800, 1200] as const;
@@ -9,6 +10,7 @@ export type HomeWork = {
   href: string;
   title: string;
   label: string;
+  frame: FrameStyle;
   image: { src: string; srcSet: string; width: number; height: number; alt: string };
 };
 
@@ -30,6 +32,7 @@ export function toHomeWorks(cards: readonly ProductCard[], cloudName: string): H
         href: `/art/${card.slug}`,
         title: card.title,
         label,
+        frame: frameFor(card.attributes),
         image: {
           src: imageUrl(cloudName, cloudinaryId, 800),
           srcSet: WIDTHS.map((w) => `${imageUrl(cloudName, cloudinaryId, w)} ${w}w`).join(", "),
