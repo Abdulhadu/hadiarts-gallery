@@ -15,6 +15,13 @@
       "when": 1796537825900,
       "tag": "0001_seed_catalog",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796664221652,
+      "tag": "0002_media_reference",
+      "breakpoints": true
     }
   ]
 }

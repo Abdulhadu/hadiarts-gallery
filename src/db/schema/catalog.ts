@@ -25,7 +25,8 @@ const updatedAt = () =>
 export const displayMode = pgEnum("display_mode", ["wall", "shelf"]);
 export const productStatus = pgEnum("product_status", ["draft", "published", "archived"]);
 export const availability = pgEnum("availability", ["available", "sold", "commission_sample", "made_to_order"]);
-export const mediaKind = pgEnum("media_kind", ["main", "detail", "wall", "process"]);
+export const MEDIA_KINDS = ["main", "detail", "wall", "process", "reference"] as const;
+export const mediaKind = pgEnum("media_kind", MEDIA_KINDS);
 
 export const productTypes = pgTable("product_types", {
   id: id(),
@@ -83,6 +84,7 @@ export const products = pgTable(
   },
   (t) => [
     index("products_listing_idx").on(t.productTypeId, t.status, t.categoryId, t.sortOrder),
+    index("products_type_status_sort_idx").on(t.productTypeId, t.status, t.sortOrder, t.id),
     index("products_featured_idx")
       .on(t.sortOrder)
       .where(sql`${t.isFeatured} = true and ${t.status} = 'published'`),

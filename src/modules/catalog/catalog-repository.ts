@@ -1,4 +1,4 @@
-import { and, asc, eq, gt, isNotNull, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, isNotNull, ne, sql, type SQL } from "drizzle-orm";
 import type { Database } from "@/db/connect";
 import { categories, productMedia, products, productTypes } from "@/db/schema";
 import type { CardMedia, CatalogReader, ListPublishedQuery, ProductCard, ProductDetail } from "./catalog-types";
@@ -12,7 +12,7 @@ export function createCatalogRepository(db: Database): CatalogReader {
       alt: productMedia.alt,
     })
     .from(productMedia)
-    .where(eq(productMedia.productId, products.id))
+    .where(and(eq(productMedia.productId, products.id), ne(productMedia.kind, "reference")))
     .orderBy(asc(productMedia.sortOrder), asc(productMedia.id))
     .limit(1)
     .as("main_image");
@@ -59,10 +59,7 @@ export function createCatalogRepository(db: Database): CatalogReader {
   return {
     listPublished(query: ListPublishedQuery) {
       const after = query.after
-        ? or(
-            gt(products.sortOrder, query.after.sortOrder),
-            and(eq(products.sortOrder, query.after.sortOrder), gt(products.id, query.after.id)),
-          )
+        ? sql`(${products.sortOrder}, ${products.id}) > (${query.after.sortOrder}::integer, ${query.after.id}::uuid)`
         : undefined;
       return cards(
         and(

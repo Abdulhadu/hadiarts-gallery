@@ -2,12 +2,13 @@ import { z } from "zod";
 import { PAINTING_FOLDER, verifyUploadResponse } from "@/lib/cloudinary";
 import { AppError, withErrorHandling, type Result } from "@/lib/errors";
 import { logger } from "@/lib/logger";
-import { MAX_PHOTOS, type MediaStore, type PaintingImage } from "./media-types";
+import { MAX_PHOTOS, PHOTO_KINDS, type MediaStore, type PaintingImage } from "./media-types";
 
 const DEFAULT_ALT = "Painting photo";
 
 const uuid = z.uuid();
 const altText = z.string().trim().min(1).max(200);
+const photoKind = z.enum(PHOTO_KINDS);
 
 const uploadResult = z.object({
   publicId: z.string().startsWith(`${PAINTING_FOLDER}/`).max(255),
@@ -91,6 +92,16 @@ export function createMediaService(store: MediaStore, options: Options) {
         if (!parsed.success) throw new AppError("VALIDATION", "Description must be 1 to 200 characters");
         if (!(await store.updateAlt(productId, imageId, parsed.data)))
           throw new AppError("NOT_FOUND", "Photo not found");
+        return true as const;
+      });
+    },
+
+    setKind(productId: string, imageId: string, kind: string): Promise<Result<true>> {
+      return withErrorHandling("media.setKind", async () => {
+        ids(productId, imageId);
+        const parsed = photoKind.safeParse(kind);
+        if (!parsed.success) throw new AppError("VALIDATION", "Choose what the photo shows");
+        if (!(await store.setKind(productId, imageId, parsed.data))) throw new AppError("NOT_FOUND", "Photo not found");
         return true as const;
       });
     },

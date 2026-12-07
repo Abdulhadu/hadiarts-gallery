@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { and, eq, inArray, like, or } from "drizzle-orm";
 import { connectDatabase, type Database } from "@/db/connect";
-import { categories, productMedia, products, productTypes } from "@/db/schema";
+import { categories, MEDIA_KINDS, productMedia, products, productTypes } from "@/db/schema";
 import { createCatalogRepository } from "@/modules/catalog/catalog-repository";
 
 type ProductSeed = {
@@ -13,7 +13,13 @@ type ProductSeed = {
   isFeatured?: boolean;
 };
 
-type MediaSeed = { cloudinaryId: string; sortOrder: number; kind: "main" | "detail"; width?: number; height?: number };
+type MediaSeed = {
+  cloudinaryId: string;
+  sortOrder: number;
+  kind: (typeof MEDIA_KINDS)[number];
+  width?: number;
+  height?: number;
+};
 
 const TEST_SORT_BASE = -2_000_000_000;
 

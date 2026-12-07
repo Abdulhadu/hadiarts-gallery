@@ -21,7 +21,7 @@ export type ProductDetail = Omit<ProductCard, "media" | "sortOrder"> & {
   summary: string | null;
   story: string | null;
   categoryName: string;
-  media: (CardMedia & { kind: "main" | "detail" | "wall" | "process" })[];
+  media: (CardMedia & { kind: "main" | "detail" | "wall" | "process" | "reference" })[];
 };
 
 export type ListPublishedQuery = {

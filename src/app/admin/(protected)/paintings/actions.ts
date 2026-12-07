@@ -66,6 +66,13 @@ export async function describePhoto(productId: string, imageId: string, alt: str
   return mediaService().setAlt(productId, imageId, alt);
 }
 
+export async function setPhotoKind(productId: string, imageId: string, kind: string): Promise<Result<true>> {
+  await requireAdmin();
+  const result = await mediaService().setKind(productId, imageId, kind);
+  if (result.ok) refresh(productId);
+  return result;
+}
+
 export async function removePhoto(productId: string, imageId: string): Promise<Result<true>> {
   await requireAdmin();
   const result = await mediaService().remove(productId, imageId);

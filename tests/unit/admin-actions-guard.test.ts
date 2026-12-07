@@ -25,7 +25,7 @@ describe("admin painting actions", () => {
   it("refuses every exported action without an admin session and touches no service", async () => {
     const actions = await import("@/app/admin/(protected)/paintings/actions");
     const exported = Object.entries(actions).filter(([, value]) => typeof value === "function");
-    expect(exported.length).toBeGreaterThanOrEqual(6);
+    expect(exported.length).toBeGreaterThanOrEqual(7);
     for (const [name, action] of exported) {
       const call = (action as (...args: unknown[]) => Promise<unknown>)({}, new FormData(), ID, [ID], "alt");
       await expect(call, `${name} must refuse`).rejects.toThrow("NEXT_REDIRECT");
