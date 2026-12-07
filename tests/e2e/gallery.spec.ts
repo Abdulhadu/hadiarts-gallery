@@ -57,8 +57,8 @@ test("the painting page shows its photos in their shape, details, story and enqu
   const main = page.getByRole("img").first();
   await expect(main).toHaveAttribute("width", "900");
   await expect(main).toHaveAttribute("height", "1400");
-  await expect(page.getByText("16 × 20 in (40 × 50 cm)")).toBeVisible();
-  await expect(page.getByText("Price on request")).toBeVisible();
+  await expect(page.locator("dl").getByText("16 × 20 in (40 × 50 cm)", { exact: true })).toBeVisible();
+  await expect(page.locator("dl").getByText("Price on request")).toBeVisible();
   await expect(page.getByText("Painted on a windy morning.")).toBeVisible();
   const enquiry = page.getByRole("link", { name: "Ask about this painting" });
   await expect(enquiry).toHaveAttribute("href", new RegExp(`wa\\.me/\\d+\\?text=.*Gallery%20live%20${run}`));

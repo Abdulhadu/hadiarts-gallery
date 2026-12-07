@@ -1,13 +1,16 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
-import { FramedArtwork } from "@/components/art/framed-artwork";
+import { BeforeAfter } from "@/components/art/before-after";
+import { PaintingPhotos } from "@/components/art/painting-photos";
+import { RelatedPaintings } from "@/components/art/related-paintings";
+import { RoomPreview } from "@/components/art/room-preview";
 import { ButtonLink } from "@/components/ui/button-link";
 import { imageUrl } from "@/lib/cloudinary";
 import { env } from "@/lib/env";
 import { site } from "@/lib/site";
 import { whatsappLink } from "@/lib/whatsapp";
-import { dimensionsLabel, frameFor, priceLabel, responsiveImage } from "@/modules/catalog/display";
+import { dimensionsLabel, frameFor, galleryCards, priceLabel, responsiveImage } from "@/modules/catalog/display";
 import { catalogService, hasDatabase } from "@/modules/services";
 
 export const revalidate = 3600;
@@ -35,7 +38,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const data = await load((await params).slug);
   if (!data) return {};
   const { painting, cloud } = data;
-  const main = painting.media[0];
+  const main = painting.media.find((m) => m.kind !== "reference");
   return {
     title: painting.title,
     description: painting.summary ?? undefined,
@@ -52,7 +55,11 @@ export default async function PaintingPage({ params }: Props) {
   const data = await load(slug);
   if (!data) notFound();
   const { painting, cloud } = data;
-  const [main, ...rest] = painting.media;
+  const photos = painting.media.filter((m) => m.kind !== "reference");
+  const client = painting.media.find((m) => m.kind === "reference");
+  const main = photos[0];
+  const frame = frameFor(painting.attributes);
+  const related = await catalogService().getRelated(painting.id, painting.categorySlug);
   const medium = typeof painting.attributes.medium === "string" ? painting.attributes.medium : null;
   const size = dimensionsLabel(painting.attributes);
   const enquiry = whatsappLink(
@@ -63,48 +70,13 @@ export default async function PaintingPage({ params }: Props) {
   return (
     <article className="max-w-content mx-auto px-5 py-14 md:px-8">
       <div className="grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
-        <div>
-          {main ? (
-            <a
-              href={imageUrl(cloud, main.cloudinaryId, 2400)}
-              target="_blank"
-              rel="noopener"
-              className="mx-auto block w-fit max-w-full"
-            >
-              <FramedArtwork frame={frameFor(painting.attributes)} size="feature">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  {...responsiveImage(cloud, main)}
-                  alt={main.alt}
-                  sizes="(min-width: 1024px) 55vw, 90vw"
-                  fetchPriority="high"
-                  className="max-h-[72svh] !w-auto max-w-full"
-                />
-              </FramedArtwork>
-            </a>
-          ) : (
-            <div className="bg-wall text-graphite flex aspect-[4/5] items-center justify-center">Photo coming soon</div>
-          )}
-          {rest.length ? (
-            <ul className="mt-6 flex flex-wrap gap-4">
-              {rest.map((photo) => (
-                <li key={photo.cloudinaryId}>
-                  <a href={imageUrl(cloud, photo.cloudinaryId, 2400)} target="_blank" rel="noopener">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      {...responsiveImage(cloud, photo, 480)}
-                      alt={photo.alt}
-                      sizes="160px"
-                      loading="lazy"
-                      className="h-32 w-auto object-contain"
-                    />
-                  </a>
-                </li>
-              ))}
-            </ul>
-          ) : null}
-          {main ? <p className="text-graphite mt-3 text-sm">Select a photo to open it full size.</p> : null}
-        </div>
+        <PaintingPhotos
+          frame={frame}
+          photos={photos.map((photo) => ({
+            image: responsiveImage(cloud, photo),
+            full: imageUrl(cloud, photo.cloudinaryId, 2400),
+          }))}
+        />
 
         <div>
           <h1 className="text-page md:text-hero">{painting.title}</h1>
@@ -140,6 +112,31 @@ export default async function PaintingPage({ params }: Props) {
           ))}
         </section>
       ) : null}
+
+      {client && main ? (
+        <section aria-labelledby="before-after-title" className="mt-24 max-w-[640px]">
+          <h2 id="before-after-title" className="text-section">
+            From photo to painting
+          </h2>
+          <div className="mt-8">
+            <BeforeAfter
+              title={painting.title}
+              before={responsiveImage(cloud, client, 1200)}
+              after={responsiveImage(cloud, main, 1200)}
+            />
+          </div>
+        </section>
+      ) : null}
+
+      {main ? (
+        <RoomPreview
+          attributes={painting.attributes}
+          frame={frame}
+          image={{ src: imageUrl(cloud, main.cloudinaryId, 800), alt: "", width: main.width, height: main.height }}
+        />
+      ) : null}
+
+      <RelatedPaintings cards={related.ok ? galleryCards(related.data, cloud) : []} />
     </article>
   );
 }

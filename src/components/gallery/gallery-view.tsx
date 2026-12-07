@@ -1,17 +1,25 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { PaintingCard } from "@/components/art/painting-card";
 import { cn } from "@/lib/cn";
 import type { GalleryData } from "@/modules/catalog/gallery-page";
 import { CATEGORIES } from "@/modules/catalog/gallery-page";
 
-type Props = { title: string; intro: string; active?: string; data: GalleryData; basePath: string };
+type Props = {
+  title: string;
+  intro: string;
+  active?: string;
+  data: GalleryData;
+  basePath: string;
+  children?: ReactNode;
+};
 
 const tabs = [
   { href: "/gallery", label: "All" },
   ...Object.entries(CATEGORIES).map(([slug, c]) => ({ href: `/${slug}`, label: c.name })),
 ];
 
-export function GalleryView({ title, intro, active, data, basePath }: Props) {
+export function GalleryView({ title, intro, active, data, basePath, children }: Props) {
   return (
     <section className="max-w-content mx-auto px-5 py-16 md:px-8">
       <h1 className="text-page md:text-hero">{title}</h1>
@@ -34,6 +42,8 @@ export function GalleryView({ title, intro, active, data, basePath }: Props) {
           ))}
         </ul>
       </nav>
+
+      {children}
 
       {data.cards.length === 0 ? (
         <p className="text-graphite mt-14">New paintings are being photographed. Please check back soon.</p>
