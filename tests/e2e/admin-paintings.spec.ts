@@ -85,7 +85,9 @@ test("shows photos in their real shape with their orientation", async ({ page })
   await expect(photos.nth(1)).toContainText("Landscape (horizontal)");
   await expect(photos.nth(2)).toContainText("Square");
 
+  const saved = page.waitForResponse((r) => r.request().method() === "POST" && r.url().includes("/admin/paintings/"));
   await photos.nth(0).getByRole("button", { name: "Move down" }).click();
+  await saved;
   await expect(photos.nth(0)).toContainText("Landscape (horizontal)");
   await page.reload();
   await expect(photos.nth(0)).toContainText("Main photo");
