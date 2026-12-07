@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { createTestDb, type TestDb } from "../helpers/test-db";
 
@@ -84,5 +85,44 @@ describe.skipIf(!url)("catalog repository (database)", () => {
     const featured = await t.repo.listFeatured(6);
     expect(featured.map((p) => p.slug)).toContain(t.slug("one"));
     expect(featured.map((p) => p.slug)).not.toContain(t.slug("two"));
+  });
+});
+
+describe.skipIf(!url)("catalog visibility (database)", () => {
+  let t: TestDb;
+  let hidden: string;
+
+  beforeAll(async () => {
+    t = await createTestDb(url!);
+    const result = await t.db.execute(
+      sql`insert into categories (product_type_id, slug, name, sort_order, is_published)
+          select id, ${t.slug("hidden-cat").replaceAll("_", "-")}, 'Hidden', 99, false from product_types where key = 'painting'
+          returning id`,
+    );
+    hidden = (result.rows as { id: string }[])[0]!.id;
+    await t.insertProducts([
+      {
+        slug: t.slug("in-hidden"),
+        title: "t_ Hidden",
+        categoryId: hidden,
+        sortOrder: 1,
+        status: "published",
+        isFeatured: true,
+      },
+    ]);
+    await t.insertMedia(t.slug("in-hidden"), [{ cloudinaryId: "t_/hidden", sortOrder: 1, kind: "main" }]);
+  });
+
+  afterAll(async () => {
+    await t?.deleteProductsWhereSlugStarts(t.slug(""));
+    await t?.db.execute(sql`delete from categories where id = ${hidden}`);
+    await t?.cleanup();
+  });
+
+  it("hides paintings in an unpublished category everywhere", async () => {
+    const all = await t.repo.listPublished({ typeKey: "painting", limit: 200 });
+    expect(all.map((p) => p.slug)).not.toContain(t.slug("in-hidden"));
+    expect((await t.repo.listFeatured(200)).map((p) => p.slug)).not.toContain(t.slug("in-hidden"));
+    expect(await t.repo.findPublishedBySlug(t.slug("in-hidden"))).toBeNull();
   });
 });

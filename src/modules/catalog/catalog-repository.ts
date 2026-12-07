@@ -38,7 +38,14 @@ export function createCatalogRepository(db: Database): CatalogReader {
       .innerJoin(categories, eq(categories.id, products.categoryId))
       .innerJoin(productTypes, eq(productTypes.id, products.productTypeId))
       .leftJoinLateral(mainImage, sql`true`)
-      .where(and(eq(products.status, "published"), where))
+      .where(
+        and(
+          eq(products.status, "published"),
+          eq(categories.isPublished, true),
+          eq(productTypes.isEnabled, true),
+          where,
+        ),
+      )
       .orderBy(asc(products.sortOrder), asc(products.id))
       .limit(limit)
       .then((rows) =>
@@ -75,14 +82,15 @@ export function createCatalogRepository(db: Database): CatalogReader {
       const product = await db.query.products.findFirst({
         where: and(eq(products.slug, slug), eq(products.status, "published")),
         with: {
-          category: { columns: { slug: true, name: true } },
+          category: { columns: { slug: true, name: true, isPublished: true } },
+          productType: { columns: { isEnabled: true } },
           media: {
             columns: { cloudinaryId: true, width: true, height: true, alt: true, kind: true },
             orderBy: [asc(productMedia.sortOrder), asc(productMedia.id)],
           },
         },
       });
-      if (!product) return null;
+      if (!product || !product.category.isPublished || !product.productType.isEnabled) return null;
       return {
         id: product.id,
         slug: product.slug,
