@@ -51,3 +51,4 @@ next-env.d.ts
 # painting photos live on the PC and in Cloudinary, not in git
 /content/paintings/images/
 /content/paintings/import-report.md
+*.tgz
