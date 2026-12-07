@@ -99,7 +99,7 @@ describe.skipIf(!url)("catalog visibility (database)", () => {
           select id, ${t.slug("hidden-cat").replaceAll("_", "-")}, 'Hidden', 99, false from product_types where key = 'painting'
           returning id`,
     );
-    hidden = (result.rows as { id: string }[])[0]!.id;
+    hidden = (result as unknown as { rows: { id: string }[] }).rows[0]!.id;
     await t.insertProducts([
       {
         slug: t.slug("in-hidden"),
