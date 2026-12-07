@@ -26,9 +26,10 @@ tested, but nothing is on GitHub, Vercel or Neon yet, so no milestone can be clo
 | M0 Accounts and content   | Accounts done                                                             | Photos, About, policies, DHL quotes from Hadi |
 | M1 Skeleton and pipeline  | All written, passing locally                                              | Push to GitHub, first green CI and preview    |
 | M2 Design system and home | All written, passing locally                                              | M1's first green pipeline                     |
-| M3 Database and admin     | 11 of 14 tasks: paintings and photos admin done                           | Remaining admin screens, content entered      |
+| M3 Database and admin     | 11 of 14 tasks: paintings, photos and price list admin done               | Remaining admin screens, content entered      |
 | M4 Gallery pages          | Built: gallery, viewer with zoom, room preview, before-and-after, related | 4G load time on the live site (M8)            |
-| M5 to M9                  | Not started                                                               |                                               |
+| M5 Commission flow        | Part 1: form, private photos, saved orders, emails, price list            | Part 2: orders screen, statuses, invoice PDF  |
+| M6 to M9                  | Not started                                                               |                                               |
 
 Tests today: 234 automated tests (database tests included) and 86 browser tests, all passing.
 
