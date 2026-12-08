@@ -2,14 +2,21 @@
 
 import type { UseFormReturn } from "react-hook-form";
 import { countryName } from "@/lib/countries";
+import type { PriceRow } from "@/modules/commission/commission-types";
+import { estimateShipping, type RateTable } from "@/modules/shipping/estimate";
+import { estimateText } from "@/modules/shipping/estimate-text";
 import type { OrderForm } from "./commission-form";
 import { FieldError, inputClass, StepHeading } from "./form-ui";
 
 export type Country = { code: string; name: string };
 
-export function StepDetails({ form, countries }: { form: UseFormReturn<OrderForm>; countries: Country[] }) {
+type Props = { form: UseFormReturn<OrderForm>; countries: Country[]; prices: PriceRow[]; table: RateTable };
+
+export function StepDetails({ form, countries, prices, table }: Props) {
   const errors = form.formState.errors;
-  const country = form.watch("country");
+  const [country, sizeKey] = form.watch(["country", "sizeKey"]);
+  const size = prices.find((p) => p.sizeKey === sizeKey);
+  const estimate = country && size ? estimateText(estimateShipping(table, country, size), country) : null;
   const field = (name: "name" | "email" | "whatsapp") => ({
     ...form.register(name),
     "aria-invalid": Boolean(errors[name]),
@@ -58,11 +65,21 @@ export function StepDetails({ form, countries }: { form: UseFormReturn<OrderForm
           <FieldError id="country-error" message={errors.country?.message} />
         </label>
       </div>
-      <p className="text-graphite mt-6 text-sm">
-        {country
-          ? `Shipping to ${countryName(country)} by DHL Express is quoted on your invoice.`
-          : "Shipping by DHL Express is quoted on your invoice."}
-      </p>
+      <div aria-live="polite" className="text-graphite mt-6 text-sm" data-testid="details-shipping">
+        {estimate ? (
+          <>
+            <p>DHL Express to {countryName(country)}:</p>
+            <ul>
+              {estimate.map((line) => (
+                <li key={line}>{line}</li>
+              ))}
+            </ul>
+            <p>The exact shipping is on your invoice.</p>
+          </>
+        ) : (
+          <p>Shipping by DHL Express is quoted on your invoice.</p>
+        )}
+      </div>
     </div>
   );
 }

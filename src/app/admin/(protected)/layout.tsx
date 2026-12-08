@@ -21,6 +21,9 @@ export default async function ProtectedLayout({ children }: Readonly<{ children:
           <Link href="/admin/prices" className="hover:text-sienna">
             Prices
           </Link>
+          <Link href="/admin/shipping" className="hover:text-sienna">
+            Shipping
+          </Link>
         </nav>
         <p className="text-graphite text-sm">Signed in as {session.user?.email}</p>
         <form

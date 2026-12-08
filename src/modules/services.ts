@@ -20,6 +20,10 @@ import { createPriceService } from "@/modules/commission/price-service";
 import { paymentFromEnv, renderInvoicePdf } from "@/modules/orders/invoice";
 import { createOrderAdminRepository } from "@/modules/orders/order-admin-repository";
 import { createOrderAdminService } from "@/modules/orders/order-admin-service";
+import { createShippingRepository } from "@/modules/shipping/shipping-repository";
+import { createShippingService } from "@/modules/shipping/shipping-service";
+import { createContactService } from "@/modules/contact/contact-service";
+import { verifyTurnstile } from "@/lib/turnstile";
 
 export function hasDatabase(): boolean {
   return Boolean(env.DATABASE_URL);
@@ -101,5 +105,17 @@ export function orderAdminService() {
     adminEmail: requireEnv("ADMIN_EMAIL"),
     send: emailSender(),
     renderPdf: renderInvoicePdf,
+  });
+}
+
+export function shippingService() {
+  return createShippingService(createShippingRepository(db()));
+}
+
+export function contactService() {
+  return createContactService({
+    adminEmail: requireEnv("ADMIN_EMAIL"),
+    verify: (token) => verifyTurnstile(token, turnstileSecret()),
+    send: emailSender(),
   });
 }

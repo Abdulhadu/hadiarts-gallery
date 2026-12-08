@@ -8,6 +8,7 @@ const spies = vi.hoisted(() => ({
   cloudinaryConfig: vi.fn(),
   priceService: vi.fn(),
   orderAdminService: vi.fn(),
+  shippingService: vi.fn(),
 }));
 
 vi.mock("@/auth", () => ({
@@ -66,6 +67,19 @@ describe("admin painting actions", () => {
     await expect(GET(new Request("http://x"), { params: Promise.resolve({ id: "x" }) })).rejects.toThrow(
       "NEXT_REDIRECT",
     );
+    for (const spy of Object.values(spies)) expect(spy).not.toHaveBeenCalled();
+  });
+
+  it("refuses every shipping action without an admin session", async () => {
+    const actions = await import("@/app/admin/(protected)/shipping/actions");
+    const exported = Object.entries(actions).filter(([, value]) => typeof value === "function");
+    expect(exported.map(([name]) => name).sort()).toEqual(["addRate", "deleteRate", "deleteZone", "saveZone"]);
+    for (const [name, action] of exported) {
+      await expect(
+        (action as (...a: unknown[]) => Promise<unknown>)({}, new FormData()),
+        `${name} must refuse`,
+      ).rejects.toThrow("NEXT_REDIRECT");
+    }
     for (const spy of Object.values(spies)) expect(spy).not.toHaveBeenCalled();
   });
 });
