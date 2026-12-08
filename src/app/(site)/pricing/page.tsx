@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { ShippingCalculator } from "@/components/pricing/shipping-calculator";
 import { ButtonLink } from "@/components/ui/button-link";
@@ -90,6 +91,12 @@ export default async function PricingPage() {
         </>
       )}
 
+      <h2 className="text-section mt-16">Drying time</h2>
+      <p className="text-graphite mt-3 max-w-[60ch]" data-testid="drying-time">
+        Oil paint must dry before a painting can be packed. Each painting needs at least 7 to 10 days, and larger or
+        thickly textured pieces about 15 days, so 1 to 3 weeks depending on size and texture.
+      </p>
+
       <h2 className="text-section mt-16">Shipping by DHL Express</h2>
       <p className="text-graphite mt-3 max-w-[60ch]">
         Paintings travel by DHL Express with tracking. Pick your country and size to see the usual range.
@@ -97,6 +104,14 @@ export default async function PricingPage() {
       <div className="mt-6 max-w-3xl">
         <ShippingCalculator table={table} sizes={prices} countries={countryOptions()} />
       </div>
+
+      <p className="text-graphite mt-4 max-w-[60ch]">
+        When your painting is dispatched, Hadi emails you a video of it being packed. See the{" "}
+        <Link href="/policies/shipping" className="text-sienna underline underline-offset-4">
+          shipping policy
+        </Link>{" "}
+        for damage in transit.
+      </p>
 
       <div className="mt-16">
         <ButtonLink href="/commission">Commission a painting</ButtonLink>

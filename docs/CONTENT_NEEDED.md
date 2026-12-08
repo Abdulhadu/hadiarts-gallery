@@ -20,15 +20,23 @@ as you send or enter them.
 
 ## Text and photos to send me (for M6 part B)
 
-- [ ] **Delivery times**: how long a painting takes (by size if it differs), drying time, and DHL days to your main
+- [x] **Delivery times**: how long a painting takes (by size if it differs), drying time, and DHL days to your main
       countries. Used on /pricing and the FAQ.
-- [ ] **About page**: a photo of you, your story in a few paragraphs, your training, 2 to 4 studio photos, and
+- [x] **About page**: a photo of you, your story in a few paragraphs, your training, 2 to 4 studio photos, and
       (optional) a short video of you painting.
-- [ ] **Reviews**: real reviews from buyers who agree to be shown: first name, country, the review text, and which
+- [ ] **Reviews** (coming as a PDF of Fiverr reviews with images): real reviews from buyers who agree to be shown: first name, country, the review text, and which
       painting (photo optional).
-- [ ] **FAQ answers**: what photos work, how many revisions you allow, refunds, customs and duties, framing, and any
+- [x] **FAQ answers**: what photos work, how many revisions you allow, refunds, customs and duties, framing, and any
       other question buyers ask you often.
-- [ ] **Policies**: your rules for refunds and revisions (when a refund is possible, how many revision rounds,
+- [x] **Policies**: your rules for refunds and revisions (when a refund is possible, how many revision rounds,
       cancellation after the sketch), shipping (who pays duties, damage in transit), and the business name and
       address for the terms and privacy pages. I write the pages from your rules; you approve the wording.
-- [ ] **Contact**: the public email address to show (if not your Gmail) and how quickly you usually reply.
+- [x] **Contact**: the public email address to show (if not your Gmail) and how quickly you usually reply.
+
+## Still open after part B
+
+- [ ] DHL transit days to your main countries (only drying time is shown now).
+- [ ] Your story and training for the About page (it has a short intro only).
+- [ ] Customs and duties: who pays. Framing: offered or not. What photos work best.
+- [ ] Business name and address for the terms page, if you want them shown.
+- [ ] How quickly you usually reply (Contact page shows no reply time).

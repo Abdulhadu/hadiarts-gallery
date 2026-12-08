@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PlaceholderCanvas } from "@/components/art/placeholder-canvas";
+import Image from "next/image";
 import { categoryTiles } from "@/modules/catalog/sample-works";
 
 export function CategoryTiles() {
@@ -13,12 +13,15 @@ export function CategoryTiles() {
           <li key={tile.href}>
             <Link href={tile.href} className="group block">
               <div className="bg-canvas p-6 transition-shadow duration-500 group-hover:shadow-[inset_0_0_0_1px_var(--color-gold)]">
-                <PlaceholderCanvas
-                  palette={tile.work.palette}
-                  ratio={4 / 5}
-                  label={`${tile.title} example`}
-                  className="shadow-none"
-                />
+                <div className="relative aspect-[4/5] overflow-hidden">
+                  <Image
+                    src={tile.image.src}
+                    alt={tile.image.alt}
+                    fill
+                    sizes="(min-width: 768px) 30vw, 90vw"
+                    className="object-cover"
+                  />
+                </div>
               </div>
               <h3 className="group-hover:text-sienna mt-5 text-2xl">{tile.title}</h3>
               <p className="text-graphite mt-2 max-w-[38ch]">{tile.text}</p>

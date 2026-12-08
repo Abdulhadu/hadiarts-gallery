@@ -10,7 +10,7 @@ Mirrors the milestones in the Claude Doc "HadiArts Gallery - Website Plan" (http
 | [M3 · Database, admin and content](milestones/M3.md)           | Weeks 2 to 3 | In progress                                                       |
 | [M4 · Gallery pages](milestones/M4.md)                         | Weeks 3 to 4 | Built and tested; 4G timing measured in M8                        |
 | [M5 · Commission flow](milestones/M5.md)                       | Weeks 4 to 5 | Built and tested; closes after Hadi's live test                   |
-| [M6 · Pricing, shipping and the other pages](milestones/M6.md) | Weeks 5 to 6 | Part A built and tested; part B waits for content                 |
+| [M6 · Pricing, shipping and the other pages](milestones/M6.md) | Weeks 5 to 6 | Built and tested; reviews wait for Hadi's PDF                     |
 | [M7 · 3D virtual gallery](milestones/M7.md)                    | Weeks 6 to 7 | Not started                                                       |
 | [M8 · SEO, speed and testing](milestones/M8.md)                | Week 7       | Not started                                                       |
 | [M9 · Launch](milestones/M9.md)                                | Week 8       | Not started                                                       |
@@ -21,18 +21,18 @@ Code is ahead of the plan; setup is behind it. Weeks 1 and 2 of code (M1, M2) an
 tested, but nothing is on GitHub, Vercel or Neon yet, so no milestone can be closed under the definition of done
 (merged with a green pipeline).
 
-| Milestone                 | Code                                                                      | What closes it                                                    |
-| ------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| M0 Accounts and content   | Accounts done                                                             | Photos, About, policies, DHL quotes from Hadi                     |
-| M1 Skeleton and pipeline  | All written, passing locally                                              | Push to GitHub, first green CI and preview                        |
-| M2 Design system and home | All written, passing locally                                              | M1's first green pipeline                                         |
-| M3 Database and admin     | 11 of 14 tasks: paintings, photos and price list admin done               | Remaining admin screens, content entered                          |
-| M4 Gallery pages          | Built: gallery, viewer with zoom, room preview, before-and-after, related | 4G load time on the live site (M8)                                |
-| M5 Commission flow        | Built: form, private photos, orders screen, statuses, invoice PDF         | Live test with payment details and Resend domain                  |
-| M6 Pricing and pages      | Part A: shipping rates, calculator, /pricing, /contact                    | Part B: About, Reviews, FAQ, Policies, Thank you (content needed) |
-| M7 to M9                  | Not started                                                               |                                                                   |
+| Milestone                 | Code                                                                      | What closes it                                                                          |
+| ------------------------- | ------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| M0 Accounts and content   | Accounts done                                                             | Photos, About, policies, DHL quotes from Hadi                                           |
+| M1 Skeleton and pipeline  | All written, passing locally                                              | Push to GitHub, first green CI and preview                                              |
+| M2 Design system and home | All written, passing locally                                              | M1's first green pipeline                                                               |
+| M3 Database and admin     | 11 of 14 tasks: paintings, photos and price list admin done               | Remaining admin screens, content entered                                                |
+| M4 Gallery pages          | Built: gallery, viewer with zoom, room preview, before-and-after, related | 4G load time on the live site (M8)                                                      |
+| M5 Commission flow        | Built: form, private photos, orders screen, statuses, invoice PDF         | Live test with payment details and Resend domain                                        |
+| M6 Pricing and pages      | Part A: shipping rates, calculator, /pricing, /contact                    | Part B: About, FAQ, Policies, drying time, email, category photos; Reviews wait for PDF |
+| M7 to M9                  | Not started                                                               |                                                                                         |
 
-Tests today: 282 automated tests (database tests included) and 115 browser tests, all passing.
+Tests today: 292 automated tests (database tests included) and 131 browser tests, all passing.
 
 ## Blockers
 
@@ -55,6 +55,7 @@ pages if the content is ready first. Website images (hero, about) will be reques
 | Date       | Change                                                                                                                                                                                                                                                  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | 2026-12-08 | M6 part A: DHL zones and rates in the studio, shipping calculator on /pricing and in the order form, price table by size and figures, /contact with Turnstile; content list in docs/CONTENT_NEEDED.md                                                   |
+| 2026-12-08 | M6 part B: About with Hadi's photos, FAQ, shipping/refunds/privacy/terms pages from Hadi's rules, drying time on /pricing, email on /contact, real paintings on home category tiles                                                                     |
 | 2026-12-08 | M5 part 2: orders screen with filters and paging, guarded status changes with history, WhatsApp chat per order, Send invoice with PDF (Payoneer and bank details from settings); migration 0005                                                         |
 | 2026-12-08 | M5 part 1: 5-step commission form with private photo uploads and Turnstile, orders saved in one transaction (idempotent, HA-year-number), buyer and Hadi emails, admin price list; migrations 0003 and 0004                                             |
 | 2026-12-07 | Fixed: empty pages when migration 0002 was not applied (queries now work either way; `pnpm dev` warns about pending migrations; error logs show the database reason without query values). Room preview redrawn with a real sofa, lamp, plant and floor |

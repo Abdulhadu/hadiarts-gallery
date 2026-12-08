@@ -34,6 +34,12 @@ export default function ContactPage() {
             Chat on WhatsApp
           </a>
           <p className="text-graphite text-sm">WhatsApp is handy for sharing photos with your question.</p>
+          <p className="text-graphite pt-4 text-sm">
+            Or email{" "}
+            <a href={`mailto:${site.email}`} className="text-sienna break-all underline underline-offset-4">
+              {site.email}
+            </a>
+          </p>
         </aside>
       </div>
     </section>

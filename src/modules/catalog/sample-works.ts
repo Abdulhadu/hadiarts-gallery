@@ -77,21 +77,28 @@ export const featuredWorks: readonly SampleWork[] = [
   },
 ];
 
-export const categoryTiles = [
+export type CategoryTile = { href: string; title: string; text: string; image: { src: string; alt: string } };
+
+export const categoryTiles: readonly CategoryTile[] = [
   {
     href: "/portraits",
     title: "Portraits",
     text: "Memorial, pet, family and couple portraits painted from your photos.",
-    work: featuredWorks[0]!,
+    image: { src: "/images/category-portraits.webp", alt: "Oil portrait of a woman holding a sunflower" },
   },
   {
     href: "/abstract",
     title: "Abstract",
     text: "Textured canvases in large sizes, made to anchor a room.",
-    work: featuredWorks[1]!,
+    image: { src: "/images/category-abstract.webp", alt: "Abstract painting in a carpet-like pattern" },
   },
-  { href: "/nature", title: "Nature", text: "Landscapes and nature studies in oil.", work: featuredWorks[2]! },
-] as const;
+  {
+    href: "/nature",
+    title: "Nature",
+    text: "Landscapes and nature studies in oil.",
+    image: { src: "/images/category-nature.webp", alt: "Oil painting of a tree-lined lane leading to a red roof" },
+  },
+];
 
 export function formatSize(work: Pick<SampleWork, "widthIn" | "heightIn">): string {
   return `${work.widthIn} × ${work.heightIn} in`;
