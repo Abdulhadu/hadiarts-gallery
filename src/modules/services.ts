@@ -20,6 +20,8 @@ import { createPriceService } from "@/modules/commission/price-service";
 import { paymentFromEnv, renderInvoicePdf } from "@/modules/orders/invoice";
 import { createOrderAdminRepository } from "@/modules/orders/order-admin-repository";
 import { createOrderAdminService } from "@/modules/orders/order-admin-service";
+import { createShippingRepository } from "@/modules/shipping/shipping-repository";
+import { createShippingService } from "@/modules/shipping/shipping-service";
 
 export function hasDatabase(): boolean {
   return Boolean(env.DATABASE_URL);
@@ -102,4 +104,8 @@ export function orderAdminService() {
     send: emailSender(),
     renderPdf: renderInvoicePdf,
   });
+}
+
+export function shippingService() {
+  return createShippingService(createShippingRepository(db()));
 }
