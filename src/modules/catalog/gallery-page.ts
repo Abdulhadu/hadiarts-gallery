@@ -1,18 +1,10 @@
 import "server-only";
 import { env } from "@/lib/env";
 import { catalogService, hasDatabase } from "@/modules/services";
+import type { CategorySlug } from "./categories";
 import { galleryCards, responsiveImage, type GalleryCard, type ResponsiveImage } from "./display";
 
-export const CATEGORIES = {
-  portraits: {
-    name: "Portraits",
-    intro: "Memorial, pet, family and couple portraits, painted in oil from photographs.",
-  },
-  abstract: { name: "Abstract", intro: "Color, pattern and surreal figures on large canvases." },
-  nature: { name: "Nature", intro: "Landscapes, village scenes and animals in their surroundings." },
-} as const;
-
-export type CategorySlug = keyof typeof CATEGORIES;
+export { CATEGORIES, type CategorySlug } from "./categories";
 
 export type GalleryData = { cards: GalleryCard[]; nextCursor: string | null };
 

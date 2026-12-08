@@ -24,6 +24,9 @@ import { createShippingRepository } from "@/modules/shipping/shipping-repository
 import { createShippingService } from "@/modules/shipping/shipping-service";
 import { createContactService } from "@/modules/contact/contact-service";
 import { verifyTurnstile } from "@/lib/turnstile";
+import { withErrorHandling } from "@/lib/errors";
+import { collectGalleryInput } from "@/modules/gallery3d/gallery-data";
+import { latestPublishedLayout } from "@/modules/gallery3d/layout-repository";
 
 export function hasDatabase(): boolean {
   return Boolean(env.DATABASE_URL);
@@ -39,6 +42,12 @@ export function cloudinaryConfig(): CloudinaryConfig {
 
 export function catalogService() {
   return createCatalogService(createCatalogRepository(db()));
+}
+
+export function gallery3dInput(cloudName: string) {
+  return withErrorHandling("gallery3d.input", async () =>
+    collectGalleryInput(createCatalogRepository(db()), cloudName, await latestPublishedLayout(db())),
+  );
 }
 
 export function productAdminService() {

@@ -123,6 +123,10 @@ describe("buildGallery", () => {
     expect(ends).toHaveLength(2);
   });
 
+  it("hangs paintings in front of the wall surface, not inside the wall", () => {
+    expect(ROOM.wallOffset).toBeGreaterThan(ROOM.wallThickness / 2);
+  });
+
   it("orders the tour lobby first, then wings in order", () => {
     const g = buildGallery(input());
     expect(g.tour).toEqual(["f1", "a", "b", "c", "d"]);

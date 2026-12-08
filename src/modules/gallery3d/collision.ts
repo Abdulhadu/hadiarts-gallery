@@ -31,7 +31,13 @@ export function moveWithCollisions(start: Point, delta: Point, walls: Wall[], ra
 
 export type Viewpoint = { x: number; z: number; yaw: number };
 
-export function viewpointFor(p: { x: number; z: number; rotationY: number; widthM: number; heightM: number }): Viewpoint {
+export function viewpointFor(p: {
+  x: number;
+  z: number;
+  rotationY: number;
+  widthM: number;
+  heightM: number;
+}): Viewpoint {
   const distance = Math.max(2, p.heightM * 1.3 + 0.8, p.widthM * 0.9);
   const facing = Math.cos(p.rotationY) > 0 ? 1 : -1;
   return { x: p.x, z: p.z + facing * distance, yaw: facing > 0 ? 0 : Math.PI };

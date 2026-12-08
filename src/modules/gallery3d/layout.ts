@@ -2,7 +2,8 @@ export const ROOM = {
   depth: 8,
   height: 3.5,
   eyeLevel: 1.55,
-  wallOffset: 0.03,
+  wallThickness: 0.2,
+  wallOffset: 0.12,
   gap: 0.8,
   margin: 1.2,
   minLength: 8,
@@ -126,7 +127,12 @@ function crossWall(x: number, door: boolean): Wall[] {
 
 export function buildGallery(input: GalleryInput): Gallery {
   const groups = [
-    { id: "lobby", title: "Lobby", min: ROOM.lobbyMinLength, items: input.featured },
+    {
+      id: "lobby",
+      title: input.featured.length > 0 ? "Featured" : "Entrance",
+      min: ROOM.lobbyMinLength,
+      items: input.featured,
+    },
     ...input.wings
       .filter((w) => w.paintings.length > 0)
       .map((w) => ({ id: w.slug, title: w.title, min: ROOM.minLength, items: w.paintings })),

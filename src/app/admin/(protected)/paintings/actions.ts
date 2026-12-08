@@ -15,6 +15,7 @@ export type SaveState = { error?: string; fields?: FieldErrors; values?: Record<
 function refresh(id: string, slug?: string) {
   revalidatePath("/");
   revalidatePath("/gallery");
+  revalidatePath("/virtual-gallery");
   revalidatePath("/(site)/[category]", "page");
   revalidatePath("/(site)/art/[slug]", "page");
   revalidatePath("/admin/paintings");

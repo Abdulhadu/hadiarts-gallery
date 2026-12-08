@@ -11,7 +11,7 @@ Mirrors the milestones in the Claude Doc "HadiArts Gallery - Website Plan" (http
 | [M4 · Gallery pages](milestones/M4.md)                         | Weeks 3 to 4 | Built and tested; 4G timing measured in M8                        |
 | [M5 · Commission flow](milestones/M5.md)                       | Weeks 4 to 5 | Built and tested; closes after Hadi's live test                   |
 | [M6 · Pricing, shipping and the other pages](milestones/M6.md) | Weeks 5 to 6 | Built and tested; reviews wait for Hadi's PDF                     |
-| [M7 · 3D virtual gallery](milestones/M7.md)                    | Weeks 6 to 7 | Not started                                                       |
+| [M7 · 3D virtual gallery](milestones/M7.md)                    | Weeks 6 to 7 | Part A built and tested; part B next                              |
 | [M8 · SEO, speed and testing](milestones/M8.md)                | Week 7       | Not started                                                       |
 | [M9 · Launch](milestones/M9.md)                                | Week 8       | Not started                                                       |
 
@@ -30,9 +30,10 @@ tested, but nothing is on GitHub, Vercel or Neon yet, so no milestone can be clo
 | M4 Gallery pages          | Built: gallery, viewer with zoom, room preview, before-and-after, related | 4G load time on the live site (M8)                                                      |
 | M5 Commission flow        | Built: form, private photos, orders screen, statuses, invoice PDF         | Live test with payment details and Resend domain                                        |
 | M6 Pricing and pages      | Part A: shipping rates, calculator, /pricing, /contact                    | Part B: About, FAQ, Policies, drying time, email, category photos; Reviews wait for PDF |
-| M7 to M9                  | Not started                                                               |                                                                                         |
+| M7 3D gallery             | Part A: walk-through, true-size paintings, tour, panel, 2D fallback       | Part B: map, sharper textures, frames and lighting, admin layout, 30 fps phone check    |
+| M8 to M9                  | Not started                                                               |                                                                                         |
 
-Tests today: 292 automated tests (database tests included) and 131 browser tests, all passing.
+Tests today: 325 automated tests (database tests included) and 146 browser tests, all passing.
 
 ## Blockers
 
@@ -54,6 +55,7 @@ pages if the content is ready first. Website images (hero, about) will be reques
 
 | Date       | Change                                                                                                                                                                                                                                                  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-08 | M7 part A: /virtual-gallery walk-through (three.js, loaded only there), rooms per category at true size, walls and doorways, desktop and touch controls, painting panel, next/previous tour, no-WebGL fallback, painting list                           |
 | 2026-12-08 | M6 part A: DHL zones and rates in the studio, shipping calculator on /pricing and in the order form, price table by size and figures, /contact with Turnstile; content list in docs/CONTENT_NEEDED.md                                                   |
 | 2026-12-08 | M6 part B: About with Hadi's photos, FAQ, shipping/refunds/privacy/terms pages from Hadi's rules, drying time on /pricing, email on /contact, real paintings on home category tiles                                                                     |
 | 2026-12-08 | M5 part 2: orders screen with filters and paging, guarded status changes with history, WhatsApp chat per order, Send invoice with PDF (Payoneer and bank details from settings); migration 0005                                                         |
