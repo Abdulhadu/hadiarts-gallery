@@ -8,6 +8,10 @@ const testServerEnv = Object.fromEntries(
     NEXT_PUBLIC_TURNSTILE_SITE_KEY: "1x00000000000000000000AA",
     TURNSTILE_SECRET_KEY: "1x0000000000000000000000000000000AA",
     EMAIL_TRANSPORT: "log",
+    INVOICE_PAYONEER_EMAIL: "payoneer-test@example.com",
+    INVOICE_BANK_NAME: "Test Bank",
+    INVOICE_BANK_ACCOUNT_TITLE: "Test Account",
+    INVOICE_BANK_IBAN: "PK00TEST0000000000000000",
   }).filter((entry): entry is [string, string] => typeof entry[1] === "string"),
 );
 

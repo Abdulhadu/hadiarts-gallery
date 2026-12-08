@@ -44,12 +44,12 @@ export function paymentFromEnv(env: Record<string, string | undefined>): Payment
   return { ...(payoneerEmail ? { payoneerEmail } : {}), ...(bank ? { bank } : {}) };
 }
 
-function paintingLabel(order: InvoiceOrder): string {
-  const s = order.selections;
+export function orderSubject(selections: Record<string, unknown>): string {
+  const s = selections;
   const type = COMMISSION_TYPES.find((t) => t.key === s.type)?.label ?? "Painting";
   const size = typeof s.sizeKey === "string" ? `, ${s.sizeKey.replace("x", " × ")} in` : "";
   const figures = typeof s.figures === "number" && s.figures > 1 ? `, ${s.figures} figures` : "";
-  return `${type}${size}${figures} (order ${order.number})`;
+  return `${type}${size}${figures}`;
 }
 
 const DATE = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
@@ -79,7 +79,7 @@ export function invoiceData(
     issuedOn: DATE.format(invoice.issuedOn),
     billTo: [order.customerName, order.email, countryName(order.country)],
     lines: [
-      { label: paintingLabel(order), amount: money(order.quotedCents) },
+      { label: `${orderSubject(order.selections)} (order ${order.number})`, amount: money(order.quotedCents) },
       {
         label: `Shipping by DHL Express to ${countryName(order.country)}`,
         amount: order.shippingCents > 0 ? money(order.shippingCents) : "Included",
