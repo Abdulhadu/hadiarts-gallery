@@ -108,3 +108,24 @@ describe("sendEmail", () => {
     expect(JSON.parse(init.body)).toMatchObject({ from: "HadiArts <x@y.z>", to: ["a@b.co"], subject: "s" });
   });
 });
+
+describe("sendEmail attachments", () => {
+  it("sends attachments as base64 with their file names", async () => {
+    const fetcher = vi.fn(async () => new Response("{}", { status: 200 }));
+    await sendEmail(
+      {
+        to: "a@b.co",
+        subject: "s",
+        html: "h",
+        text: "h",
+        attachments: [{ filename: "HA-1.pdf", content: Buffer.from("%PDF-1") }],
+      },
+      { apiKey: "k", from: "f@x.y" },
+      fetcher,
+    );
+    const [, init] = fetcher.mock.calls[0] as unknown as [string, { body: string }];
+    expect(JSON.parse(init.body).attachments).toEqual([
+      { filename: "HA-1.pdf", content: Buffer.from("%PDF-1").toString("base64") },
+    ]);
+  });
+});

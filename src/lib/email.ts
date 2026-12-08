@@ -1,4 +1,13 @@
-export type EmailMessage = { to: string; subject: string; html: string; text: string; replyTo?: string };
+export type EmailAttachment = { filename: string; content: Buffer };
+
+export type EmailMessage = {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+  replyTo?: string;
+  attachments?: EmailAttachment[];
+};
 export type EmailConfig = { apiKey: string; from: string };
 
 type Fetcher = (
@@ -17,6 +26,14 @@ export async function sendEmail(message: EmailMessage, config: EmailConfig, fetc
       html: message.html,
       text: message.text,
       ...(message.replyTo ? { reply_to: message.replyTo } : {}),
+      ...(message.attachments?.length
+        ? {
+            attachments: message.attachments.map((a) => ({
+              filename: a.filename,
+              content: a.content.toString("base64"),
+            })),
+          }
+        : {}),
     }),
   });
   if (!response.ok) throw new Error(`Resend returned ${response.status}`);
