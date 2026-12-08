@@ -1,7 +1,7 @@
 import type { GalleryLayout } from "@/db/schema/content";
 import type { CatalogReader, ProductCard } from "@/modules/catalog/catalog-types";
 import { CATEGORIES } from "@/modules/catalog/categories";
-import { dimensionsLabel, priceLabel } from "@/modules/catalog/display";
+import { dimensionsLabel, frameFor, priceLabel } from "@/modules/catalog/display";
 import type { GalleryInput, InputPainting } from "./layout";
 
 export const MAX_PAINTINGS = 300;
@@ -41,6 +41,7 @@ function toPainting(card: ProductCard, cloudName: string): InputPainting | null 
     href: `/art/${card.slug}`,
     label: dimensionsLabel(card.attributes) ?? "Oil on canvas",
     price: priceLabel(card.priceCents, card.currency),
+    frame: frameFor(card.attributes),
   };
 }
 

@@ -1,16 +1,19 @@
 "use client";
 
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { ACESFilmicToneMapping, PMREMGenerator } from "three";
+import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { moveWithCollisions } from "@/modules/gallery3d/collision";
-import { ROOM, type Gallery } from "@/modules/gallery3d/layout";
+import { ROOM, solidEdges, type Gallery } from "@/modules/gallery3d/layout";
+import { nextDpr, textureAction } from "@/modules/gallery3d/streaming";
 import { arrived, movementInput, stepAngle, type ControlState } from "./controls";
+import { Building } from "./building";
 import { PaintingMesh } from "./painting-mesh";
+import { SpotLights } from "./spot-lights";
 
 const EYE = 1.6;
 const SPEED = 2.4;
-const LOAD_DISTANCE = 16;
-const WALL = "#efe9df";
 
 type Props = {
   gallery: Gallery;
@@ -31,6 +34,7 @@ function Player({
   const pitch = useRef(0);
   const room = useRef("");
   const lastX = useRef(Number.NaN);
+  const edges = useMemo(() => solidEdges(gallery), [gallery]);
 
   useEffect(() => {
     camera.rotation.order = "YXZ";
@@ -60,7 +64,7 @@ function Player({
         const k = Math.cos(yaw.current);
         const step = SPEED * dt;
         const move = { x: (-s * forward + k * strafe) * step, z: (-k * forward - s * strafe) * step };
-        pos.current = moveWithCollisions(pos.current, move, gallery.walls);
+        pos.current = moveWithCollisions(pos.current, move, edges);
       }
     }
     camera.position.set(pos.current.x, EYE, pos.current.z);
@@ -78,45 +82,41 @@ function Player({
   return null;
 }
 
-function Building({ gallery }: { gallery: Gallery }) {
-  const length = gallery.rooms.at(-1)?.x1 ?? 10;
-  const thickness = ROOM.wallThickness;
-  return (
-    <group>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[length / 2, 0, 0]}>
-        <planeGeometry args={[length, ROOM.depth]} />
-        <meshStandardMaterial color="#8a6a4c" roughness={0.8} />
-      </mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[length / 2, ROOM.height, 0]}>
-        <planeGeometry args={[length, ROOM.depth]} />
-        <meshStandardMaterial color="#f7f3ec" />
-      </mesh>
-      {gallery.walls.map((w, i) => {
-        const dx = w.x2 - w.x1;
-        const dz = w.z2 - w.z1;
-        const along = Math.hypot(dx, dz);
-        return (
-          <mesh
-            key={i}
-            position={[(w.x1 + w.x2) / 2, ROOM.height / 2, (w.z1 + w.z2) / 2]}
-            rotation={[0, -Math.atan2(dz, dx), 0]}
-          >
-            <boxGeometry args={[along + thickness, ROOM.height, thickness]} />
-            <meshStandardMaterial color={WALL} roughness={0.95} />
-          </mesh>
-        );
-      })}
-      {gallery.rooms.map((r) => (
-        <pointLight
-          key={r.id}
-          position={[(r.x0 + r.x1) / 2, ROOM.height - 0.3, 0]}
-          intensity={6}
-          distance={14}
-          decay={1.4}
-        />
-      ))}
-    </group>
-  );
+function AdaptiveQuality() {
+  const setDpr = useThree((st) => st.setDpr);
+  const dpr = useRef(Math.min(1.5, typeof window === "undefined" ? 1 : window.devicePixelRatio));
+  const frames = useRef({ count: 0, time: 0 });
+  useFrame((_, delta) => {
+    const f = frames.current;
+    f.count++;
+    f.time += delta;
+    if (f.time < 2) return;
+    const next = nextDpr(dpr.current, f.count / f.time, Math.min(1.5, window.devicePixelRatio));
+    f.count = 0;
+    f.time = 0;
+    if (next !== dpr.current) {
+      dpr.current = next;
+      setDpr(next);
+    }
+  });
+  return null;
+}
+
+function Environment() {
+  const gl = useThree((st) => st.gl);
+  const scene = useThree((st) => st.scene);
+  useEffect(() => {
+    const pmrem = new PMREMGenerator(gl);
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    scene.environment = env;
+    scene.environmentIntensity = 0.45;
+    return () => {
+      scene.environment = null;
+      env.dispose();
+      pmrem.dispose();
+    };
+  }, [gl, scene]);
+  return null;
 }
 
 export default function GalleryScene({ gallery, controls, onSelect, onRoom }: Props) {
@@ -124,16 +124,34 @@ export default function GalleryScene({ gallery, controls, onSelect, onRoom }: Pr
   return (
     <Canvas
       dpr={[1, 1.5]}
-      camera={{ fov: 70, near: 0.1, far: 80, position: [gallery.spawn.x, EYE, gallery.spawn.z] }}
-      gl={{ antialias: true, powerPreference: "high-performance" }}
+      camera={{ fov: 68, near: 0.1, far: 80, position: [gallery.spawn.x, EYE, gallery.spawn.z] }}
+      gl={{
+        antialias: true,
+        powerPreference: "high-performance",
+        toneMapping: ACESFilmicToneMapping,
+        toneMappingExposure: 1.05,
+      }}
       data-testid="gallery-canvas"
     >
-      <color attach="background" args={["#f7f3ec"]} />
-      <ambientLight intensity={1.4} />
-      <hemisphereLight args={["#fff8ee", "#6b5844", 0.8]} />
+      <color attach="background" args={["#efe9df"]} />
+      <Environment />
+      <AdaptiveQuality />
+      <hemisphereLight args={["#fff6e6", "#7a5c40", 0.9]} />
+      <ambientLight intensity={0.25} />
+      {gallery.rooms.map((r) => (
+        <pointLight
+          key={r.id}
+          position={[(r.x0 + r.x1) / 2, ROOM.height - 0.4, 0]}
+          color="#fff3e2"
+          intensity={7}
+          distance={0}
+          decay={1.2}
+        />
+      ))}
       <Building gallery={gallery} />
+      <SpotLights placements={gallery.placements} playerX={playerX} />
       {gallery.placements.map((p) => (
-        <PaintingMesh key={p.id} painting={p} load={Math.abs(p.x - playerX) < LOAD_DISTANCE} onSelect={onSelect} />
+        <PaintingMesh key={p.id} painting={p} action={textureAction(Math.abs(p.x - playerX))} onSelect={onSelect} />
       ))}
       <Player gallery={gallery} controls={controls} onRoom={onRoom} onPosition={setPlayerX} />
     </Canvas>

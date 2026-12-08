@@ -42,6 +42,7 @@ export function VirtualGallery({ gallery }: { gallery: Gallery }) {
       ([entry]) => {
         onScreen.current = Boolean(entry && entry.intersectionRatio >= 0.5);
         if (!onScreen.current) controls.current.keys.clear();
+        node.dataset.keys = onScreen.current ? "walk" : "page";
       },
       { threshold: [0, 0.5, 1] },
     );

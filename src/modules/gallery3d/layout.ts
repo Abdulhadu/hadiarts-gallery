@@ -1,3 +1,5 @@
+import type { FrameStyle } from "./lighting";
+
 export const ROOM = {
   depth: 8,
   height: 3.5,
@@ -12,6 +14,8 @@ export const ROOM = {
   maxPaintingHeight: 2.2,
   maxPaintingWidth: 4,
   unknownHeight: 0.6,
+  benchLength: 1.8,
+  benchDepth: 0.5,
 } as const;
 
 export type InputPainting = {
@@ -26,6 +30,7 @@ export type InputPainting = {
   href: string;
   label: string;
   price: string;
+  frame: FrameStyle;
 };
 
 export type GalleryInput = {
@@ -50,9 +55,12 @@ export type Placement = InputPainting & {
   scaled: boolean;
 };
 
+export type Bench = { roomId: string; x: number; z: number; length: number; depth: number };
+
 export type Gallery = {
   rooms: Room[];
   walls: Wall[];
+  benches: Bench[];
   placements: Placement[];
   tour: string[];
   spawn: { x: number; z: number; yaw: number };
@@ -159,6 +167,29 @@ export function buildGallery(input: GalleryInput): Gallery {
     ...rooms.slice(1).flatMap((r) => crossWall(r.x0, true)),
     ...crossWall(x, false),
   ];
+  const benches: Bench[] = rooms.slice(1).map((r) => ({
+    roomId: r.id,
+    x: (r.x0 + r.x1) / 2,
+    z: 0,
+    length: ROOM.benchLength,
+    depth: ROOM.benchDepth,
+  }));
   const lobby = rooms[0]!;
-  return { rooms, walls, placements, tour, spawn: { x: lobby.x0 + 2, z: 0, yaw: 0 } };
+  return { rooms, walls, benches, placements, tour, spawn: { x: lobby.x0 + 2, z: 0, yaw: 0 } };
+}
+
+export function solidEdges(gallery: Gallery): Wall[] {
+  const edges = gallery.benches.flatMap((b) => {
+    const x0 = b.x - b.length / 2;
+    const x1 = b.x + b.length / 2;
+    const z0 = b.z - b.depth / 2;
+    const z1 = b.z + b.depth / 2;
+    return [
+      { x1: x0, z1: z0, x2: x1, z2: z0 },
+      { x1: x1, z1: z0, x2: x1, z2: z1 },
+      { x1: x1, z1: z1, x2: x0, z2: z1 },
+      { x1: x0, z1: z1, x2: x0, z2: z0 },
+    ];
+  });
+  return [...gallery.walls, ...edges];
 }

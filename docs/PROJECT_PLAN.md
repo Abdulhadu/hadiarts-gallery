@@ -30,10 +30,10 @@ tested, but nothing is on GitHub, Vercel or Neon yet, so no milestone can be clo
 | M4 Gallery pages          | Built: gallery, viewer with zoom, room preview, before-and-after, related | 4G load time on the live site (M8)                                                      |
 | M5 Commission flow        | Built: form, private photos, orders screen, statuses, invoice PDF         | Live test with payment details and Resend domain                                        |
 | M6 Pricing and pages      | Part A: shipping rates, calculator, /pricing, /contact                    | Part B: About, FAQ, Policies, drying time, email, category photos; Reviews wait for PDF |
-| M7 3D gallery             | Part A: walk-through, true-size paintings, tour, panel, 2D fallback       | Part B: map, sharper textures, frames and lighting, admin layout, 30 fps phone check    |
+| M7 3D gallery             | Part A plus realistic rooms and picture lights                            | Part B: map, sharper textures, frames and lighting, admin layout, 30 fps phone check    |
 | M8 to M9                  | Not started                                                               |                                                                                         |
 
-Tests today: 325 automated tests (database tests included) and 146 browser tests, all passing.
+Tests today: 337 automated tests (database tests included) and 148 browser tests, all passing.
 
 ## Blockers
 
@@ -55,6 +55,7 @@ pages if the content is ready first. Website images (hero, about) will be reques
 
 | Date       | Change                                                                                                                                                                                                                                                  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-09 | M7 realism: plaster walls, oak floor, trims, benches, brass picture lights with real spotlights on the nearest 6, frame finishes, tone mapping; photos load near and unload far, sharpness adapts; fixed paintings showing blank                        |
 | 2026-12-08 | M7 part A: /virtual-gallery walk-through (three.js, loaded only there), rooms per category at true size, walls and doorways, desktop and touch controls, painting panel, next/previous tour, no-WebGL fallback, painting list                           |
 | 2026-12-08 | M6 part A: DHL zones and rates in the studio, shipping calculator on /pricing and in the order form, price table by size and figures, /contact with Turnstile; content list in docs/CONTENT_NEEDED.md                                                   |
 | 2026-12-08 | M6 part B: About with Hadi's photos, FAQ, shipping/refunds/privacy/terms pages from Hadi's rules, drying time on /pricing, email on /contact, real paintings on home category tiles                                                                     |

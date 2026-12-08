@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { buildGallery, type GalleryInput, type InputPainting, ROOM } from "@/modules/gallery3d/layout";
+import { buildGallery, solidEdges, type GalleryInput, type InputPainting, ROOM } from "@/modules/gallery3d/layout";
+import { moveWithCollisions } from "@/modules/gallery3d/collision";
 
 function painting(id: string, widthCm: number | null = 60, heightCm: number | null = 80): InputPainting {
   return {
@@ -14,6 +15,7 @@ function painting(id: string, widthCm: number | null = 60, heightCm: number | nu
     href: `/paintings/p-${id}`,
     label: "Oil on canvas",
     price: "$500",
+    frame: "walnut",
   };
 }
 
@@ -137,6 +139,24 @@ describe("buildGallery", () => {
     expect(g.spawn.x).toBeGreaterThan(g.rooms[0]!.x0);
     expect(g.spawn.x).toBeLessThan(g.rooms[0]!.x1);
     expect(buildGallery(input())).toEqual(g);
+  });
+
+  it("puts a bench in the middle of each wing and none in the entrance", () => {
+    const g = buildGallery(input());
+    expect(g.benches.map((b) => b.roomId)).toEqual(["portraits", "nature"]);
+    for (const b of g.benches) {
+      const room = g.rooms.find((r) => r.id === b.roomId)!;
+      expect(b.x).toBeCloseTo((room.x0 + room.x1) / 2);
+      expect(b.z).toBe(0);
+    }
+  });
+
+  it("does not let the visitor walk through a bench", () => {
+    const g = buildGallery(input());
+    const bench = g.benches[0]!;
+    const start = { x: bench.x, z: 1.5 };
+    const end = moveWithCollisions(start, { x: 0, z: -3 }, solidEdges(g));
+    expect(end.z).toBeGreaterThan(bench.depth / 2);
   });
 
   it("handles 300 paintings", () => {

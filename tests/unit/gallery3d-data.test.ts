@@ -79,6 +79,13 @@ describe("collectGalleryInput", () => {
     expect(p.label).toContain("60 × 80 cm");
     expect(p.price).toBe("$500");
     expect(p.widthCm).toBe(60);
+    expect(p.frame).toBe("walnut");
+  });
+
+  it("carries the frame Hadi chose", async () => {
+    const gold = { ...card(1), attributes: { widthCm: 60, heightCm: 80, frame: "gold" } };
+    const input = await collectGalleryInput(reader([gold]).r, "demo", null);
+    expect(input.wings[0]!.paintings[0]!.frame).toBe("gold");
   });
 
   it("follows the saved layout order and ignores ids it does not know", async () => {

@@ -1,4 +1,5 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { sql } from "drizzle-orm";
 import { createTestDb, type TestDb } from "../helpers/test-db";
@@ -79,6 +80,35 @@ test("a visitor tours the 3D gallery and opens a painting", async ({ page, baseU
   await expect(panel).toHaveCount(0);
 });
 
+test("the painting's photo shows on the wall, not a blank card", async ({ page }) => {
+  const photo = readFileSync("public/images/category-abstract.webp");
+  await page.route("https://res.cloudinary.com/**", (route) =>
+    route.fulfill({ body: photo, contentType: "image/webp", headers: { "access-control-allow-origin": "*" } }),
+  );
+  await page.goto("/virtual-gallery");
+  await tourTo(page, "Next painting", (title) => title === portraitTitle);
+  await page.getByRole("button", { name: "Close painting details" }).click();
+  const canvas = page.getByTestId("gallery-canvas");
+  await canvas.scrollIntoViewIfNeeded();
+  await page.waitForTimeout(2500);
+  const shot = (await canvas.screenshot()).toString("base64");
+  const red = await page.evaluate(async (data) => {
+    const img = new Image();
+    img.src = `data:image/png;base64,${data}`;
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = img.width;
+    c.height = img.height;
+    const g = c.getContext("2d")!;
+    g.drawImage(img, 0, 0);
+    const box = g.getImageData(img.width * 0.35, img.height * 0.3, img.width * 0.3, img.height * 0.4).data;
+    let count = 0;
+    for (let i = 0; i < box.length; i += 4) if (box[i]! - box[i + 2]! > 60) count++;
+    return count / (box.length / 4);
+  }, shot);
+  expect(red).toBeGreaterThan(0.1);
+});
+
 test("a painting without a size says it is shown at an approximate size", async ({ page }) => {
   await page.goto("/virtual-gallery");
   await tourTo(page, "Previous painting", (title) => title === `QA 3D landscape ${run}`);
@@ -127,18 +157,21 @@ test("phones get a walking stick, desktops do not", async ({ page }, info) => {
 
 test("arrow keys walk in the gallery but scroll the page once it is out of view", async ({ page }, info) => {
   test.skip(info.project.name === "mobile", "keyboard test");
-  await page.setViewportSize({ width: 1280, height: 700 });
+  await page.setViewportSize({ width: 1280, height: 500 });
   await page.goto("/virtual-gallery");
   await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible();
   await page.evaluate(() => window.scrollTo(0, 150));
+  const view = page.getByTestId("gallery-canvas").locator("xpath=..");
+  await expect(view).toHaveAttribute("data-keys", "walk");
   await page.keyboard.press("ArrowDown");
   expect(await page.evaluate(() => window.scrollY)).toBe(150);
-  await page.getByRole("navigation", { name: "In this gallery" }).scrollIntoViewIfNeeded();
-  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
-  await page.waitForTimeout(300);
-  await page.evaluate(() => window.scrollTo(0, window.scrollY - 200));
-  await page.waitForTimeout(300);
+  const below = await page
+    .getByTestId("gallery-canvas")
+    .evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY + 20);
+  await page.evaluate((y) => window.scrollTo(0, y), below);
+  await expect(view).toHaveAttribute("data-keys", "page");
   const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeLessThan(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight));
   await page.keyboard.press("ArrowDown");
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
 });
