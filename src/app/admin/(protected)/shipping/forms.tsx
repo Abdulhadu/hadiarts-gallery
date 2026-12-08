@@ -20,6 +20,7 @@ export function ZoneForm({ zone }: { zone?: { id: string; name: string; countrie
   const [state, action, pending] = useActionState<ShippingState, FormData>(saveZone, {});
   return (
     <form
+      key={state.at ?? 0}
       action={action}
       aria-label={zone ? `Edit ${zone.name}` : "New zone"}
       className="grid gap-3 sm:grid-cols-[14rem_1fr_auto] sm:items-end"
@@ -31,7 +32,7 @@ export function ZoneForm({ zone }: { zone?: { id: string; name: string; countrie
           name="name"
           required
           maxLength={80}
-          defaultValue={zone?.name}
+          defaultValue={state.values?.name ?? zone?.name}
           placeholder="North America"
           className={input}
         />
@@ -41,7 +42,7 @@ export function ZoneForm({ zone }: { zone?: { id: string; name: string; countrie
         <input
           name="countries"
           required
-          defaultValue={zone?.countries.join(", ")}
+          defaultValue={state.values?.countries ?? zone?.countries.join(", ")}
           placeholder="US, CA"
           className={input}
         />
@@ -60,6 +61,7 @@ export function RateForm({ zoneId, zoneName }: { zoneId: string; zoneName: strin
   const [state, action, pending] = useActionState<ShippingState, FormData>(addRate, {});
   return (
     <form
+      key={state.at ?? 0}
       action={action}
       aria-label={`Add a rate to ${zoneName}`}
       className="grid grid-cols-2 gap-3 sm:grid-cols-[1fr_7rem_7rem_7rem_auto] sm:items-end"
@@ -67,7 +69,12 @@ export function RateForm({ zoneId, zoneName }: { zoneId: string; zoneName: strin
       <input type="hidden" name="zoneId" value={zoneId} />
       <label className="col-span-2 block text-sm font-medium sm:col-span-1">
         Package
-        <select name="packageType" className={input}>
+        <select
+          name="packageType"
+          defaultValue={state.values?.packageType ?? "tube"}
+
+          className={input}
+        >
           {PACKAGE_TYPES.map((p) => (
             <option key={p} value={p}>
               {PACKAGE_LABELS[p]}
@@ -77,15 +84,36 @@ export function RateForm({ zoneId, zoneName }: { zoneId: string; zoneName: strin
       </label>
       <label className="col-span-2 block text-sm font-medium sm:col-span-1">
         Up to (cm)
-        <input name="maxSizeCm" inputMode="numeric" required placeholder="80" className={input} />
+        <input
+          name="maxSizeCm"
+          inputMode="numeric"
+          required
+          placeholder="80"
+          defaultValue={state.values?.maxSizeCm}
+          className={input}
+        />
       </label>
       <label className="block text-sm font-medium">
         From $
-        <input name="min" inputMode="decimal" required placeholder="45" className={input} />
+        <input
+          name="min"
+          inputMode="decimal"
+          required
+          placeholder="45"
+          defaultValue={state.values?.min}
+          className={input}
+        />
       </label>
       <label className="block text-sm font-medium">
         To $
-        <input name="max" inputMode="decimal" required placeholder="60" className={input} />
+        <input
+          name="max"
+          inputMode="decimal"
+          required
+          placeholder="60"
+          defaultValue={state.values?.max}
+          className={input}
+        />
       </label>
       <button type="submit" disabled={pending} className={`${primary} col-span-2 sm:col-span-1`}>
         Add rate

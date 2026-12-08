@@ -7,6 +7,7 @@ import { useForm, type FieldPath } from "react-hook-form";
 import type { z } from "zod";
 import { placeOrder } from "@/app/(site)/commission/actions";
 import type { PriceRow } from "@/modules/commission/commission-types";
+import type { RateTable } from "@/modules/shipping/estimate";
 import { orderInput, PHOTO_REQUIRED } from "@/modules/commission/order-schema";
 import { FIGURE_TYPES, StepSize, StepType } from "./step-choices";
 import { StepDetails, type Country } from "./step-details";
@@ -23,9 +24,9 @@ const STEPS: { title: string; fields: FieldPath<OrderForm>[] }[] = [
   { title: "Review", fields: [] },
 ];
 
-type Props = { prices: PriceRow[]; siteKey: string; countries: Country[] };
+type Props = { prices: PriceRow[]; siteKey: string; countries: Country[]; table: RateTable };
 
-export function CommissionForm({ prices, siteKey, countries }: Props) {
+export function CommissionForm({ prices, siteKey, countries, table }: Props) {
   const [step, setStep] = useState(1);
   const [reached, setReached] = useState(1);
   const [uploading, setUploading] = useState(false);
@@ -164,7 +165,7 @@ export function CommissionForm({ prices, siteKey, countries }: Props) {
           {reached >= 3 ? <StepPhotos form={form} siteKey={siteKey} onBusy={setUploading} /> : null}
         </div>
         <div data-step="4" hidden={step !== 4}>
-          <StepDetails form={form} countries={countries} />
+          <StepDetails form={form} countries={countries} prices={prices} table={table} />
         </div>
         <div data-step="5" hidden={step !== 5}>
           <StepReview form={form} prices={prices} onEdit={go} />

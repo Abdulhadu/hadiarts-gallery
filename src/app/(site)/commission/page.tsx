@@ -5,6 +5,7 @@ import { env } from "@/lib/env";
 import { site } from "@/lib/site";
 import { whatsappLink } from "@/lib/whatsapp";
 import { loadPrices } from "./load-prices";
+import { loadRateTable } from "./load-shipping";
 
 export const revalidate = 3600;
 
@@ -21,7 +22,7 @@ const PROCESS = [
 ] as const;
 
 export default async function CommissionPage() {
-  const prices = await loadPrices();
+  const [prices, table] = await Promise.all([loadPrices(), loadRateTable()]);
   const siteKey = env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
   const ready = prices.length > 0 && Boolean(siteKey);
   return (
@@ -34,7 +35,7 @@ export default async function CommissionPage() {
       <div className="mt-12 grid gap-14 lg:grid-cols-[minmax(0,1fr)_20rem] lg:gap-16">
         <div className="min-w-0">
           {ready ? (
-            <CommissionForm prices={prices} siteKey={siteKey!} countries={countryOptions()} />
+            <CommissionForm prices={prices} siteKey={siteKey!} countries={countryOptions()} table={table} />
           ) : (
             <p className="bg-canvas p-6">
               The order form is being set up. Message Hadi on{" "}
