@@ -55,7 +55,10 @@ export const orders = pgTable(
     notes: text("notes"),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("orders_status_created_idx").on(t.status, t.createdAt.desc())],
+  (t) => [
+    index("orders_status_created_idx").on(t.status, t.createdAt.desc()),
+    index("orders_created_id_idx").on(t.createdAt.desc(), t.id.desc()),
+  ],
 );
 
 export const orderPhotos = pgTable(
