@@ -80,7 +80,7 @@ test("a visitor tours the 3D gallery and opens a painting", async ({ page, baseU
   await expect(panel).toHaveCount(0);
 });
 
-test("the painting's photo shows on the wall, not a blank card", async ({ page }) => {
+test("the painting's photo shows on the wall without glare washing it out", async ({ page }) => {
   const photo = readFileSync("public/images/category-abstract.webp");
   await page.route("https://res.cloudinary.com/**", (route) =>
     route.fulfill({ body: photo, contentType: "image/webp", headers: { "access-control-allow-origin": "*" } }),
@@ -92,7 +92,7 @@ test("the painting's photo shows on the wall, not a blank card", async ({ page }
   await canvas.scrollIntoViewIfNeeded();
   await page.waitForTimeout(2500);
   const shot = (await canvas.screenshot()).toString("base64");
-  const red = await page.evaluate(async (data) => {
+  const { red, glare } = await page.evaluate(async (data) => {
     const img = new Image();
     img.src = `data:image/png;base64,${data}`;
     await img.decode();
@@ -101,12 +101,19 @@ test("the painting's photo shows on the wall, not a blank card", async ({ page }
     c.height = img.height;
     const g = c.getContext("2d")!;
     g.drawImage(img, 0, 0);
-    const box = g.getImageData(img.width * 0.35, img.height * 0.3, img.width * 0.3, img.height * 0.4).data;
-    let count = 0;
-    for (let i = 0; i < box.length; i += 4) if (box[i]! - box[i + 2]! > 60) count++;
-    return count / (box.length / 4);
+    const box = g.getImageData(img.width * 0.47, img.height * 0.42, img.width * 0.06, img.height * 0.2).data;
+    let reds = 0;
+    let white = 0;
+    for (let i = 0; i < box.length; i += 4) {
+      if (box[i]! - box[i + 2]! > 60) reds++;
+      if (box[i]! > 245 && box[i + 1]! > 240 && box[i + 2]! > 230) white++;
+    }
+    const n = box.length / 4;
+    return { red: reds / n, glare: white / n };
   }, shot);
+  console.log("glare", glare.toFixed(4), "red", red.toFixed(3));
   expect(red).toBeGreaterThan(0.1);
+  expect(glare).toBeLessThan(0.01);
 });
 
 test("a painting without a size says it is shown at an approximate size", async ({ page }) => {
@@ -155,23 +162,30 @@ test("phones get a walking stick, desktops do not", async ({ page }, info) => {
   else await expect(stick).toBeHidden();
 });
 
-test("arrow keys walk in the gallery but scroll the page once it is out of view", async ({ page }, info) => {
+test("arrow keys walk in the gallery but are left to the page once it is out of view", async ({ page }, info) => {
   test.skip(info.project.name === "mobile", "keyboard test");
   await page.setViewportSize({ width: 1280, height: 500 });
   await page.goto("/virtual-gallery");
   await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible();
-  await page.evaluate(() => window.scrollTo(0, 150));
+  await page.evaluate(() => {
+    const w = window as unknown as { lastArrowBlocked?: boolean };
+    window.addEventListener("keydown", (e) => {
+      if (e.code === "ArrowDown") w.lastArrowBlocked = e.defaultPrevented;
+    });
+  });
+  const blocked = () => page.evaluate(() => (window as unknown as { lastArrowBlocked?: boolean }).lastArrowBlocked);
   const view = page.getByTestId("gallery-canvas").locator("xpath=..");
+
+  await page.evaluate(() => window.scrollTo(0, 150));
   await expect(view).toHaveAttribute("data-keys", "walk");
   await page.keyboard.press("ArrowDown");
-  expect(await page.evaluate(() => window.scrollY)).toBe(150);
+  expect(await blocked()).toBe(true);
+
   const below = await page
     .getByTestId("gallery-canvas")
     .evaluate((el) => el.getBoundingClientRect().bottom + window.scrollY + 20);
   await page.evaluate((y) => window.scrollTo(0, y), below);
   await expect(view).toHaveAttribute("data-keys", "page");
-  const before = await page.evaluate(() => window.scrollY);
-  expect(before).toBeLessThan(await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight));
   await page.keyboard.press("ArrowDown");
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(before);
+  expect(await blocked()).toBe(false);
 });

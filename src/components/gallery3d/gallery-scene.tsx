@@ -129,7 +129,7 @@ export default function GalleryScene({ gallery, controls, onSelect, onRoom }: Pr
         antialias: true,
         powerPreference: "high-performance",
         toneMapping: ACESFilmicToneMapping,
-        toneMappingExposure: 1.05,
+        toneMappingExposure: 0.95,
       }}
       data-testid="gallery-canvas"
     >

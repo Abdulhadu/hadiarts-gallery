@@ -63,13 +63,13 @@ export function PaintingMesh({
       .decode()
       .then(() => {
         if (cancelled) return;
-        setTexture(paintingTexture(image));
+        setTexture(paintingTexture(image, painting.widthM / painting.heightM));
       })
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, [action, texture, painting.imageUrl]);
+  }, [action, texture, painting.imageUrl, painting.widthM, painting.heightM]);
 
   useEffect(() => () => texture?.dispose(), [texture]);
 
@@ -85,7 +85,7 @@ export function PaintingMesh({
     <group position={[painting.x, painting.y, painting.z]} rotation={[0, painting.rotationY, 0]}>
       <mesh position={[0, -0.05, 0.004]} renderOrder={1}>
         <planeGeometry args={[w * 1.9 + 0.7, h * 1.6 + 0.9]} />
-        <meshBasicMaterial map={wash} transparent opacity={0.26} blending={AdditiveBlending} depthWrite={false} />
+        <meshBasicMaterial map={wash} transparent opacity={0.16} blending={AdditiveBlending} depthWrite={false} />
       </mesh>
       <mesh position={[0, 0, DEPTH / 2]} onClick={click}>
         <boxGeometry args={[w + FRAME * 2, h + FRAME * 2, DEPTH]} />
@@ -98,7 +98,7 @@ export function PaintingMesh({
       <mesh position={[0, 0, DEPTH + 0.006]} onClick={click}>
         <planeGeometry args={[w, h]} />
         {texture ? (
-          <meshStandardMaterial key="photo" map={texture} roughness={0.62} metalness={0} envMapIntensity={0.25} />
+          <meshStandardMaterial key="photo" map={texture} roughness={0.88} metalness={0} envMapIntensity={0} />
         ) : (
           <meshStandardMaterial key="blank" color="#d8d0c4" roughness={0.9} />
         )}

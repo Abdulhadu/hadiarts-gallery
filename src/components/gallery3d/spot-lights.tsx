@@ -35,10 +35,10 @@ export function SpotLights({ placements, playerX }: { placements: Placement[]; p
             }}
             target={target}
             color="#ffe2b8"
-            intensity={9}
-            distance={5}
-            decay={1.6}
-            penumbra={0.7}
+            intensity={3.2}
+            distance={4}
+            decay={2}
+            penumbra={0.95}
             angle={0.8}
           />
         </group>

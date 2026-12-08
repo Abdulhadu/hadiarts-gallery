@@ -2,7 +2,7 @@
 
 import { useMemo } from "react";
 import { BoxGeometry, PlaneGeometry, type BufferGeometry } from "three";
-import { ROOM, type Gallery, type Wall } from "@/modules/gallery3d/layout";
+import { ROOM, type Gallery, type RoomTone, type Wall } from "@/modules/gallery3d/layout";
 import { galleryTextures } from "./textures";
 
 const PLASTER_TILE = 2.4;
@@ -28,34 +28,44 @@ function wallFrame(w: Wall) {
   };
 }
 
-function WallPiece({ wall }: { wall: Wall }) {
+const SKIRT_COLOR: Record<RoomTone, string> = { light: "#f4f1ea", dark: "#262d29" };
+
+function WallPiece({ wall, front, back }: { wall: Wall; front: RoomTone; back: RoomTone }) {
   const t = ROOM.wallThickness;
   const { length, position, rotation } = wallFrame(wall);
   const geometry = useMemo(
-    () => scaleUv(new BoxGeometry(length + t, ROOM.height, t), (length + t) / PLASTER_TILE, ROOM.height / PLASTER_TILE),
+    () =>
+      scaleUv(new BoxGeometry(length + t, ROOM.height, t / 2), (length + t) / PLASTER_TILE, ROOM.height / PLASTER_TILE),
     [length, t],
   );
   return (
     <group position={[position[0], 0, position[1]]} rotation={[0, rotation, 0]}>
-      <mesh geometry={geometry} position={[0, ROOM.height / 2, 0]}>
-        <WallMaterial />
-      </mesh>
-      {[-1, 1].map((side) => (
-        <group key={side} position={[0, 0, side * (t / 2 + 0.003)]} rotation={[0, side > 0 ? 0 : Math.PI, 0]}>
-          <mesh position={[0, 0.45, 0]} renderOrder={1}>
-            <planeGeometry args={[length, 0.9]} />
-            <ShadeMaterial />
+      {(
+        [
+          [1, front],
+          [-1, back],
+        ] as const
+      ).map(([side, tone]) => (
+        <group key={side}>
+          <mesh geometry={geometry} position={[0, ROOM.height / 2, (side * t) / 4]}>
+            <WallMaterial tone={tone} />
           </mesh>
-          <mesh position={[0, ROOM.height - 0.35, 0]} rotation={[0, 0, Math.PI]} renderOrder={1}>
-            <planeGeometry args={[length, 0.7]} />
-            <ShadeMaterial />
+          <group position={[0, 0, side * (t / 2 + 0.003)]} rotation={[0, side > 0 ? 0 : Math.PI, 0]}>
+            <mesh position={[0, 0.45, 0]} renderOrder={1}>
+              <planeGeometry args={[length, 0.9]} />
+              <ShadeMaterial />
+            </mesh>
+            <mesh position={[0, ROOM.height - 0.35, 0]} rotation={[0, 0, Math.PI]} renderOrder={1}>
+              <planeGeometry args={[length, 0.7]} />
+              <ShadeMaterial />
+            </mesh>
+          </group>
+          <mesh position={[0, SKIRT / 2, side * (t / 4 + 0.01)]}>
+            <boxGeometry args={[length + t + 0.03, SKIRT, t / 2 + 0.02]} />
+            <meshStandardMaterial color={SKIRT_COLOR[tone]} roughness={0.45} />
           </mesh>
         </group>
       ))}
-      <mesh position={[0, SKIRT / 2, 0]}>
-        <boxGeometry args={[length + t + 0.03, SKIRT, t + 0.04]} />
-        <meshStandardMaterial color="#f4f1ea" roughness={0.45} />
-      </mesh>
       <mesh position={[0, ROOM.height - CROWN / 2, 0]}>
         <boxGeometry args={[length + t + 0.05, CROWN, t + 0.08]} />
         <meshStandardMaterial color="#f6f3ed" roughness={0.6} />
@@ -69,12 +79,16 @@ function ShadeMaterial() {
   return <meshBasicMaterial map={shade} transparent opacity={0.35} depthWrite={false} />;
 }
 
-function WallMaterial() {
+const WALL_COLOR: Record<RoomTone, string> = { light: "#fbf8f2", dark: "#3a4640" };
+
+function WallMaterial({ tone }: { tone: RoomTone }) {
   const { plaster } = galleryTextures();
-  return <meshStandardMaterial map={plaster} bumpMap={plaster} bumpScale={0.6} roughness={0.92} color="#fbf8f2" />;
+  return (
+    <meshStandardMaterial map={plaster} bumpMap={plaster} bumpScale={0.6} roughness={0.92} color={WALL_COLOR[tone]} />
+  );
 }
 
-function DoorTrim({ x }: { x: number }) {
+function DoorTrim({ x, east, west }: { x: number; east: RoomTone; west: RoomTone }) {
   const half = ROOM.doorHalfWidth;
   const top = 2.6;
   const depth = ROOM.wallThickness + 0.06;
@@ -86,10 +100,17 @@ function DoorTrim({ x }: { x: number }) {
           <meshStandardMaterial color="#3b2717" roughness={0.5} />
         </mesh>
       ))}
-      <mesh position={[0, top + (ROOM.height - top) / 2, 0]}>
-        <boxGeometry args={[ROOM.wallThickness, ROOM.height - top, half * 2]} />
-        <WallMaterial />
-      </mesh>
+      {(
+        [
+          [1, east],
+          [-1, west],
+        ] as const
+      ).map(([side, tone]) => (
+        <mesh key={side} position={[(side * ROOM.wallThickness) / 4, top + (ROOM.height - top) / 2, 0]}>
+          <boxGeometry args={[ROOM.wallThickness / 2, ROOM.height - top, half * 2]} />
+          <WallMaterial tone={tone} />
+        </mesh>
+      ))}
       <mesh position={[0, top - TRIM / 2, 0]}>
         <boxGeometry args={[depth, TRIM, half * 2]} />
         <meshStandardMaterial color="#3b2717" roughness={0.5} />
@@ -118,6 +139,8 @@ function Bench({ x, z, length, depth }: { x: number; z: number; length: number; 
 export function Building({ gallery }: { gallery: Gallery }) {
   const length = gallery.rooms.at(-1)?.x1 ?? 10;
   const { wood } = galleryTextures();
+  const tones = new Map(gallery.rooms.map((r) => [r.id, r.tone]));
+  const toneOf = (id?: string): RoomTone => (id ? (tones.get(id) ?? "light") : "light");
   const floor = useMemo(
     () => scaleUv(new PlaneGeometry(length, ROOM.depth), length / FLOOR_TILE, ROOM.depth / FLOOR_TILE),
     [length],
@@ -144,10 +167,10 @@ export function Building({ gallery }: { gallery: Gallery }) {
         )),
       )}
       {gallery.walls.map((w, i) => (
-        <WallPiece key={i} wall={w} />
+        <WallPiece key={i} wall={w} front={toneOf(w.otherRoomId ?? w.roomId)} back={toneOf(w.roomId)} />
       ))}
-      {gallery.rooms.slice(1).map((r) => (
-        <DoorTrim key={r.id} x={r.x0} />
+      {gallery.rooms.slice(1).map((r, i) => (
+        <DoorTrim key={r.id} x={r.x0} east={r.tone} west={gallery.rooms[i]!.tone} />
       ))}
       {gallery.benches.map((b) => (
         <Bench key={b.roomId} {...b} />

@@ -38,8 +38,9 @@ export type GalleryInput = {
   wings: { slug: string; title: string; paintings: InputPainting[] }[];
 };
 
-export type Room = { id: string; title: string; x0: number; x1: number };
-export type Wall = { x1: number; z1: number; x2: number; z2: number };
+export type RoomTone = "dark" | "light";
+export type Room = { id: string; title: string; x0: number; x1: number; tone: RoomTone };
+export type Wall = { x1: number; z1: number; x2: number; z2: number; roomId?: string; otherRoomId?: string };
 export type WallSide = "north" | "south";
 
 export type Placement = InputPainting & {
@@ -124,12 +125,13 @@ function hang(room: Room, side: WallSide, items: Sized[]): Placement[] {
   });
 }
 
-function crossWall(x: number, door: boolean): Wall[] {
+function crossWall(x: number, door: boolean, roomId: string, otherRoomId?: string): Wall[] {
   const half = ROOM.depth / 2;
-  if (!door) return [{ x1: x, z1: -half, x2: x, z2: half }];
+  const tag = otherRoomId ? { roomId, otherRoomId } : { roomId };
+  if (!door) return [{ x1: x, z1: -half, x2: x, z2: half, ...tag }];
   return [
-    { x1: x, z1: -half, x2: x, z2: -ROOM.doorHalfWidth },
-    { x1: x, z1: ROOM.doorHalfWidth, x2: x, z2: half },
+    { x1: x, z1: -half, x2: x, z2: -ROOM.doorHalfWidth, ...tag },
+    { x1: x, z1: ROOM.doorHalfWidth, x2: x, z2: half, ...tag },
   ];
 }
 
@@ -153,19 +155,24 @@ export function buildGallery(input: GalleryInput): Gallery {
     const sized = group.items.map(sizeOf);
     const walls = splitWalls(sized);
     const length = Math.max(group.min, rowLength(walls.north), rowLength(walls.south));
-    const room: Room = { id: group.id, title: group.title, x0: x, x1: x + length };
+    const tone: RoomTone = rooms.length % 2 === 0 ? "dark" : "light";
+    const room: Room = { id: group.id, title: group.title, x0: x, x1: x + length, tone };
     rooms.push(room);
     placements.push(...hang(room, "north", walls.north), ...hang(room, "south", walls.south));
     tour.push(...group.items.map((p) => p.id));
     x += length;
   }
   const half = ROOM.depth / 2;
+  const first = rooms[0]!;
+  const last = rooms.at(-1)!;
   const walls: Wall[] = [
-    { x1: 0, z1: -half, x2: x, z2: -half },
-    { x1: 0, z1: half, x2: x, z2: half },
-    ...crossWall(0, false),
-    ...rooms.slice(1).flatMap((r) => crossWall(r.x0, true)),
-    ...crossWall(x, false),
+    ...rooms.flatMap((r) => [
+      { x1: r.x0, z1: -half, x2: r.x1, z2: -half, roomId: r.id },
+      { x1: r.x0, z1: half, x2: r.x1, z2: half, roomId: r.id },
+    ]),
+    ...crossWall(0, false, first.id),
+    ...rooms.slice(1).flatMap((r, i) => crossWall(r.x0, true, r.id, rooms[i]!.id)),
+    ...crossWall(x, false, last.id),
   ];
   const benches: Bench[] = rooms.slice(1).map((r) => ({
     roomId: r.id,

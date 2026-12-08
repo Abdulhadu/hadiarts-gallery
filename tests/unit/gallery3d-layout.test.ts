@@ -129,6 +129,29 @@ describe("buildGallery", () => {
     expect(ROOM.wallOffset).toBeGreaterThan(ROOM.wallThickness / 2);
   });
 
+  it("alternates dark and light rooms, starting with a dark entrance", () => {
+    const three = input({
+      wings: [
+        { slug: "portraits", title: "Portraits", paintings: [painting("a")] },
+        { slug: "abstract", title: "Abstract", paintings: [painting("b")] },
+        { slug: "nature", title: "Nature", paintings: [painting("c")] },
+      ],
+    });
+    expect(buildGallery(three).rooms.map((r) => r.tone)).toEqual(["dark", "light", "dark", "light"]);
+  });
+
+  it("gives each room its own long walls so they can be coloured", () => {
+    const g = buildGallery(input());
+    for (const room of g.rooms) {
+      const long = g.walls.filter((w) => w.roomId === room.id && w.z1 === w.z2);
+      expect(long).toHaveLength(2);
+      for (const w of long) {
+        expect(Math.min(w.x1, w.x2)).toBe(room.x0);
+        expect(Math.max(w.x1, w.x2)).toBe(room.x1);
+      }
+    }
+  });
+
   it("orders the tour lobby first, then wings in order", () => {
     const g = buildGallery(input());
     expect(g.tour).toEqual(["f1", "a", "b", "c", "d"]);

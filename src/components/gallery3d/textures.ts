@@ -140,12 +140,15 @@ export function galleryTextures(): GalleryTextures {
 
 const MAX_PAINTING_PX = 1024;
 
-export function paintingTexture(image: HTMLImageElement): Texture {
-  const scale = Math.min(1, MAX_PAINTING_PX / Math.max(image.naturalWidth, image.naturalHeight));
+export function paintingTexture(image: HTMLImageElement, aspect: number): Texture {
+  const iw = image.naturalWidth;
+  const ih = image.naturalHeight;
+  const crop = iw / ih > aspect ? { w: ih * aspect, h: ih } : { w: iw, h: iw / aspect };
+  const scale = Math.min(1, MAX_PAINTING_PX / Math.max(crop.w, crop.h));
   const c = document.createElement("canvas");
-  c.width = Math.max(1, Math.round(image.naturalWidth * scale));
-  c.height = Math.max(1, Math.round(image.naturalHeight * scale));
-  c.getContext("2d")!.drawImage(image, 0, 0, c.width, c.height);
+  c.width = Math.max(1, Math.round(crop.w * scale));
+  c.height = Math.max(1, Math.round(crop.h * scale));
+  c.getContext("2d")!.drawImage(image, (iw - crop.w) / 2, (ih - crop.h) / 2, crop.w, crop.h, 0, 0, c.width, c.height);
   const t = new CanvasTexture(c);
   t.colorSpace = SRGBColorSpace;
   t.anisotropy = 8;
