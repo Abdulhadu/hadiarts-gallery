@@ -1,0 +1,158 @@
+export const ROOM = {
+  depth: 8,
+  height: 3.5,
+  eyeLevel: 1.55,
+  wallOffset: 0.03,
+  gap: 0.8,
+  margin: 1.2,
+  minLength: 8,
+  lobbyMinLength: 10,
+  doorHalfWidth: 1,
+  maxPaintingHeight: 2.2,
+  maxPaintingWidth: 4,
+  unknownHeight: 0.6,
+} as const;
+
+export type InputPainting = {
+  id: string;
+  slug: string;
+  title: string;
+  widthCm: number | null;
+  heightCm: number | null;
+  imageWidth: number;
+  imageHeight: number;
+  imageUrl: string;
+  href: string;
+  label: string;
+  price: string;
+};
+
+export type GalleryInput = {
+  featured: InputPainting[];
+  wings: { slug: string; title: string; paintings: InputPainting[] }[];
+};
+
+export type Room = { id: string; title: string; x0: number; x1: number };
+export type Wall = { x1: number; z1: number; x2: number; z2: number };
+export type WallSide = "north" | "south";
+
+export type Placement = InputPainting & {
+  roomId: string;
+  wall: WallSide;
+  x: number;
+  y: number;
+  z: number;
+  rotationY: number;
+  widthM: number;
+  heightM: number;
+  sizeKnown: boolean;
+  scaled: boolean;
+};
+
+export type Gallery = {
+  rooms: Room[];
+  walls: Wall[];
+  placements: Placement[];
+  tour: string[];
+  spawn: { x: number; z: number; yaw: number };
+};
+
+type Sized = { painting: InputPainting; widthM: number; heightM: number; sizeKnown: boolean; scaled: boolean };
+
+function positive(value: number | null): value is number {
+  return typeof value === "number" && Number.isFinite(value) && value > 0;
+}
+
+function sizeOf(painting: InputPainting): Sized {
+  const sizeKnown = positive(painting.widthCm) && positive(painting.heightCm);
+  const ratio = painting.imageWidth > 0 && painting.imageHeight > 0 ? painting.imageWidth / painting.imageHeight : 1;
+  let widthM = sizeKnown ? painting.widthCm! / 100 : ROOM.unknownHeight * ratio;
+  let heightM = sizeKnown ? painting.heightCm! / 100 : ROOM.unknownHeight;
+  const shrink = Math.min(1, ROOM.maxPaintingHeight / heightM, ROOM.maxPaintingWidth / widthM);
+  widthM *= shrink;
+  heightM *= shrink;
+  return { painting, widthM, heightM, sizeKnown, scaled: shrink < 1 };
+}
+
+function rowLength(items: Sized[]): number {
+  if (items.length === 0) return 0;
+  return items.reduce((sum, s) => sum + s.widthM, 0) + ROOM.gap * (items.length - 1) + ROOM.margin * 2;
+}
+
+function splitWalls(items: Sized[]): Record<WallSide, Sized[]> {
+  const total = items.reduce((sum, s) => sum + s.widthM, 0);
+  const north: Sized[] = [];
+  let used = 0;
+  let i = 0;
+  while (i < items.length && used < total / 2) {
+    used += items[i]!.widthM;
+    north.push(items[i]!);
+    i++;
+  }
+  return { north, south: items.slice(i) };
+}
+
+function hang(room: Room, side: WallSide, items: Sized[]): Placement[] {
+  const length = room.x1 - room.x0;
+  let cursor = room.x0 + (length - rowLength(items)) / 2 + ROOM.margin;
+  const z = side === "north" ? -ROOM.depth / 2 + ROOM.wallOffset : ROOM.depth / 2 - ROOM.wallOffset;
+  return items.map((s) => {
+    const x = cursor + s.widthM / 2;
+    cursor += s.widthM + ROOM.gap;
+    return {
+      ...s.painting,
+      roomId: room.id,
+      wall: side,
+      x,
+      y: ROOM.eyeLevel,
+      z,
+      rotationY: side === "north" ? 0 : Math.PI,
+      widthM: s.widthM,
+      heightM: s.heightM,
+      sizeKnown: s.sizeKnown,
+      scaled: s.scaled,
+    };
+  });
+}
+
+function crossWall(x: number, door: boolean): Wall[] {
+  const half = ROOM.depth / 2;
+  if (!door) return [{ x1: x, z1: -half, x2: x, z2: half }];
+  return [
+    { x1: x, z1: -half, x2: x, z2: -ROOM.doorHalfWidth },
+    { x1: x, z1: ROOM.doorHalfWidth, x2: x, z2: half },
+  ];
+}
+
+export function buildGallery(input: GalleryInput): Gallery {
+  const groups = [
+    { id: "lobby", title: "Lobby", min: ROOM.lobbyMinLength, items: input.featured },
+    ...input.wings
+      .filter((w) => w.paintings.length > 0)
+      .map((w) => ({ id: w.slug, title: w.title, min: ROOM.minLength, items: w.paintings })),
+  ];
+  const rooms: Room[] = [];
+  const placements: Placement[] = [];
+  const tour: string[] = [];
+  let x = 0;
+  for (const group of groups) {
+    const sized = group.items.map(sizeOf);
+    const walls = splitWalls(sized);
+    const length = Math.max(group.min, rowLength(walls.north), rowLength(walls.south));
+    const room: Room = { id: group.id, title: group.title, x0: x, x1: x + length };
+    rooms.push(room);
+    placements.push(...hang(room, "north", walls.north), ...hang(room, "south", walls.south));
+    tour.push(...group.items.map((p) => p.id));
+    x += length;
+  }
+  const half = ROOM.depth / 2;
+  const walls: Wall[] = [
+    { x1: 0, z1: -half, x2: x, z2: -half },
+    { x1: 0, z1: half, x2: x, z2: half },
+    ...crossWall(0, false),
+    ...rooms.slice(1).flatMap((r) => crossWall(r.x0, true)),
+    ...crossWall(x, false),
+  ];
+  const lobby = rooms[0]!;
+  return { rooms, walls, placements, tour, spawn: { x: lobby.x0 + 2, z: 0, yaw: 0 } };
+}
