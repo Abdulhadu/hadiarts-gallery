@@ -15,13 +15,17 @@ function sign(publicId: string, version: number, secret: string): string {
   return createHash("sha1").update(`public_id=${publicId}&version=${version}${secret}`).digest("hex");
 }
 
+export async function mockTurnstile(page: Page): Promise<void> {
+  await page.route(/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/, (route) =>
+    route.fulfill({ contentType: "text/javascript", body: TURNSTILE }),
+  );
+}
+
 export async function mockCommissionServices(page: Page): Promise<{ uploads: string[] }> {
   const secret = process.env.CLOUDINARY_API_SECRET;
   if (!secret) throw new Error("CLOUDINARY_API_SECRET is needed for commission e2e tests");
   const uploads: string[] = [];
-  await page.route(/challenges\.cloudflare\.com\/turnstile\/v0\/api\.js/, (route) =>
-    route.fulfill({ contentType: "text/javascript", body: TURNSTILE }),
-  );
+  await mockTurnstile(page);
   await page.route(/api\.cloudinary\.com\/v1_1\/[^/]+\/image\/upload/, async (route) => {
     const body = route.request().postDataBuffer()?.toString("latin1") ?? "";
     const folder = body.match(/name="folder"\r\n\r\n([^\r]+)/)?.[1] ?? "";
