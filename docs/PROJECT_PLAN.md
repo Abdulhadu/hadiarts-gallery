@@ -21,15 +21,16 @@ Code is ahead of the plan; setup is behind it. Weeks 1 and 2 of code (M1, M2) an
 tested, but nothing is on GitHub, Vercel or Neon yet, so no milestone can be closed under the definition of done
 (merged with a green pipeline).
 
-| Milestone                 | Code                                                                      | What closes it                                   |
-| ------------------------- | ------------------------------------------------------------------------- | ------------------------------------------------ |
-| M0 Accounts and content   | Accounts done                                                             | Photos, About, policies, DHL quotes from Hadi    |
-| M1 Skeleton and pipeline  | All written, passing locally                                              | Push to GitHub, first green CI and preview       |
-| M2 Design system and home | All written, passing locally                                              | M1's first green pipeline                        |
-| M3 Database and admin     | 11 of 14 tasks: paintings, photos and price list admin done               | Remaining admin screens, content entered         |
-| M4 Gallery pages          | Built: gallery, viewer with zoom, room preview, before-and-after, related | 4G load time on the live site (M8)               |
-| M5 Commission flow        | Built: form, private photos, orders screen, statuses, invoice PDF         | Live test with payment details and Resend domain |
-| M6 to M9                  | Not started                                                               |                                                  |
+| Milestone                 | Code                                                                      | What closes it                                                    |
+| ------------------------- | ------------------------------------------------------------------------- | ----------------------------------------------------------------- |
+| M0 Accounts and content   | Accounts done                                                             | Photos, About, policies, DHL quotes from Hadi                     |
+| M1 Skeleton and pipeline  | All written, passing locally                                              | Push to GitHub, first green CI and preview                        |
+| M2 Design system and home | All written, passing locally                                              | M1's first green pipeline                                         |
+| M3 Database and admin     | 11 of 14 tasks: paintings, photos and price list admin done               | Remaining admin screens, content entered                          |
+| M4 Gallery pages          | Built: gallery, viewer with zoom, room preview, before-and-after, related | 4G load time on the live site (M8)                                |
+| M5 Commission flow        | Built: form, private photos, orders screen, statuses, invoice PDF         | Live test with payment details and Resend domain                  |
+| M6 Pricing and pages      | Part A: shipping rates, calculator, /pricing, /contact                    | Part B: About, Reviews, FAQ, Policies, Thank you (content needed) |
+| M7 to M9                  | Not started                                                               |                                                                   |
 
 Tests today: 282 automated tests (database tests included) and 115 browser tests, all passing.
 
@@ -39,7 +40,7 @@ Tests today: 282 automated tests (database tests included) and 115 browser tests
    73 passed and nothing skipped.
 2. GitHub and Vercel are not set up. Run `scripts/setup-remote.ps1` (or connect GitHub to the Claude session).
    Blocks: closing M1 and M2, any preview link.
-3. Content for M0 (photos, texts, DHL quotes). Blocks: M3 content entry, M6 shipping calculator.
+3. Content for M0 (photos, texts, DHL quotes); the full list is in `docs/CONTENT_NEEDED.md`. Blocks: M3 content entry, M6 part B and its done-when check.
 4. Resend's test sender only delivers to the Resend account owner's address until a domain is verified in Resend.
 
 Rate limiting (Upstash) is deferred by Hadi; it is listed in M9.
