@@ -15,7 +15,7 @@ Mirrors the milestones in the Claude Doc "HadiArts Gallery - Website Plan" (http
 | [M8 · SEO, speed and testing](milestones/M8.md)                | Week 7       | Not started                                                       |
 | [M9 · Launch](milestones/M9.md)                                | Week 8       | Not started                                                       |
 
-## Where we stand (2026-12-06)
+## Where we stand (2026-12-08)
 
 Code is ahead of the plan; setup is behind it. Weeks 1 and 2 of code (M1, M2) and half of M3 are written and
 tested, but nothing is on GitHub, Vercel or Neon yet, so no milestone can be closed under the definition of done
