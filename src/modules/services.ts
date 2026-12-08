@@ -17,6 +17,9 @@ import { createOrderRepository } from "@/modules/commission/order-repository";
 import { createOrderService } from "@/modules/commission/order-service";
 import { createPriceRepository } from "@/modules/commission/price-repository";
 import { createPriceService } from "@/modules/commission/price-service";
+import { paymentFromEnv, renderInvoicePdf } from "@/modules/orders/invoice";
+import { createOrderAdminRepository } from "@/modules/orders/order-admin-repository";
+import { createOrderAdminService } from "@/modules/orders/order-admin-service";
 
 export function hasDatabase(): boolean {
   return Boolean(env.DATABASE_URL);
@@ -88,5 +91,15 @@ export function orderService() {
     }),
     cloudinarySecret: cloud.apiSecret,
     sessionSecret: photoSessionSecret(),
+  });
+}
+
+export function orderAdminService() {
+  return createOrderAdminService({
+    store: createOrderAdminRepository(db()),
+    payment: paymentFromEnv(process.env),
+    adminEmail: requireEnv("ADMIN_EMAIL"),
+    send: emailSender(),
+    renderPdf: renderInvoicePdf,
   });
 }

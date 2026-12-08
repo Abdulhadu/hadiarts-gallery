@@ -12,6 +12,9 @@ export default async function ProtectedLayout({ children }: Readonly<{ children:
           <Link href="/admin" className="hover:text-sienna">
             Overview
           </Link>
+          <Link href="/admin/orders" className="hover:text-sienna">
+            Orders
+          </Link>
           <Link href="/admin/paintings" className="hover:text-sienna">
             Paintings
           </Link>
