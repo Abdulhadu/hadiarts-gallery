@@ -3,12 +3,16 @@
 import { createPrivateUploadSignature, type PrivateUploadSignature } from "@/lib/cloudinary";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { createPhotoSession, readPhotoSession } from "@/modules/commission/photo-session";
+import { allowRequest, requestIp } from "@/modules/security/request-guard";
 import { cloudinaryConfig, orderService, photoSessionSecret, turnstileSecret } from "@/modules/services";
 
 export type UploadPermit = { ok: true; token: string; upload: PrivateUploadSignature } | { ok: false; error: string };
 export type PlaceResult = { ok: true; number: string } | { ok: false; error: string; fields?: Record<string, string> };
 
 export async function startPhotoSession(turnstileToken: string): Promise<UploadPermit> {
+  if (!(await allowRequest("photo", await requestIp()))) {
+    return { ok: false, error: "Too many tries from this connection. Please wait an hour and try again." };
+  }
   if (!(await verifyTurnstile(String(turnstileToken ?? ""), turnstileSecret()))) {
     return { ok: false, error: "The security check did not pass. Please try again." };
   }

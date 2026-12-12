@@ -24,7 +24,31 @@ describe("contentSecurityPolicy", () => {
   });
 });
 
+describe("third parties in the policy", () => {
+  it("names no Vercel hosts now that the site runs on Netlify", () => {
+    expect(contentSecurityPolicy("production", { analytics: true })).not.toMatch(/vercel/);
+  });
+
+  it("allows Umami only when visit statistics are switched on", () => {
+    const off = contentSecurityPolicy("production");
+    const on = contentSecurityPolicy("production", { analytics: true });
+    expect(off).not.toContain("umami");
+    expect(directive(on, "script-src")).toContain("https://cloud.umami.is");
+    expect(directive(on, "connect-src")).toContain("https://cloud.umami.is");
+  });
+
+  it("blocks plugins and embedded objects", () => {
+    expect(directive(contentSecurityPolicy("production"), "object-src")).toBe("object-src 'none'");
+  });
+});
+
 describe("securityHeaders", () => {
+  it("asks search engines to skip preview and branch deploys", () => {
+    const preview = securityHeaders("production", { noindex: true });
+    expect(preview).toContainEqual({ key: "X-Robots-Tag", value: "noindex, nofollow" });
+    expect(securityHeaders("production").map((h) => h.key)).not.toContain("X-Robots-Tag");
+  });
+
   it("includes the policy and the hardening headers", () => {
     const names = securityHeaders("production").map((h) => h.key);
     expect(names).toEqual(

@@ -34,8 +34,6 @@ yarn-error.log*
 .env*
 !.env.example
 
-# vercel
-.vercel
 
 # typescript
 *.tsbuildinfo
@@ -53,3 +51,6 @@ next-env.d.ts
 /content/paintings/import-report.md
 *.tgz
 .lighthouseci
+
+# netlify
+.netlify

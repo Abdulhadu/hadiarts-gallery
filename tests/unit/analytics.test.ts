@@ -1,8 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("@vercel/analytics", () => ({ track: vi.fn() }));
-
-import { track as vercelTrack } from "@vercel/analytics";
 import { eventFromElement, safeProps, track } from "@/lib/analytics";
 
 describe("safeProps", () => {
@@ -26,21 +23,33 @@ describe("safeProps", () => {
 
 describe("track", () => {
   afterEach(() => {
-    vi.mocked(vercelTrack).mockClear();
     delete (globalThis as { window?: unknown }).window;
   });
 
-  it("sends the event with cleaned fields and records it for tests", () => {
+  it("sends the event with cleaned fields to Umami and records it for tests", () => {
     const events: unknown[] = [];
-    (globalThis as { window?: unknown }).window = { hadiartsEvents: events };
+    const umami = { track: vi.fn() };
+    (globalThis as { window?: unknown }).window = { hadiartsEvents: events, umami };
     track("whatsapp_clicked", { source: "float", email: "a@b.c" });
-    expect(vercelTrack).toHaveBeenCalledWith("whatsapp_clicked", { source: "float" });
+    expect(umami.track).toHaveBeenCalledWith("whatsapp_clicked", { source: "float" });
     expect(events).toEqual([{ event: "whatsapp_clicked", props: { source: "float" } }]);
   });
 
+  it("works quietly when Umami is not loaded or is blocked", () => {
+    (globalThis as { window?: unknown }).window = {};
+    expect(() => track("contact_sent")).not.toThrow();
+    (globalThis as { window?: unknown }).window = {
+      umami: {
+        track: () => {
+          throw new Error("blocked");
+        },
+      },
+    };
+    expect(() => track("contact_sent")).not.toThrow();
+  });
+
   it("does nothing on the server", () => {
-    track("contact_sent");
-    expect(vercelTrack).not.toHaveBeenCalled();
+    expect(() => track("contact_sent")).not.toThrow();
   });
 });
 

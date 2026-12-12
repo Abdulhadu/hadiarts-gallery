@@ -23,8 +23,7 @@ export const serverEnvSchema = z.object({
   AUTH_SECRET: optionalString,
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: optionalString,
   TURNSTILE_SECRET_KEY: optionalString,
-  UPSTASH_REDIS_REST_URL: z.url().optional(),
-  UPSTASH_REDIS_REST_TOKEN: optionalString,
+  NEXT_PUBLIC_UMAMI_WEBSITE_ID: optionalString,
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;

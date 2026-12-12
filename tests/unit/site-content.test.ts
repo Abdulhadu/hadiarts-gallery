@@ -41,7 +41,8 @@ describe("policies", () => {
 
   it("says that visits are counted without cookies and without what visitors type", () => {
     const text = allText("privacy");
-    expect(text).toMatch(/Vercel Web Analytics/);
+    expect(text).toMatch(/Umami/);
+    expect(text).not.toMatch(/Vercel/);
     expect(text).toMatch(/no cookies/i);
     expect(text).toMatch(/not what you type/i);
   });

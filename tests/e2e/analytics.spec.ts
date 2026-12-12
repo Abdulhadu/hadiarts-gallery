@@ -31,10 +31,10 @@ test("choosing a country in the shipping calculator is counted", async ({ page }
   expect(events.at(-1)?.props).toMatchObject({ source: "pricing" });
 });
 
-test("nothing is recorded or sent to Vercel outside a Vercel deployment", async ({ page }) => {
+test("no statistics script loads while no Umami site id is set", async ({ page }) => {
   const insights: string[] = [];
   page.on("request", (r) => {
-    if (r.url().includes("/_vercel/insights")) insights.push(r.url());
+    if (/umami|_vercel\/insights/.test(r.url())) insights.push(r.url());
   });
   await page.goto("/");
   await page.waitForLoadState("networkidle");

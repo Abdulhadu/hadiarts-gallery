@@ -43,6 +43,13 @@
       "when": 1796709395241,
       "tag": "0005_orders_list_index",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797081395173,
+      "tag": "0006_rate_limits",
+      "breakpoints": true
     }
   ]
 }

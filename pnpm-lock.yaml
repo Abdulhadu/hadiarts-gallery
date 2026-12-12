@@ -181,6 +181,9 @@ settings:
   autoInstallPeers: true
   excludeLinksFromLockfile: false
 
+overrides:
+  postcss: '>=8.5.23'
+
 importers:
 
   .:
@@ -196,7 +199,7 @@ importers:
         version: 5.3.0
       '@hookform/resolvers':
         specifier: ^7.0.12
-        version: 7.0.12(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.1.0))(zod@4.6.7)
+        version: 7.0.12(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.1.10))(zod@4.6.7)
       '@neon/config':
         specifier: ^1.14.17
         version: 1.14.17
@@ -208,19 +211,16 @@ importers:
         version: 1.2.2
       '@react-email/components':
         specifier: ^1.0.12
-        version: 1.0.12(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+        version: 1.0.12(react-dom@19.1.10(react@19.1.10))(react@19.1.10)
       '@react-email/render':
         specifier: ^2.3.1
-        version: 2.3.1(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+        version: 2.3.1(react-dom@19.1.10(react@19.1.10))(react@19.1.10)
       '@react-pdf/renderer':
         specifier: ^4.9.2
-        version: 4.9.2(react@19.1.0)
+        version: 4.9.2(react@19.1.10)
       '@react-three/fiber':
         specifier: ^9.8.2
-        version: 9.8.2(@types/react@19.3.3)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(three@0.187.0)
-      '@vercel/analytics':
-        specifier: ^2.0.1
-        version: 2.0.1(next@15.5.29(@playwright/test@1.65.2)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react@19.1.0)
+        version: 9.8.2(@types/react@19.3.3)(react-dom@19.1.10(react@19.1.10))(react@19.1.10)(three@0.187.0)
       clsx:
         specifier: ^2.1.1
         version: 2.1.1
@@ -229,10 +229,10 @@ importers:
         version: 0.45.4(@neondatabase/serverless@1.2.2)(@types/pg@8.23.1)(pg@8.23.1)
       next:
         specifier: 15.5.29
-        version: 15.5.29(@playwright/test@1.65.2)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+        version: 15.5.29(@playwright/test@1.65.2)(@types/node@20.19.43)(react-dom@19.1.10(react@19.1.10))(react@19.1.10)
       next-auth:
         specifier: 5.0.0-beta.32
-        version: 5.0.0-beta.32(next@15.5.29(@playwright/test@1.65.2)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react@19.1.0)
+        version: 5.0.0-beta.32(next@15.5.29(@playwright/test@1.65.2)(@types/node@20.19.43)(react-dom@19.1.10(react@19.1.10))(react@19.1.10))(react@19.1.10)
       pg:
         specifier: ^8.23.1
         version: 8.23.1
@@ -240,14 +240,14 @@ importers:
         specifier: ^10.4.0
         version: 10.4.0
       react:
-        specifier: 19.1.0
-        version: 19.1.0
+        specifier: 19.1.10
+        version: 19.1.10
       react-dom:
-        specifier: 19.1.0
-        version: 19.1.0(react@19.1.0)
+        specifier: 19.1.10
+        version: 19.1.10(react@19.1.10)
       react-hook-form:
         specifier: ^7.93.0
-        version: 7.93.0(@types/react@19.3.3)(react@19.1.0)
+        version: 7.93.0(@types/react@19.3.3)(react@19.1.10)
       server-only:
         specifier: ^0.0.1
         version: 0.0.1
@@ -270,6 +270,9 @@ importers:
       '@lhci/cli':
         specifier: ^0.17.0
         version: 0.17.0(@types/node@20.19.43)(supports-color@7.2.0)
+      '@netlify/plugin-nextjs':
+        specifier: 5.16.11
+        version: 5.16.11
       '@playwright/test':
         specifier: ^1.65.2
         version: 1.65.2
@@ -281,7 +284,7 @@ importers:
         version: 8.0.0(@testing-library/dom@10.4.2)(vitest@5.1.2(@types/node@20.19.43)(jsdom@31.0.1(@noble/hashes@2.5.0))(vite@8.4.1(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15)))
       '@testing-library/react':
         specifier: ^16.3.3
-        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.1.10(react@19.1.10))(react@19.1.10)
       '@types/node':
         specifier: ^20
         version: 20.19.43
@@ -1293,6 +1296,10 @@ packages:
     resolution: {integrity: sha512-Zkq+/V9o34IKntqe8c0JMjxQ+MLF/t695x4IXHMKchHk/rn8rqpC1oZ3qouh1UFMDr/nRlrCtSlcsaxTmeclJg==}
     engines: {node: '>=19.0.0'}
 
+  '@netlify/plugin-nextjs@5.16.11':
+    resolution: {integrity: sha512-6ckqzvI65l1vCT5AN/8XwCNODlMV1PQ8bhUMcr0k2cCI/senF0cYhDV/bpgc9UUXa/isEZCuQY+cTXPMSiX7Mw==}
+    engines: {node: '>=18.0.0'}
+
   '@next/env@15.5.29':
     resolution: {integrity: sha512-9SrTiTsgORa+KfhlXXAGC1eSs847E+d2MQTPUX+n7R5XA8g/B6ZitfL6GoYHNMLwG3Hzs1wjDH0/ME5WrGMqBQ==}
 
@@ -2135,35 +2142,6 @@ packages:
     resolution: {integrity: sha512-DpLMlAqlrk4zBVK3DiDjwKD0oq7pZNy+8BiIBRuByqb6dm5jsdoLMhIiyh/xR7+WejaW/1Ui+XgbgMNa4+zWJg==}
     cpu: [x64]
     os: [win32]
-
-  '@vercel/analytics@2.0.1':
-    resolution: {integrity: sha512-MTQG6V9qQrt1tsDeF+2Uoo5aPjqbVPys1xvnIftXSJYG2SrwXRHnqEvVoYID7BTruDz4lCd2Z7rM1BdkUehk2g==}
-    peerDependencies:
-      '@remix-run/react': ^2
-      '@sveltejs/kit': ^1 || ^2
-      next: '>= 13'
-      nuxt: '>= 3'
-      react: ^18 || ^19 || ^19.0.0-rc
-      svelte: '>= 4'
-      vue: ^3
-      vue-router: ^4
-    peerDependenciesMeta:
-      '@remix-run/react':
-        optional: true
-      '@sveltejs/kit':
-        optional: true
-      next:
-        optional: true
-      nuxt:
-        optional: true
-      react:
-        optional: true
-      svelte:
-        optional: true
-      vue:
-        optional: true
-      vue-router:
-        optional: true
 
   '@vitejs/plugin-react@6.3.1':
     resolution: {integrity: sha512-kYc/mQZ8hnpFXNJXdrbm6kUbLya+V+Q5o3V2j06tR+4lVSyY9Pgx0eBw+eYTVseNUiMY2hr/3PM/EHVOYNKuHw==}
@@ -4035,10 +4013,6 @@ packages:
   postcss-value-parser@4.2.0:
     resolution: {integrity: sha512-1NNCs6uurfkVbeXG4S8JFT9t19m45ICnif8zWLd5oPSZ50QnwMfK+H3jv408d4jw/7Bttv5axS5IiHoLaVNHeQ==}
 
-  postcss@8.4.31:
-    resolution: {integrity: sha512-PS08Iboia9mts/2ygV3eLpY5ghnUcfLV/EXTOW1E2qYxJKGGBUtNjN76FYHnMs36RmARn41bC0AZmn+rR0OVpQ==}
-    engines: {node: ^10 || ^12 || >=14}
-
   postcss@8.5.34:
     resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
     engines: {node: ^10 || ^12 || >=14}
@@ -4198,10 +4172,10 @@ packages:
     resolution: {integrity: sha512-s4VSOf6yN0rvbRZGxs8Om5CWj6seneMwK3oDb4lWDH0UPhWcxwOWw5+qk24bxq87szX1ydrwylIOp2uG1ojUpA==}
     engines: {node: '>= 0.8'}
 
-  react-dom@19.1.0:
-    resolution: {integrity: sha512-Xs1hdnE+DyKgeHJeJznQmYMIBG3TKIHJJT95Q58nHLSrElKlGQqDTR2HQ9fx5CN/Gk6Vh/kupBTDLU11/nDk/g==}
+  react-dom@19.1.10:
+    resolution: {integrity: sha512-EDzJj/XjpSk+4biljInEj7y4f1qb+Hnl3kYvSqArStcAAgTHAj9pJM03Hi69JJZmVsyN/de2hOAouPxLMYEDbA==}
     peerDependencies:
-      react: ^19.1.0
+      react: ^19.1.10
 
   react-hook-form@7.93.0:
     resolution: {integrity: sha512-2SOCGeOwo6l9e9ztFj43WaqfxHYmum0hPtESqbfLxMJVdcDtHk6SU0Jp5ErBDNYilCO6hRJeMu79cqZuMQAhsA==}
@@ -4228,8 +4202,8 @@ packages:
       react-dom:
         optional: true
 
-  react@19.1.0:
-    resolution: {integrity: sha512-FS+XFBNvn3GTAWq26joslQgWNoFu08F4kl0J4CgdNKADkdSGXQyTCnKteIAJy96Br6YbpEU1LSzV5dYtjMkMDg==}
+  react@19.1.10:
+    resolution: {integrity: sha512-xLes4RnWjC02mmkdHO2GPNjO0le6RMBPLYWKMaMf4jUIMFjTqrYBobxWAh8rU0pjfefJ6OLdef9zbYj+7iXH9Q==}
     engines: {node: '>=0.10.0'}
 
   readable-stream@3.6.2:
@@ -5304,10 +5278,10 @@ snapshots:
 
   '@formatjs/icu-skeleton-parser@2.1.13': {}
 
-  '@hookform/resolvers@7.0.12(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.1.0))(zod@4.6.7)':
+  '@hookform/resolvers@7.0.12(react-hook-form@7.93.0(@types/react@19.3.3)(react@19.1.10))(zod@4.6.7)':
     dependencies:
       '@standard-schema/utils': 0.3.0
-      react-hook-form: 7.93.0(@types/react@19.3.3)(react@19.1.0)
+      react-hook-form: 7.93.0(@types/react@19.3.3)(react@19.1.10)
     optionalDependencies:
       zod: 4.6.7
 
@@ -5566,6 +5540,8 @@ snapshots:
 
   '@neondatabase/serverless@1.2.2': {}
 
+  '@netlify/plugin-nextjs@5.16.11': {}
+
   '@next/env@15.5.29': {}
 
   '@next/eslint-plugin-next@15.5.29':
@@ -5635,138 +5611,138 @@ snapshots:
     optionalDependencies:
       proxy-agent: 8.0.3(supports-color@7.2.0)
 
-  '@react-email/body@0.3.0(react@19.1.0)':
+  '@react-email/body@0.3.0(react@19.1.10)':
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/button@0.2.1(react@19.1.0)':
+  '@react-email/button@0.2.1(react@19.1.10)':
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/code-block@0.2.1(react@19.1.0)':
+  '@react-email/code-block@0.2.1(react@19.1.10)':
     dependencies:
       prismjs: 1.30.0
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/code-inline@0.0.6(react@19.1.0)':
+  '@react-email/code-inline@0.0.6(react@19.1.10)':
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/column@0.0.14(react@19.1.0)':
+  '@react-email/column@0.0.14(react@19.1.10)':
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/components@1.0.12(react-dom@19.1.0(react@19.1.0))(react@19.1.0)':
+  '@react-email/components@1.0.12(react-dom@19.1.10(react@19.1.10))(react@19.1.10)':
     dependencies:
-      '@react-email/body': 0.3.0(react@19.1.0)
-      '@react-email/button': 0.2.1(react@19.1.0)
-      '@react-email/code-block': 0.2.1(react@19.1.0)
-      '@react-email/code-inline': 0.0.6(react@19.1.0)
-      '@react-email/column': 0.0.14(react@19.1.0)
-      '@react-email/container': 0.0.16(react@19.1.0)
-      '@react-email/font': 0.0.10(react@19.1.0)
-      '@react-email/head': 0.0.13(react@19.1.0)
-      '@react-email/heading': 0.0.16(react@19.1.0)
-      '@react-email/hr': 0.0.12(react@19.1.0)
-      '@react-email/html': 0.0.12(react@19.1.0)
-      '@react-email/img': 0.0.12(react@19.1.0)
-      '@react-email/link': 0.0.13(react@19.1.0)
-      '@react-email/markdown': 0.0.18(react@19.1.0)
-      '@react-email/preview': 0.0.14(react@19.1.0)
-      '@react-email/render': 2.0.6(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
-      '@react-email/row': 0.0.13(react@19.1.0)
-      '@react-email/section': 0.0.17(react@19.1.0)
-      '@react-email/tailwind': 2.0.7(@react-email/body@0.3.0(react@19.1.0))(@react-email/button@0.2.1(react@19.1.0))(@react-email/code-block@0.2.1(react@19.1.0))(@react-email/code-inline@0.0.6(react@19.1.0))(@react-email/container@0.0.16(react@19.1.0))(@react-email/heading@0.0.16(react@19.1.0))(@react-email/hr@0.0.12(react@19.1.0))(@react-email/img@0.0.12(react@19.1.0))(@react-email/link@0.0.13(react@19.1.0))(@react-email/preview@0.0.14(react@19.1.0))(@react-email/text@0.1.6(react@19.1.0))(react@19.1.0)
-      '@react-email/text': 0.1.6(react@19.1.0)
-      react: 19.1.0
+      '@react-email/body': 0.3.0(react@19.1.10)
+      '@react-email/button': 0.2.1(react@19.1.10)
+      '@react-email/code-block': 0.2.1(react@19.1.10)
+      '@react-email/code-inline': 0.0.6(react@19.1.10)
+      '@react-email/column': 0.0.14(react@19.1.10)
+      '@react-email/container': 0.0.16(react@19.1.10)
+      '@react-email/font': 0.0.10(react@19.1.10)
+      '@react-email/head': 0.0.13(react@19.1.10)
+      '@react-email/heading': 0.0.16(react@19.1.10)
+      '@react-email/hr': 0.0.12(react@19.1.10)
+      '@react-email/html': 0.0.12(react@19.1.10)
+      '@react-email/img': 0.0.12(react@19.1.10)
+      '@react-email/link': 0.0.13(react@19.1.10)
+      '@react-email/markdown': 0.0.18(react@19.1.10)
+      '@react-email/preview': 0.0.14(react@19.1.10)
+      '@react-email/render': 2.0.6(react-dom@19.1.10(react@19.1.10))(react@19.1.10)
+      '@react-email/row': 0.0.13(react@19.1.10)
+      '@react-email/section': 0.0.17(react@19.1.10)
+      '@react-email/tailwind': 2.0.7(@react-email/body@0.3.0(react@19.1.10))(@react-email/button@0.2.1(react@19.1.10))(@react-email/code-block@0.2.1(react@19.1.10))(@react-email/code-inline@0.0.6(react@19.1.10))(@react-email/container@0.0.16(react@19.1.10))(@react-email/heading@0.0.16(react@19.1.10))(@react-email/hr@0.0.12(react@19.1.10))(@react-email/img@0.0.12(react@19.1.10))(@react-email/link@0.0.13(react@19.1.10))(@react-email/preview@0.0.14(react@19.1.10))(@react-email/text@0.1.6(react@19.1.10))(react@19.1.10)
+      '@react-email/text': 0.1.6(react@19.1.10)
+      react: 19.1.10
     transitivePeerDependencies:
       - react-dom
 
-  '@react-email/container@0.0.16(react@19.1.0)':
+  '@react-email/container@0.0.16(react@19.1.10)':
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/font@0.0.10(react@19.1.0)':
+  '@react-email/font@0.0.10(react@19.1.10)':
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/head@0.0.13(react@19.1.0)':
+  '@react-email/head@0.0.13(react@19.1.10)':
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/heading@0.0.16(react@19.1.0)':
+  '@react-email/heading@0.0.16(react@19.1.10)':
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/hr@0.0.12(react@19.1.0)':
+  '@react-email/hr@0.0.12(react@19.1.10)':
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/html@0.0.12(react@19.1.0)':
+  '@react-email/html@0.0.12(react@19.1.10)':
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/img@0.0.12(react@19.1.0)':
+  '@react-email/img@0.0.12(react@19.1.10)':
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/link@0.0.13(react@19.1.0)':
+  '@react-email/link@0.0.13(react@19.1.10)':
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/markdown@0.0.18(react@19.1.0)':
+  '@react-email/markdown@0.0.18(react@19.1.10)':
     dependencies:
       marked: 15.0.12
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/preview@0.0.14(react@19.1.0)':
+  '@react-email/preview@0.0.14(react@19.1.10)':
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/render@2.0.6(react-dom@19.1.0(react@19.1.0))(react@19.1.0)':
+  '@react-email/render@2.0.6(react-dom@19.1.10(react@19.1.10))(react@19.1.10)':
     dependencies:
       html-to-text: 9.0.5
       prettier: 3.10.2
-      react: 19.1.0
-      react-dom: 19.1.0(react@19.1.0)
+      react: 19.1.10
+      react-dom: 19.1.10(react@19.1.10)
 
-  '@react-email/render@2.3.1(react-dom@19.1.0(react@19.1.0))(react@19.1.0)':
+  '@react-email/render@2.3.1(react-dom@19.1.10(react@19.1.10))(react@19.1.10)':
     dependencies:
       entities: 4.5.0
       html-to-text: 10.0.1
       html5parser: 3.0.0
       prettier: 3.10.2
-      react: 19.1.0
-      react-dom: 19.1.0(react@19.1.0)
+      react: 19.1.10
+      react-dom: 19.1.10(react@19.1.10)
 
-  '@react-email/row@0.0.13(react@19.1.0)':
+  '@react-email/row@0.0.13(react@19.1.10)':
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/section@0.0.17(react@19.1.0)':
+  '@react-email/section@0.0.17(react@19.1.10)':
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
-  '@react-email/tailwind@2.0.7(@react-email/body@0.3.0(react@19.1.0))(@react-email/button@0.2.1(react@19.1.0))(@react-email/code-block@0.2.1(react@19.1.0))(@react-email/code-inline@0.0.6(react@19.1.0))(@react-email/container@0.0.16(react@19.1.0))(@react-email/heading@0.0.16(react@19.1.0))(@react-email/hr@0.0.12(react@19.1.0))(@react-email/img@0.0.12(react@19.1.0))(@react-email/link@0.0.13(react@19.1.0))(@react-email/preview@0.0.14(react@19.1.0))(@react-email/text@0.1.6(react@19.1.0))(react@19.1.0)':
+  '@react-email/tailwind@2.0.7(@react-email/body@0.3.0(react@19.1.10))(@react-email/button@0.2.1(react@19.1.10))(@react-email/code-block@0.2.1(react@19.1.10))(@react-email/code-inline@0.0.6(react@19.1.10))(@react-email/container@0.0.16(react@19.1.10))(@react-email/heading@0.0.16(react@19.1.10))(@react-email/hr@0.0.12(react@19.1.10))(@react-email/img@0.0.12(react@19.1.10))(@react-email/link@0.0.13(react@19.1.10))(@react-email/preview@0.0.14(react@19.1.10))(@react-email/text@0.1.6(react@19.1.10))(react@19.1.10)':
     dependencies:
-      '@react-email/text': 0.1.6(react@19.1.0)
-      react: 19.1.0
+      '@react-email/text': 0.1.6(react@19.1.10)
+      react: 19.1.10
       tailwindcss: 4.3.5
     optionalDependencies:
-      '@react-email/body': 0.3.0(react@19.1.0)
-      '@react-email/button': 0.2.1(react@19.1.0)
-      '@react-email/code-block': 0.2.1(react@19.1.0)
-      '@react-email/code-inline': 0.0.6(react@19.1.0)
-      '@react-email/container': 0.0.16(react@19.1.0)
-      '@react-email/heading': 0.0.16(react@19.1.0)
-      '@react-email/hr': 0.0.12(react@19.1.0)
-      '@react-email/img': 0.0.12(react@19.1.0)
-      '@react-email/link': 0.0.13(react@19.1.0)
-      '@react-email/preview': 0.0.14(react@19.1.0)
+      '@react-email/body': 0.3.0(react@19.1.10)
+      '@react-email/button': 0.2.1(react@19.1.10)
+      '@react-email/code-block': 0.2.1(react@19.1.10)
+      '@react-email/code-inline': 0.0.6(react@19.1.10)
+      '@react-email/container': 0.0.16(react@19.1.10)
+      '@react-email/heading': 0.0.16(react@19.1.10)
+      '@react-email/hr': 0.0.12(react@19.1.10)
+      '@react-email/img': 0.0.12(react@19.1.10)
+      '@react-email/link': 0.0.13(react@19.1.10)
+      '@react-email/preview': 0.0.14(react@19.1.10)
 
-  '@react-email/text@0.1.6(react@19.1.0)':
+  '@react-email/text@0.1.6(react@19.1.10)':
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
   '@react-pdf/fns@3.1.3': {}
 
@@ -5806,10 +5782,10 @@ snapshots:
 
   '@react-pdf/primitives@4.4.0': {}
 
-  '@react-pdf/reconciler@2.0.0(react@19.1.0)':
+  '@react-pdf/reconciler@2.0.0(react@19.1.10)':
     dependencies:
       object-assign: 4.1.1
-      react: 19.1.0
+      react: 19.1.10
       scheduler: 0.25.0-rc-603e6108-20241029
 
   '@react-pdf/render@4.7.2':
@@ -5825,14 +5801,14 @@ snapshots:
       parse-svg-path: 0.1.2
       svg-arc-to-cubic-bezier: 3.2.0
 
-  '@react-pdf/renderer@4.9.2(react@19.1.0)':
+  '@react-pdf/renderer@4.9.2(react@19.1.10)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@react-pdf/fns': 3.1.3
       '@react-pdf/font': 4.2.0
       '@react-pdf/layout': 5.2.2
       '@react-pdf/primitives': 4.4.0
-      '@react-pdf/reconciler': 2.0.0(react@19.1.0)
+      '@react-pdf/reconciler': 2.0.0(react@19.1.10)
       '@react-pdf/render': 4.7.2
       '@react-pdf/types': 2.15.0
       events: 3.3.0
@@ -5840,7 +5816,7 @@ snapshots:
       pdfkit: 0.21.0
       prop-types: 15.8.1
       queue: 6.0.2
-      react: 19.1.0
+      react: 19.1.10
 
   '@react-pdf/stylesheet@6.3.4':
     dependencies:
@@ -5870,22 +5846,22 @@ snapshots:
       '@react-pdf/primitives': 4.4.0
       '@react-pdf/stylesheet': 6.3.4
 
-  '@react-three/fiber@9.8.2(@types/react@19.3.3)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)(three@0.187.0)':
+  '@react-three/fiber@9.8.2(@types/react@19.3.3)(react-dom@19.1.10(react@19.1.10))(react@19.1.10)(three@0.187.0)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@types/webxr': 0.5.24
       base64-js: 1.5.1
       buffer: 6.0.3
-      its-fine: 2.1.1(@types/react@19.3.3)(react@19.1.0)
-      react: 19.1.0
-      react-use-measure: 2.1.7(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
+      its-fine: 2.1.1(@types/react@19.3.3)(react@19.1.10)
+      react: 19.1.10
+      react-use-measure: 2.1.7(react-dom@19.1.10(react@19.1.10))(react@19.1.10)
       scheduler: 0.28.0
-      suspend-react: 0.1.3(react@19.1.0)
+      suspend-react: 0.1.3(react@19.1.10)
       three: 0.187.0
-      use-sync-external-store: 1.7.0(react@19.1.0)
-      zustand: 5.1.0(@types/react@19.3.3)(react@19.1.0)(use-sync-external-store@1.7.0(react@19.1.0))
+      use-sync-external-store: 1.7.0(react@19.1.10)
+      zustand: 5.1.0(@types/react@19.3.3)(react@19.1.10)(use-sync-external-store@1.7.0(react@19.1.10))
     optionalDependencies:
-      react-dom: 19.1.0(react@19.1.0)
+      react-dom: 19.1.10(react@19.1.10)
     transitivePeerDependencies:
       - '@types/react'
       - immer
@@ -6055,12 +6031,12 @@ snapshots:
     optionalDependencies:
       vitest: 5.1.2(@types/node@20.19.43)(jsdom@31.0.1(@noble/hashes@2.5.0))(vite@8.4.1(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))
 
-  '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)':
+  '@testing-library/react@16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.1.10(react@19.1.10))(react@19.1.10)':
     dependencies:
       '@babel/runtime': 7.29.17
       '@testing-library/dom': 10.4.2
-      react: 19.1.0
-      react-dom: 19.1.0(react@19.1.0)
+      react: 19.1.10
+      react-dom: 19.1.10(react@19.1.10)
     optionalDependencies:
       '@types/react': 19.3.3
       '@types/react-dom': 19.3.0(@types/react@19.3.3)
@@ -6278,11 +6254,6 @@ snapshots:
 
   '@unrs/resolver-binding-win32-x64-msvc@1.13.0':
     optional: true
-
-  '@vercel/analytics@2.0.1(next@15.5.29(@playwright/test@1.65.2)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react@19.1.0)':
-    optionalDependencies:
-      next: 15.5.29(@playwright/test@1.65.2)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
-      react: 19.1.0
 
   '@vitejs/plugin-react@6.3.1(vite@8.4.1(@types/node@20.19.43)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.15))':
     dependencies:
@@ -7758,10 +7729,10 @@ snapshots:
       has-symbols: 1.1.0
       set-function-name: 2.0.2
 
-  its-fine@2.1.1(@types/react@19.3.3)(react@19.1.0):
+  its-fine@2.1.1(@types/react@19.3.3)(react@19.1.10):
     dependencies:
       '@types/react-reconciler': 0.28.9(@types/react@19.3.3)
-      react: 19.1.0
+      react: 19.1.10
     transitivePeerDependencies:
       - '@types/react'
 
@@ -8038,21 +8009,21 @@ snapshots:
 
   netmask@2.1.2: {}
 
-  next-auth@5.0.0-beta.32(next@15.5.29(@playwright/test@1.65.2)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0))(react@19.1.0):
+  next-auth@5.0.0-beta.32(next@15.5.29(@playwright/test@1.65.2)(@types/node@20.19.43)(react-dom@19.1.10(react@19.1.10))(react@19.1.10))(react@19.1.10):
     dependencies:
       '@auth/core': 0.41.3
-      next: 15.5.29(@playwright/test@1.65.2)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0)
-      react: 19.1.0
+      next: 15.5.29(@playwright/test@1.65.2)(@types/node@20.19.43)(react-dom@19.1.10(react@19.1.10))(react@19.1.10)
+      react: 19.1.10
 
-  next@15.5.29(@playwright/test@1.65.2)(@types/node@20.19.43)(react-dom@19.1.0(react@19.1.0))(react@19.1.0):
+  next@15.5.29(@playwright/test@1.65.2)(@types/node@20.19.43)(react-dom@19.1.10(react@19.1.10))(react@19.1.10):
     dependencies:
       '@next/env': 15.5.29
       '@swc/helpers': 0.5.15
       caniuse-lite: 1.0.30001830
-      postcss: 8.4.31
-      react: 19.1.0
-      react-dom: 19.1.0(react@19.1.0)
-      styled-jsx: 5.1.6(react@19.1.0)
+      postcss: 8.5.34
+      react: 19.1.10
+      react-dom: 19.1.10(react@19.1.10)
+      styled-jsx: 5.1.6(react@19.1.10)
     optionalDependencies:
       '@next/swc-darwin-arm64': 15.5.29
       '@next/swc-darwin-x64': 15.5.29
@@ -8332,12 +8303,6 @@ snapshots:
 
   postcss-value-parser@4.2.0: {}
 
-  postcss@8.4.31:
-    dependencies:
-      nanoid: 3.3.20
-      picocolors: 1.1.1
-      source-map-js: 1.3.0
-
   postcss@8.5.34:
     dependencies:
       nanoid: 3.3.20
@@ -8447,14 +8412,14 @@ snapshots:
       iconv-lite: 0.4.24
       unpipe: 1.0.0
 
-  react-dom@19.1.0(react@19.1.0):
+  react-dom@19.1.10(react@19.1.10):
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
       scheduler: 0.26.0
 
-  react-hook-form@7.93.0(@types/react@19.3.3)(react@19.1.0):
+  react-hook-form@7.93.0(@types/react@19.3.3)(react@19.1.10):
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
     optionalDependencies:
       '@types/react': 19.3.3
 
@@ -8462,13 +8427,13 @@ snapshots:
 
   react-is@17.0.2: {}
 
-  react-use-measure@2.1.7(react-dom@19.1.0(react@19.1.0))(react@19.1.0):
+  react-use-measure@2.1.7(react-dom@19.1.10(react@19.1.10))(react@19.1.10):
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
     optionalDependencies:
-      react-dom: 19.1.0(react@19.1.0)
+      react-dom: 19.1.10(react@19.1.10)
 
-  react@19.1.0: {}
+  react@19.1.10: {}
 
   readable-stream@3.6.2:
     dependencies:
@@ -8878,10 +8843,10 @@ snapshots:
 
   stubborn-utils@1.0.2: {}
 
-  styled-jsx@5.1.6(react@19.1.0):
+  styled-jsx@5.1.6(react@19.1.10):
     dependencies:
       client-only: 0.0.1
-      react: 19.1.0
+      react: 19.1.10
 
   supports-color@7.2.0:
     dependencies:
@@ -8889,9 +8854,9 @@ snapshots:
 
   supports-preserve-symlinks-flag@1.0.0: {}
 
-  suspend-react@0.1.3(react@19.1.0):
+  suspend-react@0.1.3(react@19.1.10):
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
   svg-arc-to-cubic-bezier@3.2.0: {}
 
@@ -9071,9 +9036,9 @@ snapshots:
     dependencies:
       punycode: 2.3.1
 
-  use-sync-external-store@1.7.0(react@19.1.0):
+  use-sync-external-store@1.7.0(react@19.1.10):
     dependencies:
-      react: 19.1.0
+      react: 19.1.10
 
   util-deprecate@1.0.2: {}
 
@@ -9260,8 +9225,8 @@ snapshots:
 
   zod@4.6.7: {}
 
-  zustand@5.1.0(@types/react@19.3.3)(react@19.1.0)(use-sync-external-store@1.7.0(react@19.1.0)):
+  zustand@5.1.0(@types/react@19.3.3)(react@19.1.10)(use-sync-external-store@1.7.0(react@19.1.10)):
     optionalDependencies:
       '@types/react': 19.3.3
-      react: 19.1.0
-      use-sync-external-store: 1.7.0(react@19.1.0)
+      react: 19.1.10
+      use-sync-external-store: 1.7.0(react@19.1.10)

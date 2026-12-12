@@ -1,5 +1,3 @@
-import { track as vercelTrack } from "@vercel/analytics";
-
 const EVENTS = [
   "commission_started",
   "commission_sent",
@@ -34,13 +32,19 @@ export function safeProps(props: Record<string, unknown>): Record<string, Value>
   return clean;
 }
 
-type Recorder = { hadiartsEvents?: { event: AnalyticsEvent; props: Record<string, Value> }[] };
+type Recorder = {
+  hadiartsEvents?: { event: AnalyticsEvent; props: Record<string, Value> }[];
+  umami?: { track: (event: string, data: Record<string, Value>) => void };
+};
 
 export function track(event: AnalyticsEvent, props: Record<string, unknown> = {}): void {
   if (typeof window === "undefined") return;
   const clean = safeProps(props);
-  (window as unknown as Recorder).hadiartsEvents?.push({ event, props: clean });
-  vercelTrack(event, clean);
+  const page = window as unknown as Recorder;
+  page.hadiartsEvents?.push({ event, props: clean });
+  try {
+    page.umami?.track(event, clean);
+  } catch {}
 }
 
 export function eventFromElement(
