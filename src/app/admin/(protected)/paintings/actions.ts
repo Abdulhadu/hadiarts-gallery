@@ -16,6 +16,7 @@ function refresh(id: string, slug?: string) {
   revalidatePath("/");
   revalidatePath("/gallery");
   revalidatePath("/virtual-gallery");
+  revalidatePath("/sitemap.xml");
   revalidatePath("/(site)/[category]", "page");
   revalidatePath("/(site)/art/[slug]", "page");
   revalidatePath("/admin/paintings");

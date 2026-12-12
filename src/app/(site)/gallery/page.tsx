@@ -3,6 +3,7 @@ import { GalleryView } from "@/components/gallery/gallery-view";
 import { loadGallery } from "@/modules/catalog/gallery-page";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/gallery" },
   title: "Gallery",
   description: "Original oil paintings by HadiArts Gallery: portraits, abstract canvases and nature scenes.",
 };

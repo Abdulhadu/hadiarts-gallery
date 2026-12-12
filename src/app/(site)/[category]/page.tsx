@@ -19,7 +19,11 @@ function isCategory(value: string): value is CategorySlug {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { category } = await params;
   if (!isCategory(category)) return {};
-  return { title: CATEGORIES[category].name, description: CATEGORIES[category].intro };
+  return {
+    title: CATEGORIES[category].name,
+    description: CATEGORIES[category].intro,
+    alternates: { canonical: `/${category}` },
+  };
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {

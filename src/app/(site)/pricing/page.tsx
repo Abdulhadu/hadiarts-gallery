@@ -10,6 +10,7 @@ import { loadRateTable } from "../commission/load-shipping";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/pricing" },
   title: "Pricing and shipping",
   description:
     "Prices for hand-painted portraits by size and number of people or pets, extras, and DHL Express shipping.",

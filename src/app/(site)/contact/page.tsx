@@ -5,6 +5,7 @@ import { site } from "@/lib/site";
 import { whatsappLink } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/contact" },
   title: "Contact",
   description: "Message Hadi about a painting, a commission or your order, by form, email or WhatsApp.",
 };

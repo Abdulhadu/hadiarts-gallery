@@ -6,6 +6,7 @@ import { loadGallery3d } from "./load-gallery";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/virtual-gallery" },
   title: "Virtual gallery",
   description: "Walk through Hadi's oil paintings in 3D, each hung at its real size.",
 };

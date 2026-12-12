@@ -3,6 +3,7 @@ import Image from "next/image";
 import { ButtonLink } from "@/components/ui/button-link";
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/about" },
   title: "About Hadi",
   description:
     "Hadi paints portraits, abstract and nature paintings by hand in oil, in Pakistan, and ships them worldwide.",

@@ -10,6 +10,8 @@ import { imageUrl } from "@/lib/cloudinary";
 import { env } from "@/lib/env";
 import { site } from "@/lib/site";
 import { whatsappLink } from "@/lib/whatsapp";
+import { JsonLd } from "@/components/seo/json-ld";
+import { breadcrumbJsonLd, paintingJsonLd, sharingImage } from "@/modules/seo/structured-data";
 import { dimensionsLabel, frameFor, galleryCards, priceLabel, responsiveImage } from "@/modules/catalog/display";
 import { catalogService, hasDatabase } from "@/modules/services";
 
@@ -39,13 +41,20 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!data) return {};
   const { painting, cloud } = data;
   const main = painting.media.find((m) => m.kind !== "reference");
+  const medium = typeof painting.attributes.medium === "string" ? painting.attributes.medium : "Painting";
+  const description =
+    painting.summary ?? `${painting.title}. ${medium}, hand-painted by Hadi. ${painting.categoryName}.`;
   return {
     title: painting.title,
-    description: painting.summary ?? undefined,
+    description,
+    alternates: { canonical: `/art/${painting.slug}` },
     openGraph: {
       title: painting.title,
-      description: painting.summary ?? undefined,
-      images: main ? [{ url: imageUrl(cloud, main.cloudinaryId, 1200), width: main.width, height: main.height }] : [],
+      description,
+      url: `/art/${painting.slug}`,
+      images: main
+        ? [{ url: sharingImage(cloud, main.cloudinaryId), width: 1200, height: 630, alt: painting.title }]
+        : [],
     },
   };
 }
@@ -69,6 +78,16 @@ export default async function PaintingPage({ params }: Props) {
 
   return (
     <article className="max-w-content mx-auto px-5 py-14 md:px-8">
+      <JsonLd
+        data={[
+          paintingJsonLd(site.url, painting, main ? sharingImage(cloud, main.cloudinaryId) : null),
+          breadcrumbJsonLd(site.url, [
+            { name: "Home", path: "/" },
+            { name: painting.categoryName, path: `/${painting.categorySlug}` },
+            { name: painting.title, path: `/art/${painting.slug}` },
+          ]),
+        ]}
+      />
       <div className="grid gap-12 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-16">
         <PaintingPhotos
           frame={frame}

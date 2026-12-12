@@ -33,6 +33,7 @@ import {
   publishLayout,
 } from "@/modules/gallery3d/layout-repository";
 import { createGalleryLayoutService } from "@/modules/gallery3d/layout-service";
+import { listSitemapPaintings } from "@/modules/seo/sitemap-repository";
 
 export function hasDatabase(): boolean {
   return Boolean(env.DATABASE_URL);
@@ -48,6 +49,10 @@ export function cloudinaryConfig(): CloudinaryConfig {
 
 export function catalogService() {
   return createCatalogService(createCatalogRepository(db()));
+}
+
+export function sitemapPaintings() {
+  return withErrorHandling("seo.sitemap", () => listSitemapPaintings(db()));
 }
 
 export function galleryLayoutService() {

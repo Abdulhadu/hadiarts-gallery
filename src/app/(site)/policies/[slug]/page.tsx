@@ -12,7 +12,10 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const policy = findPolicy((await params).slug);
-  return policy ? { title: policy.title, description: policy.intro } : {};
+  const slug = (await params).slug;
+  return policy
+    ? { title: policy.title, description: policy.intro, alternates: { canonical: `/policies/${slug}` } }
+    : {};
 }
 
 export default async function PolicyPage({ params }: Props) {

@@ -10,6 +10,7 @@ import { loadRateTable } from "./load-shipping";
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
+  alternates: { canonical: "/commission" },
   title: "Commission a painting",
   description: "Order a hand-painted portrait, pet portrait or landscape from your photos. Five short steps.",
 };
