@@ -1,7 +1,7 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { InvoiceData } from "./invoice";
 
-const SIENNA = "#b5652b";
+const SIENNA = "#9c5824";
 const INK = "#1f1b17";
 const MUTED = "#6b625a";
 

@@ -32,7 +32,7 @@ export default function ContactPage() {
             href={chat}
             data-event="whatsapp_clicked"
             data-source="contact"
-            className="flex min-h-12 items-center justify-center rounded-[2px] bg-[#1f8f4e] px-5 font-medium text-white"
+            className="flex min-h-12 items-center justify-center rounded-[2px] bg-[#177a40] px-5 font-medium text-white"
           >
             Chat on WhatsApp
           </a>

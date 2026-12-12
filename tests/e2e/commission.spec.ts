@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { eq, inArray, like, sql } from "drizzle-orm";
 import { orderPhotos, orders, orderStatusHistory } from "@/db/schema";
 import { createTestDb, type TestDb } from "../helpers/test-db";
@@ -195,3 +195,72 @@ for (const width of [320, 390]) {
     await expect(page.getByRole("button", { name: "Choose photos" })).toBeInViewport({ ratio: 0.5 });
   });
 }
+
+async function tabTo(page: Page, target: Locator, max = 80) {
+  for (let i = 0; i < max; i++) {
+    if (await target.evaluate((el) => el === document.activeElement).catch(() => false)) return;
+    await page.keyboard.press("Tab");
+  }
+  throw new Error("Could not reach the control with the Tab key");
+}
+
+async function arrowUntilChecked(page: Page, target: Locator) {
+  for (let i = 0; i < 15 && !(await target.isChecked()); i++) await page.keyboard.press("ArrowDown");
+  await expect(target).toBeChecked();
+}
+
+async function expectFocusRing(target: Locator) {
+  await expect
+    .poll(() =>
+      target.evaluate((el) => {
+        const style = getComputedStyle(el);
+        return el.matches(":focus-visible") && style.outlineStyle !== "none" && style.outlineWidth !== "0px";
+      }),
+    )
+    .toBe(true);
+}
+
+test("the whole order can be sent with the keyboard alone", async ({ page, isMobile }) => {
+  test.skip(isMobile, "keyboard test");
+  await mockCommissionServices(page);
+  await page.goto("/commission");
+  const cont = page.getByRole("button", { name: "Continue" });
+  const nextStep = async (title: string) => {
+    await page.keyboard.press("Enter");
+    await expect(page.locator("[data-step-heading]", { hasText: title })).toBeFocused();
+  };
+
+  await tabTo(page, page.getByRole("radio").first());
+  await arrowUntilChecked(page, page.getByRole("radio", { name: /^Abstract/ }));
+  await tabTo(page, cont);
+  await expectFocusRing(cont);
+  await nextStep("Size and extras");
+
+  await expect(page.getByRole("radio", { name: /24 × 36 in/ })).toBeVisible();
+  await tabTo(page, page.getByRole("radio").first());
+  await arrowUntilChecked(page, page.getByRole("radio", { name: /24 × 36 in/ }));
+  await tabTo(page, cont);
+  await nextStep("Photos and notes");
+
+  await expect(page.getByRole("button", { name: "Choose photos" })).toBeVisible();
+  await tabTo(page, cont);
+  await nextStep("Your details");
+
+  const name = page.getByRole("textbox", { name: "Your name", exact: true });
+  await tabTo(page, name);
+  await expectFocusRing(name);
+  await page.keyboard.type("Keyboard Buyer");
+  await tabTo(page, page.getByRole("textbox", { name: "Email", exact: true }));
+  await page.keyboard.type(`qa-${run}-kbd@example.com`);
+  await tabTo(page, page.getByRole("combobox", { name: "Shipping country" }));
+  await page.keyboard.type("United Kingdom");
+  await expect(page.getByRole("combobox", { name: "Shipping country" })).toHaveValue("GB");
+  await tabTo(page, cont);
+  await nextStep("Check and send");
+
+  const send = page.getByRole("button", { name: "Send request" });
+  await tabTo(page, send);
+  await expectFocusRing(send);
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("status")).toContainText(/Your number is HA-\d{4}-\d{4,}/);
+});

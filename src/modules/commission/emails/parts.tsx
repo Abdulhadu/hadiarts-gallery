@@ -11,7 +11,7 @@ export const styles = {
   text: { fontSize: "15px", lineHeight: "1.6", fontFamily: "Helvetica, Arial, sans-serif" },
   muted: { fontSize: "13px", color: "#6b625a", fontFamily: "Helvetica, Arial, sans-serif" },
   button: {
-    backgroundColor: "#b5652b",
+    backgroundColor: "#9c5824",
     color: "#ffffff",
     padding: "12px 20px",
     borderRadius: "2px",

@@ -5,9 +5,10 @@
   --color-canvas: #ffffff;
   --color-charcoal: #1e1c1a;
   --color-graphite: #6b655e;
-  --color-sienna: #b5652b;
-  --color-sienna-deep: #95501f;
+  --color-sienna: #9c5824;
+  --color-sienna-deep: #7d461b;
   --color-gold: #c9a45c;
+  --color-gold-ink: #8a6a2e;
   --color-studio: #141312;
 
   --font-display: var(--font-cormorant), "Cormorant Garamond", Georgia, serif;

@@ -60,7 +60,7 @@ export default async function PaintingsPage() {
                     <Link href={`/admin/paintings/${row.id}`} className="text-charcoal hover:text-sienna font-medium">
                       {row.title}
                     </Link>
-                    {row.isFeatured ? <span className="text-gold ml-2 text-xs">Featured</span> : null}
+                    {row.isFeatured ? <span className="text-gold-ink ml-2 text-xs">Featured</span> : null}
                   </td>
                   <td className="py-3 pr-4">{row.categoryName}</td>
                   <td className="py-3 pr-4">{STATUS_LABEL[row.status]}</td>
