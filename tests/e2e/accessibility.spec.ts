@@ -3,6 +3,7 @@ import { randomUUID } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { createTestDb, type TestDb } from "../helpers/test-db";
 import { e2eDatabaseUrl } from "./helpers/admin-session";
+import { mockTurnstile } from "./helpers/commission-mocks";
 
 const pages = [
   "/",
@@ -25,6 +26,7 @@ const pages = [
 
 for (const path of pages) {
   test(`${path} has no accessibility problems axe can find`, async ({ page }) => {
+    await mockTurnstile(page);
     await page.goto(path);
     await page.waitForLoadState("networkidle");
     const results = await new AxeBuilder({ page })
