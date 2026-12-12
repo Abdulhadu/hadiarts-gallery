@@ -30,3 +30,8 @@ export function movementInput(c: ControlState): { forward: number; strafe: numbe
   const length = Math.hypot(forward, strafe);
   return length > 1 ? { forward: forward / length, strafe: strafe / length } : { forward, strafe };
 }
+
+export function controlsActive(c: ControlState): boolean {
+  const { forward, strafe } = movementInput(c);
+  return forward !== 0 || strafe !== 0 || c.lookX !== 0 || c.lookY !== 0 || c.route.length > 0;
+}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { FRAME_FINISH, nearestSpots, pictureLight, SPOT_COUNT } from "@/modules/gallery3d/lighting";
-import { nextDpr, textureAction } from "@/modules/gallery3d/streaming";
+import { nextDpr, sampleFps, textureAction } from "@/modules/gallery3d/streaming";
 
 function at(id: string, x: number, wall: "north" | "south" = "north") {
   return {
@@ -83,5 +83,20 @@ describe("nextDpr", () => {
     expect(nextDpr(1, 58)).toBe(1.25);
     expect(nextDpr(1.5, 60, 1.5)).toBe(1.5);
     expect(nextDpr(1, 45)).toBe(1);
+  });
+});
+
+describe("sampleFps", () => {
+  it("reports the frame rate after two seconds of steady frames", () => {
+    let w = { count: 0, time: 0 };
+    let fps: number | null = null;
+    for (let i = 0; i < 121; i++) ({ window: w, fps } = sampleFps(w, 1 / 60));
+    expect(fps).toBeCloseTo(60, 0);
+    expect(w).toEqual({ count: 0, time: 0 });
+  });
+
+  it("skips the pause while the scene sat still, so a quiet gallery is not mistaken for a slow phone", () => {
+    const after = sampleFps({ count: 10, time: 0.2 }, 30);
+    expect(after).toEqual({ window: { count: 10, time: 0.2 }, fps: null });
   });
 });

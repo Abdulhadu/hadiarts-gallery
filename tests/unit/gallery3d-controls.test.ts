@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createControls, movementInput } from "@/components/gallery3d/controls";
+import { controlsActive, createControls, movementInput } from "@/components/gallery3d/controls";
 import { followRoute, planRoute } from "@/modules/gallery3d/route";
 
 describe("movementInput", () => {
@@ -71,5 +71,29 @@ describe("followRoute", () => {
     expect(s.route).toHaveLength(0);
     expect(s.x).toBeCloseTo(1, 1);
     expect(Math.abs(Math.cos(s.yaw) + 1)).toBeLessThan(0.01);
+  });
+});
+
+describe("controlsActive", () => {
+  it("is idle when nothing is pressed, dragged or walking", () => {
+    expect(controlsActive(createControls())).toBe(false);
+  });
+
+  it("wakes for keys, the stick, looking around and a walking route", () => {
+    const keys = createControls();
+    keys.keys.add("KeyW");
+    const stick = createControls();
+    stick.stickX = 0.3;
+    const look = createControls();
+    look.lookY = 0.01;
+    const route = createControls();
+    route.route = [{ x: 1, z: 0, yaw: 0 }];
+    for (const c of [keys, stick, look, route]) expect(controlsActive(c)).toBe(true);
+  });
+
+  it("ignores keys that do not move the visitor", () => {
+    const c = createControls();
+    c.keys.add("KeyQ");
+    expect(controlsActive(c)).toBe(false);
   });
 });

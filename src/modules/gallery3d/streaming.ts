@@ -18,3 +18,15 @@ export function nextDpr(current: number, fps: number, max = 1.5): number {
   if (fps > 55) return Math.min(max, current + DPR_STEP);
   return current;
 }
+
+export type FpsWindow = { count: number; time: number };
+
+const IDLE_GAP = 0.25;
+const WINDOW_SECONDS = 2;
+
+export function sampleFps(window: FpsWindow, delta: number): { window: FpsWindow; fps: number | null } {
+  if (delta > IDLE_GAP) return { window, fps: null };
+  const next = { count: window.count + 1, time: window.time + delta };
+  if (next.time < WINDOW_SECONDS) return { window: next, fps: null };
+  return { window: { count: 0, time: 0 }, fps: next.count / next.time };
+}

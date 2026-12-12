@@ -7,8 +7,8 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { moveWithCollisions } from "@/modules/gallery3d/collision";
 import { ROOM, solidEdges, type Gallery } from "@/modules/gallery3d/layout";
 import { followRoute } from "@/modules/gallery3d/route";
-import { nextDpr, textureAction } from "@/modules/gallery3d/streaming";
-import { movementInput, type ControlState } from "./controls";
+import { nextDpr, sampleFps, textureAction } from "@/modules/gallery3d/streaming";
+import { controlsActive, movementInput, type ControlState } from "./controls";
 import { Building } from "./building";
 import { PaintingMesh } from "./painting-mesh";
 import { PaintingParts } from "./painting-parts";
@@ -83,18 +83,27 @@ function Player({
   return null;
 }
 
+function Waker({ controls }: { controls: RefObject<ControlState> }) {
+  const invalidate = useThree((st) => st.invalidate);
+  useEffect(() => {
+    let id = requestAnimationFrame(function check() {
+      if (controlsActive(controls.current)) invalidate();
+      id = requestAnimationFrame(check);
+    });
+    return () => cancelAnimationFrame(id);
+  }, [controls, invalidate]);
+  return null;
+}
+
 function AdaptiveQuality() {
   const setDpr = useThree((st) => st.setDpr);
   const dpr = useRef(Math.min(1.5, typeof window === "undefined" ? 1 : window.devicePixelRatio));
   const frames = useRef({ count: 0, time: 0 });
   useFrame((_, delta) => {
-    const f = frames.current;
-    f.count++;
-    f.time += delta;
-    if (f.time < 2) return;
-    const next = nextDpr(dpr.current, f.count / f.time, Math.min(1.5, window.devicePixelRatio));
-    f.count = 0;
-    f.time = 0;
+    const sample = sampleFps(frames.current, delta);
+    frames.current = sample.window;
+    if (sample.fps === null) return;
+    const next = nextDpr(dpr.current, sample.fps, Math.min(1.5, window.devicePixelRatio));
     if (next !== dpr.current) {
       dpr.current = next;
       setDpr(next);
@@ -106,17 +115,19 @@ function AdaptiveQuality() {
 function Environment() {
   const gl = useThree((st) => st.gl);
   const scene = useThree((st) => st.scene);
+  const invalidate = useThree((st) => st.invalidate);
   useEffect(() => {
     const pmrem = new PMREMGenerator(gl);
     const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
     scene.environment = env;
     scene.environmentIntensity = 0.45;
+    invalidate();
     return () => {
       scene.environment = null;
       env.dispose();
       pmrem.dispose();
     };
-  }, [gl, scene]);
+  }, [gl, scene, invalidate]);
   return null;
 }
 
@@ -124,6 +135,7 @@ export default function GalleryScene({ gallery, controls, onSelect, onRoom, onMo
   const [playerX, setPlayerX] = useState(gallery.spawn.x);
   return (
     <Canvas
+      frameloop="demand"
       dpr={[1, 1.5]}
       camera={{ fov: 68, near: 0.1, far: 80, position: [gallery.spawn.x, EYE, gallery.spawn.z] }}
       gl={{
@@ -137,6 +149,7 @@ export default function GalleryScene({ gallery, controls, onSelect, onRoom, onMo
       <color attach="background" args={["#efe9df"]} />
       <Environment />
       <AdaptiveQuality />
+      <Waker controls={controls} />
       <hemisphereLight args={["#fff6e6", "#7a5c40", 0.9]} />
       <ambientLight intensity={0.25} />
       {gallery.rooms.map((r) => (
