@@ -2,18 +2,18 @@
 
 Mirrors the milestones in the Claude Doc "HadiArts Gallery - Website Plan" (https://claude.ai/artifact/LKpd5ueXB67MGHDdTNWmW3). Detail and test guides live in `docs/milestones/`.
 
-| Milestone                                                      | Week         | Status                                                            |
-| -------------------------------------------------------------- | ------------ | ----------------------------------------------------------------- |
-| [M0 · Accounts and content](milestones/M0.md)                  | Week 1       | In progress                                                       |
-| [M1 · Project skeleton and pipeline](milestones/M1.md)         | Week 1       | Code complete, waiting for the first push                         |
-| [M2 · Design system and home page](milestones/M2.md)           | Week 2       | Built and verified locally, closes with M1's first green pipeline |
-| [M3 · Database, admin and content](milestones/M3.md)           | Weeks 2 to 3 | In progress                                                       |
-| [M4 · Gallery pages](milestones/M4.md)                         | Weeks 3 to 4 | Built and tested; 4G timing measured in M8                        |
-| [M5 · Commission flow](milestones/M5.md)                       | Weeks 4 to 5 | Built and tested; closes after Hadi's live test                   |
-| [M6 · Pricing, shipping and the other pages](milestones/M6.md) | Weeks 5 to 6 | Built and tested; reviews wait for Hadi's PDF                     |
-| [M7 · 3D virtual gallery](milestones/M7.md)                    | Weeks 6 to 7 | Built and tested; 30 fps phone check by Hadi                      |
-| [M8 · SEO, speed and testing](milestones/M8.md)                | Week 7       | Not started                                                       |
-| [M9 · Launch](milestones/M9.md)                                | Week 8       | Not started                                                       |
+| Milestone                                                      | Week         | Status                                                             |
+| -------------------------------------------------------------- | ------------ | ------------------------------------------------------------------ |
+| [M0 · Accounts and content](milestones/M0.md)                  | Week 1       | In progress                                                        |
+| [M1 · Project skeleton and pipeline](milestones/M1.md)         | Week 1       | Code complete, waiting for the first push                          |
+| [M2 · Design system and home page](milestones/M2.md)           | Week 2       | Built and verified locally, closes with M1's first green pipeline  |
+| [M3 · Database, admin and content](milestones/M3.md)           | Weeks 2 to 3 | In progress                                                        |
+| [M4 · Gallery pages](milestones/M4.md)                         | Weeks 3 to 4 | Built and tested; slow-4G Lighthouse passed (M8), live check in M9 |
+| [M5 · Commission flow](milestones/M5.md)                       | Weeks 4 to 5 | Built and tested; closes after Hadi's live test                    |
+| [M6 · Pricing, shipping and the other pages](milestones/M6.md) | Weeks 5 to 6 | Built and tested; reviews wait for Hadi's PDF                      |
+| [M7 · 3D virtual gallery](milestones/M7.md)                    | Weeks 6 to 7 | Built and tested; 30 fps phone check by Hadi                       |
+| [M8 · SEO, speed and testing](milestones/M8.md)                | Week 7       | Built and tested locally; CI and live check in M9                  |
+| [M9 · Launch](milestones/M9.md)                                | Week 8       | Not started                                                        |
 
 ## Where we stand (2026-12-08)
 
@@ -27,13 +27,14 @@ tested, but nothing is on GitHub, Vercel or Neon yet, so no milestone can be clo
 | M1 Skeleton and pipeline  | All written, passing locally                                              | Push to GitHub, first green CI and preview                                              |
 | M2 Design system and home | All written, passing locally                                              | M1's first green pipeline                                                               |
 | M3 Database and admin     | 11 of 14 tasks: paintings, photos and price list admin done               | Remaining admin screens, content entered                                                |
-| M4 Gallery pages          | Built: gallery, viewer with zoom, room preview, before-and-after, related | 4G load time on the live site (M8)                                                      |
+| M4 Gallery pages          | Built: gallery, viewer with zoom, room preview, before-and-after, related | 4G load time on the live site (M9)                                                      |
 | M5 Commission flow        | Built: form, private photos, orders screen, statuses, invoice PDF         | Live test with payment details and Resend domain                                        |
 | M6 Pricing and pages      | Part A: shipping rates, calculator, /pricing, /contact                    | Part B: About, FAQ, Policies, drying time, email, category photos; Reviews wait for PDF |
 | M7 3D gallery             | Walk-through, realistic rooms, map, admin order, sharp photos, instancing | Hadi: check 30 fps on a mid-range Android with ?fps=1                                   |
-| M8 to M9                  | Not started                                                               |                                                                                         |
+| M8 SEO and testing        | SEO, sitemap, markup, analytics, axe on every page, Lighthouse 95+ mobile | Run Lighthouse in GitHub CI and on the live site; a person's screen-reader check        |
+| M9 Launch                 | Not started                                                               |                                                                                         |
 
-Tests today: 371 automated tests (database tests included) and 157 browser tests, all passing.
+Tests today: 393 automated tests (database tests included) and 213 browser tests, all passing. Lighthouse mobile 95 to 99 on every page.
 
 ## Blockers
 
@@ -55,6 +56,7 @@ pages if the content is ready first. Website images (hero, about) will be reques
 
 | Date       | Change                                                                                                                                                                                                                                                  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-12 | M8: titles, canonical, sharing images, icon, sitemap, robots, schema markup; Vercel Web Analytics events without personal data; axe scans of every page; keyboard-only order test; WCAG contrast fixes (deeper sienna); Lighthouse CI at 90+ mobile     |
 | 2026-12-12 | M7 part B: /admin/gallery to order rooms and choose the featured wall (versioned layouts), room map with tap-to-walk through doorways, 2048 px photos up close, instanced frames and lamps, ?fps=1 readout, benches off the walkway                     |
 | 2026-12-09 | M7 lighting tune: softer picture lights (glare test), matte paintings, dark green and light rooms alternating, photos trimmed to the frame shape instead of stretched                                                                                   |
 | 2026-12-09 | M7 realism: plaster walls, oak floor, trims, benches, brass picture lights with real spotlights on the nearest 6, frame finishes, tone mapping; photos load near and unload far, sharpness adapts; fixed paintings showing blank                        |
