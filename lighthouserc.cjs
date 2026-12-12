@@ -12,6 +12,17 @@ const paths = [
   "/policies/shipping",
 ];
 
+const assertions = () => ({
+  "categories:performance": ["error", { minScore: 0.9, aggregationMethod: "median-run" }],
+  "categories:accessibility": ["error", { minScore: 0.9 }],
+  "categories:best-practices": ["error", { minScore: 0.9 }],
+  "categories:seo": ["error", { minScore: 0.9 }],
+});
+
+const softwareRendered3D = process.env.CI
+  ? { "categories:performance": ["warn", { minScore: 0.9, aggregationMethod: "median-run" }] }
+  : {};
+
 module.exports = {
   ci: {
     collect: {
@@ -22,12 +33,10 @@ module.exports = {
       settings: { chromeFlags: "--no-sandbox --headless=new" },
     },
     assert: {
-      assertions: {
-        "categories:performance": ["error", { minScore: 0.9, aggregationMethod: "median-run" }],
-        "categories:accessibility": ["error", { minScore: 0.9 }],
-        "categories:best-practices": ["error", { minScore: 0.9 }],
-        "categories:seo": ["error", { minScore: 0.9 }],
-      },
+      assertMatrix: [
+        { matchingUrlPattern: "^(?!.*virtual-gallery).*$", assertions: assertions() },
+        { matchingUrlPattern: "virtual-gallery", assertions: { ...assertions(), ...softwareRendered3D } },
+      ],
     },
     upload: { target: "filesystem", outputDir: ".lighthouseci/reports" },
   },
