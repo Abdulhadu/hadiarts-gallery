@@ -118,7 +118,7 @@ function Environment() {
   const invalidate = useThree((st) => st.invalidate);
   useEffect(() => {
     const pmrem = new PMREMGenerator(gl);
-    const env = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    const env = pmrem.fromScene(new RoomEnvironment(), 0.04, 0.1, 100, { size: 64 }).texture;
     scene.environment = env;
     scene.environmentIntensity = 0.45;
     invalidate();
