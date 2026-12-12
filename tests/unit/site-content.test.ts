@@ -39,6 +39,13 @@ describe("policies", () => {
     expect(text).toMatch(/packing video/i);
   });
 
+  it("says that visits are counted without cookies and without what visitors type", () => {
+    const text = allText("privacy");
+    expect(text).toMatch(/Vercel Web Analytics/);
+    expect(text).toMatch(/no cookies/i);
+    expect(text).toMatch(/not what you type/i);
+  });
+
   it("does not promise reply or delivery times nobody gave", () => {
     const text = policySlugs.map(allText).join(" ");
     expect(text).not.toMatch(/within (a|one|24|48)/i);

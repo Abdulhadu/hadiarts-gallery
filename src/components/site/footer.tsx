@@ -37,7 +37,12 @@ export function Footer() {
               </li>
             ))}
             <li>
-              <a href={whatsappLink(site.whatsappNumber, site.whatsappGreeting)} className="hover:text-gold">
+              <a
+                href={whatsappLink(site.whatsappNumber, site.whatsappGreeting)}
+                className="hover:text-gold"
+                data-event="whatsapp_clicked"
+                data-source="footer"
+              >
                 WhatsApp
               </a>
             </li>

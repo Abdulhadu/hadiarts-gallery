@@ -14,7 +14,7 @@ let t: TestDb;
 
 async function jsonLd(page: Page): Promise<Record<string, unknown>[]> {
   const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
-  return blocks.flatMap((b) => JSON.parse(b) as Record<string, unknown> | Record<string, unknown>[]);
+  return blocks.flatMap((b) => [JSON.parse(b) as unknown].flat()) as Record<string, unknown>[];
 }
 
 test.describe("with a database", () => {

@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
+import { track } from "@/lib/analytics";
 import { viewpointFor, type Viewpoint } from "@/modules/gallery3d/collision";
 import { roomEntry } from "@/modules/gallery3d/map";
 import { planRoute } from "@/modules/gallery3d/route";
@@ -42,7 +43,9 @@ export function VirtualGallery({ gallery }: { gallery: Gallery }) {
   const byId = useMemo(() => new Map(gallery.placements.map((p) => [p.id, p])), [gallery]);
 
   useEffect(() => {
-    setSupport(hasWebGl() ? "yes" : "no");
+    const ok = hasWebGl();
+    setSupport(ok ? "yes" : "no");
+    if (ok) track("virtual_gallery_opened");
     setShowFps(new URLSearchParams(window.location.search).get("fps") === "1");
   }, []);
 
@@ -89,6 +92,7 @@ export function VirtualGallery({ gallery }: { gallery: Gallery }) {
     walkTo(viewpointFor(painting));
     setStop(next);
     setSelected(painting.id);
+    track("painting_opened_3d", { painting: painting.slug, source: "tour" });
   }
 
   function walkTo(target: Viewpoint) {
@@ -104,6 +108,8 @@ export function VirtualGallery({ gallery }: { gallery: Gallery }) {
 
   function select(id: string) {
     setSelected(id);
+    const picked = byId.get(id);
+    if (picked) track("painting_opened_3d", { painting: picked.slug, source: "tap" });
     const index = gallery.tour.indexOf(id);
     if (index >= 0) setStop(index);
   }

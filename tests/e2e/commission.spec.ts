@@ -62,6 +62,9 @@ async function fillDetails(page: Page, email: string) {
 test("a buyer sends a pet portrait with photos; it is saved with its photos and first status", async ({ page }) => {
   const { uploads } = await mockCommissionServices(page);
   const email = `qa-${run}-pet@example.com`;
+  await page.addInitScript(() => {
+    (window as unknown as { hadiartsEvents: unknown[] }).hadiartsEvents = [];
+  });
   await page.goto("/commission");
   await chooseSubjectAndSize(page, "Pet portrait", "12 × 16 in");
   await page.getByRole("button", { name: "One more" }).click();
@@ -77,6 +80,12 @@ test("a buyer sends a pet portrait with photos; it is saved with its photos and 
   await expect(page.getByTestId("price-summary")).toContainText("Hadi will confirm the price");
   await page.getByRole("button", { name: "Send request" }).click();
   await expect(page.getByRole("status")).toContainText(/Your number is HA-\d{4}-\d{4,}/);
+  const events = await page.evaluate(() => (window as unknown as { hadiartsEvents: unknown[] }).hadiartsEvents);
+  expect(events).toEqual([
+    { event: "commission_started", props: { category: "pet" } },
+    { event: "commission_sent", props: { category: "pet", size: "12x16" } },
+  ]);
+  expect(JSON.stringify(events)).not.toContain(email);
 
   const [order] = await t.db.select().from(orders).where(eq(orders.email, email));
   expect(order).toMatchObject({

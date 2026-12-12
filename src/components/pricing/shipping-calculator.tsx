@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { track } from "@/lib/analytics";
 import { estimateShipping, type RateTable } from "@/modules/shipping/estimate";
 import { estimateText } from "@/modules/shipping/estimate-text";
 
@@ -20,7 +21,15 @@ export function ShippingCalculator({ table, sizes, countries }: Props) {
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block font-medium">
           Ship to
-          <select value={country} onChange={(e) => setCountry(e.target.value)} className={field}>
+          <select
+            value={country}
+            onChange={(e) => {
+              setCountry(e.target.value);
+              if (e.target.value)
+                track("shipping_estimated", { country: e.target.value, size: sizeKey, source: "pricing" });
+            }}
+            className={field}
+          >
             <option value="">Choose a country</option>
             {countries.map((c) => (
               <option key={c.code} value={c.code}>

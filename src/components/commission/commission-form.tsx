@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -28,6 +29,7 @@ type Props = { prices: PriceRow[]; siteKey: string; countries: Country[]; table:
 
 export function CommissionForm({ prices, siteKey, countries, table }: Props) {
   const [step, setStep] = useState(1);
+  const started = useRef(false);
   const [reached, setReached] = useState(1);
   const [uploading, setUploading] = useState(false);
   const [sending, setSending] = useState(false);
@@ -61,16 +63,23 @@ export function CommissionForm({ prices, siteKey, countries, table }: Props) {
     if (type && !FIGURE_TYPES.includes(type)) form.setValue("figures", 1);
   }, [type, form]);
 
-  const go = useCallback((next: number) => {
-    setStep(next);
-    setReached((r) => Math.max(r, next));
-    requestAnimationFrame(() => {
-      top.current?.scrollIntoView({ block: "start", behavior: "smooth" });
-      top.current
-        ?.querySelector<HTMLElement>(`[data-step="${next}"] [data-step-heading]`)
-        ?.focus({ preventScroll: true });
-    });
-  }, []);
+  const go = useCallback(
+    (next: number) => {
+      if (next === 2 && !started.current) {
+        started.current = true;
+        track("commission_started", { category: form.getValues("type") });
+      }
+      setStep(next);
+      setReached((r) => Math.max(r, next));
+      requestAnimationFrame(() => {
+        top.current?.scrollIntoView({ block: "start", behavior: "smooth" });
+        top.current
+          ?.querySelector<HTMLElement>(`[data-step="${next}"] [data-step-heading]`)
+          ?.focus({ preventScroll: true });
+      });
+    },
+    [form],
+  );
 
   async function next() {
     setError(null);
@@ -101,6 +110,7 @@ export function CommissionForm({ prices, siteKey, countries, table }: Props) {
     }));
     setSending(false);
     if (result.ok) {
+      track("commission_sent", { category: form.getValues("type"), size: form.getValues("sizeKey") });
       setPlaced(result.number);
       top.current?.scrollIntoView({ block: "start" });
     } else {

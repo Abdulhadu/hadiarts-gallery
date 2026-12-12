@@ -40,7 +40,12 @@ export default async function CommissionPage() {
           ) : (
             <p className="bg-canvas p-6">
               The order form is being set up. Message Hadi on{" "}
-              <a href={whatsappLink(site.whatsappNumber)} className="text-sienna underline underline-offset-4">
+              <a
+                href={whatsappLink(site.whatsappNumber)}
+                className="text-sienna underline underline-offset-4"
+                data-event="whatsapp_clicked"
+                data-source="commission"
+              >
                 WhatsApp
               </a>{" "}
               and he will take your order there.

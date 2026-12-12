@@ -108,7 +108,13 @@ export default async function PaintingPage({ params }: Props) {
             <Row term="Availability" value={AVAILABILITY[painting.availability]} />
           </dl>
           <div className="mt-8 flex flex-wrap gap-3">
-            <ButtonLink href={enquiry} target="_blank" rel="noopener noreferrer">
+            <ButtonLink
+              href={enquiry}
+              target="_blank"
+              rel="noopener noreferrer"
+              data-event="whatsapp_clicked"
+              data-source="painting"
+            >
               Ask about this painting
             </ButtonLink>
             <ButtonLink href="/commission" variant="ghost-dark">

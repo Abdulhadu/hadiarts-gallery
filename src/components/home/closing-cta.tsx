@@ -14,7 +14,12 @@ export function ClosingCta() {
         </p>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
           <ButtonLink href="/commission">Commission a painting</ButtonLink>
-          <ButtonLink href={whatsappLink(site.whatsappNumber, site.whatsappGreeting)} variant="ghost-light">
+          <ButtonLink
+            href={whatsappLink(site.whatsappNumber, site.whatsappGreeting)}
+            variant="ghost-light"
+            data-event="whatsapp_clicked"
+            data-source="home"
+          >
             Ask on WhatsApp
           </ButtonLink>
         </div>

@@ -120,6 +120,23 @@ test("the painting's photo shows on the wall without glare washing it out", asyn
   expect(glare).toBeLessThan(0.01);
 });
 
+test("opening the 3D gallery and a painting in it is counted for analytics", async ({ page }) => {
+  await page.addInitScript(() => {
+    (window as unknown as { hadiartsEvents: unknown[] }).hadiartsEvents = [];
+  });
+  await page.goto("/virtual-gallery");
+  const events = () =>
+    page.evaluate(
+      () =>
+        (window as unknown as { hadiartsEvents: { event: string; props: Record<string, unknown> }[] }).hadiartsEvents,
+    );
+  await expect.poll(async () => (await events()).map((e) => e.event)).toContain("virtual_gallery_opened");
+  await page.getByRole("button", { name: "Next painting" }).click();
+  await expect
+    .poll(async () => (await events()).find((e) => e.event === "painting_opened_3d")?.props.source)
+    .toBe("tour");
+});
+
 test("a painting without a size says it is shown at an approximate size", async ({ page }) => {
   await page.goto("/virtual-gallery");
   await tourTo(page, "Previous painting", (title) => title === `QA 3D landscape ${run}`);

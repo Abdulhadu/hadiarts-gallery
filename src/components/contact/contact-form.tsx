@@ -1,5 +1,6 @@
 "use client";
 
+import { track } from "@/lib/analytics";
 import { useState, useTransition } from "react";
 import { sendContact } from "@/app/(site)/contact/actions";
 import { inputClass } from "@/components/commission/form-ui";
@@ -40,7 +41,10 @@ export function ContactForm({ siteKey, whatsapp }: Props) {
             ok: false as const,
             error: "Your message could not be sent. Check your connection and try again.",
           }));
-          if (result.ok) return setSent(true);
+          if (result.ok) {
+            track("contact_sent");
+            return setSent(true);
+          }
           setError(result.error);
           setToken("");
           setAttempt((n) => n + 1);
@@ -96,7 +100,12 @@ export function ContactForm({ siteKey, whatsapp }: Props) {
         <p role="alert" className="text-[#a3341f]">
           {error}{" "}
           {error.includes("WhatsApp") ? (
-            <a href={whatsapp} className="underline underline-offset-4">
+            <a
+              href={whatsapp}
+              className="underline underline-offset-4"
+              data-event="whatsapp_clicked"
+              data-source="contact"
+            >
               Open WhatsApp
             </a>
           ) : null}

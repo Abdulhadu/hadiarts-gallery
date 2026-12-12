@@ -30,6 +30,8 @@ export default function ContactPage() {
         <aside className="space-y-4">
           <a
             href={chat}
+            data-event="whatsapp_clicked"
+            data-source="contact"
             className="flex min-h-12 items-center justify-center rounded-[2px] bg-[#1f8f4e] px-5 font-medium text-white"
           >
             Chat on WhatsApp

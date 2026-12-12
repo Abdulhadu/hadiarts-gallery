@@ -88,6 +88,12 @@ const policies = {
         ],
       },
       {
+        heading: "Visit statistics",
+        body: [
+          "This site counts page visits and a few actions, such as sending the order form or opening the 3D gallery, using Vercel Web Analytics. It uses no cookies for this, and it records which action happened, not what you type.",
+        ],
+      },
+      {
         heading: "Spam protection",
         body: ["Forms on this site use Cloudflare Turnstile to block automated spam."],
       },
