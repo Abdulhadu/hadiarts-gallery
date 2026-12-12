@@ -57,6 +57,8 @@ jobs:
       - run: pnpm test:e2e
       - run: pnpm lighthouse
       - if: always()
+        run: node scripts/lighthouse-summary.mjs
+      - if: always()
         uses: actions/upload-artifact@v4
         with:
           name: lighthouse-reports
