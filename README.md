@@ -1,7 +1,7 @@
 # HadiArts Gallery
 
 Online gallery and commission shop for hand-painted oil paintings. Next.js 15, Neon Postgres with Drizzle, Cloudinary,
-Resend, Cloudflare Turnstile, deployed to Vercel by GitHub Actions.
+Resend, Cloudflare Turnstile, deployed to Netlify by GitHub Actions.
 
 Read `CLAUDE.md` first, then `docs/PROJECT_PLAN.md`.
 
@@ -34,13 +34,11 @@ recognized, run `npm install -g pnpm@12.26.0` and open a new terminal.
    - Keep only one `DATABASE_URL` line in `.env.local`, and never an empty one.
    - For production, copy the `main` branch connection string from the Neon console (Connect button) into
      `.env.local` as `DATABASE_URL_PRODUCTION`. It is only needed before the first deploy.
-5. Upstash keys are optional for now (rate limiting is deferred).
+5. Rate limits are stored in the database (`rate_limits` table); no extra service is needed.
 6. `pnpm db:migrate` creates the 18 tables on staging. Check it worked with `pnpm test`: the database tests run
    instead of being skipped (72 passed, 0 skipped).
-7. Create the GitHub repo, push, set secrets and sync Vercel env vars in one go:
-   ```
-   powershell -ExecutionPolicy Bypass -File scripts/setup-remote.ps1
-   ```
+7. Hosting is Netlify (project `hadiarts-gallery`). Settings live in Netlify > Project configuration > Environment
+   variables; GitHub needs the `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` secrets. See `docs/milestones/M9.md`.
 8. `pnpm dev` and open http://localhost:3000
 
 ## Everyday commands
@@ -53,10 +51,13 @@ recognized, run `npm install -g pnpm@12.26.0` and open a new terminal.
 | New migration                                                                      | `pnpm db:generate --name <change>`                               |
 | Import paintings from `content/paintings`                                          | `pnpm import:paintings` (add `--dry-run` to preview)             |
 | Give paintings a frame by category (portraits gold, abstract black, nature walnut) | `pnpm frames:assign` (add `--dry-run` to preview)                |
-| Re-sync env to Vercel                                                              | `node scripts/sync-vercel-env.mjs`                               |
+| Check the live site                                                                | `pnpm smoke https://hadiarts-gallery.netlify.app`                |
 
 ## Release flow
 
-Every push and pull request runs CI. When CI is green, Deploy ships pull requests to a Vercel preview and `main` to
-production, running database migrations against the matching Neon branch first. Roll back with Instant Rollback in
-the Vercel dashboard.
+Every push and pull request runs CI (format, lint, types, unit and database tests, build, browser tests,
+Lighthouse). When CI passes on `main`, the Deploy workflow builds with the Netlify settings, checks that no setting is
+missing or left in test mode (`pnpm launch:check`), applies database migrations, deploys to production and then runs
+`pnpm smoke` against the live site. Pull requests are tested but never deployed, so the free Netlify plan's credits
+are spent only on real releases (about 15 credits per deploy, 300 a month). To go back to an older version, fix
+forward with a new commit, or use Publish deploy on an older deploy in the Netlify dashboard.

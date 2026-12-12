@@ -41,6 +41,9 @@ function fieldMessages(details: unknown): Record<string, string> | undefined {
 }
 
 export async function placeOrder(input: unknown): Promise<PlaceResult> {
+  if (!(await allowRequest("order", await requestIp()))) {
+    return { ok: false, error: "Too many orders from this connection. Please wait an hour or message us on WhatsApp." };
+  }
   const result = await orderService().place(input);
   if (result.ok) return { ok: true, number: result.data.number };
   const fields = fieldMessages(result.error.details);

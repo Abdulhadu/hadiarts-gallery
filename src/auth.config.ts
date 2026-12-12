@@ -10,7 +10,7 @@ export const authConfig = {
   providers: [],
   callbacks: {
     authorized({ auth, request }) {
-      if (PUBLIC_ADMIN_PATHS.some((path) => request.nextUrl.pathname.startsWith(path))) return true;
+      if (PUBLIC_ADMIN_PATHS.includes(request.nextUrl.pathname.replace(/\/$/, ""))) return true;
       return isAdminEmail(auth?.user?.email, process.env.ADMIN_EMAIL);
     },
   },

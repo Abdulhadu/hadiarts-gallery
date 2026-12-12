@@ -14,6 +14,7 @@ const REQUIRED = [
   "EMAIL_FROM",
   "ADMIN_EMAIL",
   "AUTH_SECRET",
+  "AUTH_URL",
   "NEXT_PUBLIC_TURNSTILE_SITE_KEY",
   "TURNSTILE_SECRET_KEY",
 ] as const;
@@ -35,7 +36,21 @@ export function launchProblems(env: Source): string[] {
     problems.push("AUTH_SECRET is shorter than 32 characters");
   if (present(env, "NEXT_PUBLIC_SITE_URL") && !env.NEXT_PUBLIC_SITE_URL?.startsWith("https://"))
     problems.push("NEXT_PUBLIC_SITE_URL must start with https://");
+  if (
+    present(env, "AUTH_URL") &&
+    present(env, "NEXT_PUBLIC_SITE_URL") &&
+    !sameOrigin(env.AUTH_URL, env.NEXT_PUBLIC_SITE_URL)
+  )
+    problems.push("AUTH_URL must be on the same address as NEXT_PUBLIC_SITE_URL");
   return problems;
+}
+
+function sameOrigin(a = "", b = ""): boolean {
+  try {
+    return new URL(a).origin === new URL(b).origin;
+  } catch {
+    return false;
+  }
 }
 
 export function launchWarnings(env: Source): string[] {

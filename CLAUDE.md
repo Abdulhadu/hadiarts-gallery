@@ -47,7 +47,7 @@ until it is changed on purpose.
 | Lighthouse (mobile, 90+)   | `pnpm build && pnpm lighthouse`                                 |
 | New migration              | edit `src/db/schema/*`, then `pnpm db:generate --name <change>` |
 | Apply migrations (staging) | `pnpm db:migrate`                                               |
-| Push env to Vercel         | `node scripts/sync-vercel-env.mjs`                              |
+| Check live site            | `pnpm smoke https://hadiarts-gallery.netlify.app`               |
 
 ## Skills per step
 

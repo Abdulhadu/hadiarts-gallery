@@ -10,6 +10,7 @@ export const GUARD_RULES = {
   signinIp: { limit: 10, windowMs: 15 * MINUTE },
   contact: { limit: 5, windowMs: 60 * MINUTE },
   photo: { limit: 10, windowMs: 60 * MINUTE },
+  order: { limit: 5, windowMs: 60 * MINUTE },
 } satisfies Record<string, RateRule>;
 
 export type GuardScope = keyof typeof GUARD_RULES;

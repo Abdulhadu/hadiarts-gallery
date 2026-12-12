@@ -26,6 +26,7 @@ describe("guard rules", () => {
     expect(GUARD_RULES.signinIp.limit).toBeLessThanOrEqual(10);
     expect(GUARD_RULES.contact.limit).toBeLessThanOrEqual(5);
     expect(GUARD_RULES.photo.limit).toBeLessThanOrEqual(10);
+    expect(GUARD_RULES.order.limit).toBeLessThanOrEqual(5);
   });
 });
 

@@ -47,6 +47,14 @@ describe("commission actions", () => {
     expect((await refreshUploadPermit(`${started.token}x`)).ok).toBe(false);
   });
 
+  it("stops one visitor from placing many orders in a row", async () => {
+    const { placeOrder } = await import("@/app/(site)/commission/actions");
+    allow.mockResolvedValueOnce(false);
+    expect(await placeOrder({})).toEqual({ ok: false, error: expect.stringMatching(/too many/i) });
+    expect(place).not.toHaveBeenCalled();
+    expect(allow).toHaveBeenCalledWith("order", "203.0.113.9");
+  });
+
   it("passes the order to the service and returns only the number or the message", async () => {
     const { placeOrder } = await import("@/app/(site)/commission/actions");
     place.mockResolvedValueOnce({ ok: true, data: { number: "HA-2026-0001" } });

@@ -13,6 +13,7 @@ const good = {
   EMAIL_FROM: "HadiArts Gallery <hello@hadiarts.com>",
   ADMIN_EMAIL: "owner@example.com",
   AUTH_SECRET: "x".repeat(32),
+  AUTH_URL: "https://hadiarts-gallery.netlify.app",
   NEXT_PUBLIC_TURNSTILE_SITE_KEY: "0x4AAAAAAA",
   TURNSTILE_SECRET_KEY: "0x4AAAAAAAsecret",
   INVOICE_PAYONEER_EMAIL: "pay@example.com",
@@ -48,6 +49,14 @@ describe("launchProblems", () => {
 
   it("refuses a short sign-in secret", () => {
     expect(launchProblems({ ...good, AUTH_SECRET: "short" })).toContainEqual(expect.stringMatching(/AUTH_SECRET/));
+  });
+
+  it("needs AUTH_URL on the same address as the site, so sign-in links cannot point elsewhere", () => {
+    const { AUTH_URL: _u, ...rest } = good;
+    expect(launchProblems(rest)).toContainEqual(expect.stringMatching(/AUTH_URL/));
+    expect(launchProblems({ ...good, AUTH_URL: "https://evil.example" })).toContainEqual(
+      expect.stringMatching(/AUTH_URL/),
+    );
   });
 
   it("refuses a site address that is not https", () => {
