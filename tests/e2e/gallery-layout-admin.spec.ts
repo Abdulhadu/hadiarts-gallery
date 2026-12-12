@@ -40,7 +40,14 @@ test.afterAll(async () => {
   await t?.cleanup();
 });
 
-test("Hadi reorders a room and picks the featured wall, and the 3D gallery follows", async ({ page, baseURL }) => {
+test("Hadi reorders a room and picks the featured wall, and the 3D gallery follows", async ({
+  page,
+  baseURL,
+}, info) => {
+  test.skip(
+    info.project.name !== "desktop",
+    "one gallery layout is shared, so the desktop and phone runs would overwrite each other",
+  );
   await signInAsAdmin(page.context(), baseURL!);
   await page.goto("/admin");
   await page.getByRole("navigation", { name: "Studio" }).getByRole("link", { name: "3D gallery" }).click();
