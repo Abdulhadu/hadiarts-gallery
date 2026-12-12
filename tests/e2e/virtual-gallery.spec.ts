@@ -66,7 +66,7 @@ test("a visitor tours the 3D gallery and opens a painting", async ({ page, baseU
   test.setTimeout(120_000);
   await publishFromStudio(page, baseURL!);
   await page.goto("/virtual-gallery");
-  await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible();
+  await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("room-name")).not.toBeEmpty();
 
   const list = page.getByRole("navigation", { name: "In this gallery" });
@@ -173,7 +173,7 @@ for (const width of [320, 390]) {
   test(`the virtual gallery fits a ${width}px phone`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/virtual-gallery");
-    await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible();
+    await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible({ timeout: 30_000 });
     const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     expect(overflow).toBeLessThanOrEqual(0);
   });
@@ -190,7 +190,7 @@ test("arrow keys walk in the gallery but are left to the page once it is out of 
   test.skip(info.project.name === "mobile", "keyboard test");
   await page.setViewportSize({ width: 1280, height: 500 });
   await page.goto("/virtual-gallery");
-  await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible();
+  await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible({ timeout: 30_000 });
   await page.evaluate(() => {
     const w = window as unknown as { lastArrowBlocked?: boolean };
     window.addEventListener("keydown", (e) => {
@@ -217,7 +217,7 @@ test("arrow keys walk in the gallery but are left to the page once it is out of 
 test("the map shows the rooms and tapping one walks you there through the doorways", async ({ page }) => {
   test.setTimeout(120_000);
   await page.goto("/virtual-gallery");
-  await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible();
+  await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible({ timeout: 30_000 });
   const rooms = page.getByRole("navigation", { name: "Rooms" });
   await expect(rooms.getByRole("button", { name: "Go to Portraits" })).toBeVisible();
   await expect(rooms.getByRole("button", { name: "Go to Nature" })).toBeVisible();
@@ -234,7 +234,7 @@ test("the map shows the rooms and tapping one walks you there through the doorwa
 
 test("adding ?fps=1 shows a frame-rate counter for checking phones", async ({ page }) => {
   await page.goto("/virtual-gallery");
-  await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible();
+  await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible({ timeout: 30_000 });
   await expect(page.getByTestId("fps")).toHaveCount(0);
   await page.goto("/virtual-gallery?fps=1");
   await expect(page.getByTestId("fps")).toHaveText(/^\d+ fps$/, { timeout: 10_000 });

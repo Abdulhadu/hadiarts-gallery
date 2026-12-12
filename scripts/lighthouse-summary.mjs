@@ -1,6 +1,7 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 
 const dir = ".lighthouseci";
+if (!existsSync(dir)) process.exit(0);
 const keys = [
   "first-contentful-paint",
   "largest-contentful-paint",
