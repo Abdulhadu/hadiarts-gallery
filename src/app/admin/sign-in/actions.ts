@@ -1,7 +1,7 @@
 "use server";
 
 import { redirect } from "next/navigation";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { signIn } from "@/auth";
 import { isAdminEmail } from "@/modules/auth/admin-email";
 

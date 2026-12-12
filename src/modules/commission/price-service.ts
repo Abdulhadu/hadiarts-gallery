@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { AppError, withErrorHandling, type Result } from "@/lib/errors";
 import { parsePrice } from "@/lib/money";
 import { SIZE_KEYS, type PriceRow, type PriceStore } from "./commission-types";

@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { PAINTING_FOLDER, verifyUploadResponse } from "@/lib/cloudinary";
 import { AppError, withErrorHandling, type Result } from "@/lib/errors";
 import { logger } from "@/lib/logger";

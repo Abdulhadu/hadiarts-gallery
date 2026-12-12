@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { decodeCursor, encodeCursor } from "@/lib/cursor";
 import { AppError, withErrorHandling, type Result } from "@/lib/errors";
 import type { BeforeAfterPair, CatalogReader, ProductCard, ProductDetail } from "./catalog-types";

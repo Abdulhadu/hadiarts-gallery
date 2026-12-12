@@ -44,6 +44,7 @@ until it is changed on purpose.
 | Dev server                 | `pnpm dev`                                                      |
 | Lint, types, unit tests    | `pnpm lint && pnpm typecheck && pnpm test`                      |
 | End-to-end                 | `pnpm build && pnpm test:e2e`                                   |
+| Lighthouse (mobile, 90+)   | `pnpm build && pnpm lighthouse`                                 |
 | New migration              | edit `src/db/schema/*`, then `pnpm db:generate --name <change>` |
 | Apply migrations (staging) | `pnpm db:migrate`                                               |
 | Push env to Vercel         | `node scripts/sync-vercel-env.mjs`                              |

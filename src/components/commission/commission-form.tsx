@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useForm, type FieldPath } from "react-hook-form";
-import type { z } from "zod";
+import type { z } from "@/lib/zod";
 import { placeOrder } from "@/app/(site)/commission/actions";
 import type { PriceRow } from "@/modules/commission/commission-types";
 import type { RateTable } from "@/modules/shipping/estimate";

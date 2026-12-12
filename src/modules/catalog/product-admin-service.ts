@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { AppError, withErrorHandling, type Result } from "@/lib/errors";
 import { slugify } from "@/lib/slug";
 import { productInput, type ProductInput } from "./product-input";

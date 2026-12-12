@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { COUNTRY_CODES } from "@/lib/countries";
 import { COMMISSION_TYPES, SIZE_KEYS, type CommissionType } from "./commission-types";
 

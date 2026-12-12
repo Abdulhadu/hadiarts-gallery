@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import type { GalleryLayout } from "@/db/schema/content";
 
 export const MAX_FEATURED = 8;

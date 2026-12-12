@@ -52,3 +52,4 @@ next-env.d.ts
 /content/paintings/images/
 /content/paintings/import-report.md
 *.tgz
+.lighthouseci

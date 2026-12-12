@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import type { ProductTypeDefinition } from "./types";
 
 export const crochetAttributes = z.object({

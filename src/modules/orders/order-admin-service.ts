@@ -1,6 +1,6 @@
 import { render } from "@react-email/render";
 import { createElement } from "react";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import type { EmailMessage } from "@/lib/email";
 import { AppError, withErrorHandling, type Result } from "@/lib/errors";
 import { logger } from "@/lib/logger";

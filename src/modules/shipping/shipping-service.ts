@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { COUNTRY_CODES, countryName } from "@/lib/countries";
 import { AppError, withErrorHandling, type Result } from "@/lib/errors";
 import { parsePrice } from "@/lib/money";

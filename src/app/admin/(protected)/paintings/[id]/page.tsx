@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { z } from "zod";
+import { z } from "@/lib/zod";
 import { imageUrl } from "@/lib/cloudinary";
 import { MAX_PHOTOS } from "@/modules/media/media-types";
 import { adminCatalog, cloudinaryConfig } from "@/modules/services";
