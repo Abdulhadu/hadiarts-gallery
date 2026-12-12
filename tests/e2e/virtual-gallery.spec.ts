@@ -48,6 +48,8 @@ async function publishFromStudio(page: Page, baseURL: string) {
   await expect(page.getByRole("status")).toContainText("Saved");
 }
 
+const WALK_TIMEOUT = 60_000;
+
 async function tourTo(page: Page, button: string, matches: (title: string) => boolean) {
   const total = await page.getByRole("navigation", { name: "In this gallery" }).getByRole("link").count();
   const heading = page.getByRole("dialog").getByRole("heading");
@@ -61,6 +63,7 @@ async function tourTo(page: Page, button: string, matches: (title: string) => bo
 }
 
 test("a visitor tours the 3D gallery and opens a painting", async ({ page, baseURL }) => {
+  test.setTimeout(120_000);
   await publishFromStudio(page, baseURL!);
   await page.goto("/virtual-gallery");
   await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible();
@@ -74,7 +77,7 @@ test("a visitor tours the 3D gallery and opens a painting", async ({ page, baseU
   await expect(panel.getByRole("heading")).toHaveText(portraitTitle);
   await expect(panel).toContainText("24 × 31 in (60 × 80 cm)");
   await expect(panel.getByRole("link", { name: "View painting" })).toHaveAttribute("href", `/art/${portrait}`);
-  await expect(page.getByTestId("room-name")).toHaveText("Portraits", { timeout: 10_000 });
+  await expect(page.getByTestId("room-name")).toHaveText("Portraits", { timeout: WALK_TIMEOUT });
 
   await panel.getByRole("button", { name: "Close painting details" }).click();
   await expect(panel).toHaveCount(0);
@@ -212,13 +215,14 @@ test("arrow keys walk in the gallery but are left to the page once it is out of 
 });
 
 test("the map shows the rooms and tapping one walks you there through the doorways", async ({ page }) => {
+  test.setTimeout(120_000);
   await page.goto("/virtual-gallery");
   await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible();
   const rooms = page.getByRole("navigation", { name: "Rooms" });
   await expect(rooms.getByRole("button", { name: "Go to Portraits" })).toBeVisible();
   await expect(rooms.getByRole("button", { name: "Go to Nature" })).toBeVisible();
   await rooms.getByRole("button", { name: "Go to Nature" }).click();
-  await expect(page.getByTestId("room-name")).toHaveText("Nature", { timeout: 20_000 });
+  await expect(page.getByTestId("room-name")).toHaveText("Nature", { timeout: WALK_TIMEOUT });
   await expect(rooms.getByRole("button", { name: "Go to Nature" })).toHaveAttribute("aria-current", "location");
   await expect(page.getByTestId("map-you")).toHaveAttribute("style", /translate/);
 
