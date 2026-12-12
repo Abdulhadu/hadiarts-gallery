@@ -16,6 +16,7 @@ export const ROOM = {
   unknownHeight: 0.6,
   benchLength: 1.8,
   benchDepth: 0.5,
+  benchOffset: 1.3,
 } as const;
 
 export type InputPainting = {
@@ -27,6 +28,7 @@ export type InputPainting = {
   imageWidth: number;
   imageHeight: number;
   imageUrl: string;
+  imageUrlSharp: string;
   href: string;
   label: string;
   price: string;
@@ -177,7 +179,7 @@ export function buildGallery(input: GalleryInput): Gallery {
   const benches: Bench[] = rooms.slice(1).map((r) => ({
     roomId: r.id,
     x: (r.x0 + r.x1) / 2,
-    z: 0,
+    z: ROOM.benchOffset,
     length: ROOM.benchLength,
     depth: ROOM.benchDepth,
   }));

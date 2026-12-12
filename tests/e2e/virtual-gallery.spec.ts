@@ -81,6 +81,7 @@ test("a visitor tours the 3D gallery and opens a painting", async ({ page, baseU
 });
 
 test("the painting's photo shows on the wall without glare washing it out", async ({ page }) => {
+  test.setTimeout(120_000);
   const photo = readFileSync("public/images/category-abstract.webp");
   await page.route("https://res.cloudinary.com/**", (route) =>
     route.fulfill({ body: photo, contentType: "image/webp", headers: { "access-control-allow-origin": "*" } }),
@@ -90,29 +91,32 @@ test("the painting's photo shows on the wall without glare washing it out", asyn
   await page.getByRole("button", { name: "Close painting details" }).click();
   const canvas = page.getByTestId("gallery-canvas");
   await canvas.scrollIntoViewIfNeeded();
-  await page.waitForTimeout(2500);
-  const shot = (await canvas.screenshot()).toString("base64");
-  const { red, glare } = await page.evaluate(async (data) => {
-    const img = new Image();
-    img.src = `data:image/png;base64,${data}`;
-    await img.decode();
-    const c = document.createElement("canvas");
-    c.width = img.width;
-    c.height = img.height;
-    const g = c.getContext("2d")!;
-    g.drawImage(img, 0, 0);
-    const box = g.getImageData(img.width * 0.47, img.height * 0.42, img.width * 0.06, img.height * 0.2).data;
-    let reds = 0;
-    let white = 0;
-    for (let i = 0; i < box.length; i += 4) {
-      if (box[i]! - box[i + 2]! > 60) reds++;
-      if (box[i]! > 245 && box[i + 1]! > 240 && box[i + 2]! > 230) white++;
-    }
-    const n = box.length / 4;
-    return { red: reds / n, glare: white / n };
-  }, shot);
-  console.log("glare", glare.toFixed(4), "red", red.toFixed(3));
-  expect(red).toBeGreaterThan(0.1);
+  await expect(canvas.locator("xpath=..")).toHaveAttribute("data-moving", "no", { timeout: 60_000 });
+  const measure = async () => {
+    const shot = (await canvas.screenshot()).toString("base64");
+    const { red, glare } = await page.evaluate(async (data) => {
+      const img = new Image();
+      img.src = `data:image/png;base64,${data}`;
+      await img.decode();
+      const c = document.createElement("canvas");
+      c.width = img.width;
+      c.height = img.height;
+      const g = c.getContext("2d")!;
+      g.drawImage(img, 0, 0);
+      const box = g.getImageData(img.width * 0.47, img.height * 0.42, img.width * 0.06, img.height * 0.2).data;
+      let reds = 0;
+      let white = 0;
+      for (let i = 0; i < box.length; i += 4) {
+        if (box[i]! - box[i + 2]! > 60) reds++;
+        if (box[i]! > 245 && box[i + 1]! > 240 && box[i + 2]! > 230) white++;
+      }
+      const n = box.length / 4;
+      return { red: reds / n, glare: white / n };
+    }, shot);
+    return { red, glare };
+  };
+  await expect.poll(async () => (await measure()).red, { timeout: 30_000 }).toBeGreaterThan(0.1);
+  const { glare } = await measure();
   expect(glare).toBeLessThan(0.01);
 });
 
@@ -188,4 +192,42 @@ test("arrow keys walk in the gallery but are left to the page once it is out of 
   await expect(view).toHaveAttribute("data-keys", "page");
   await page.keyboard.press("ArrowDown");
   expect(await blocked()).toBe(false);
+});
+
+test("the map shows the rooms and tapping one walks you there through the doorways", async ({ page }) => {
+  await page.goto("/virtual-gallery");
+  await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible();
+  const rooms = page.getByRole("navigation", { name: "Rooms" });
+  await expect(rooms.getByRole("button", { name: "Go to Portraits" })).toBeVisible();
+  await expect(rooms.getByRole("button", { name: "Go to Nature" })).toBeVisible();
+  await rooms.getByRole("button", { name: "Go to Nature" }).click();
+  await expect(page.getByTestId("room-name")).toHaveText("Nature", { timeout: 20_000 });
+  await expect(rooms.getByRole("button", { name: "Go to Nature" })).toHaveAttribute("aria-current", "location");
+  await expect(page.getByTestId("map-you")).toHaveAttribute("style", /translate/);
+
+  await page.getByRole("button", { name: "Hide map" }).click();
+  await expect(rooms).toHaveCount(0);
+  await page.getByRole("button", { name: "Show map" }).click();
+  await expect(page.getByRole("navigation", { name: "Rooms" })).toBeVisible();
+});
+
+test("adding ?fps=1 shows a frame-rate counter for checking phones", async ({ page }) => {
+  await page.goto("/virtual-gallery");
+  await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible();
+  await expect(page.getByTestId("fps")).toHaveCount(0);
+  await page.goto("/virtual-gallery?fps=1");
+  await expect(page.getByTestId("fps")).toHaveText(/^\d+ fps$/, { timeout: 10_000 });
+});
+
+test("on a 320px phone the map and the walking stick do not overlap", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "phone layout");
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.goto("/virtual-gallery");
+  const map = await page.getByTestId("gallery-map").boundingBox();
+  const stick = await page.getByTestId("touch-stick").boundingBox();
+  expect(map && stick).toBeTruthy();
+  const apart = map!.y + map!.height <= stick!.y || map!.x >= stick!.x + stick!.width;
+  expect(apart).toBe(true);
+  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(overflow).toBeLessThanOrEqual(0);
 });

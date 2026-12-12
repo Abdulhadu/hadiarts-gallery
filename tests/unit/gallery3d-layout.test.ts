@@ -12,6 +12,7 @@ function painting(id: string, widthCm: number | null = 60, heightCm: number | nu
     imageWidth: 800,
     imageHeight: 1000,
     imageUrl: `https://img/${id}.jpg`,
+    imageUrlSharp: `https://img/${id}-2048.jpg`,
     href: `/paintings/p-${id}`,
     label: "Oil on canvas",
     price: "$500",
@@ -170,16 +171,25 @@ describe("buildGallery", () => {
     for (const b of g.benches) {
       const room = g.rooms.find((r) => r.id === b.roomId)!;
       expect(b.x).toBeCloseTo((room.x0 + room.x1) / 2);
-      expect(b.z).toBe(0);
+      expect(b.z).toBeCloseTo(ROOM.benchOffset);
+    }
+  });
+
+  it("keeps the walkway between doorways clear of benches", () => {
+    const g = buildGallery(input());
+    const walker = 0.35;
+    for (const b of g.benches) {
+      expect(b.z - b.depth / 2).toBeGreaterThan(ROOM.doorHalfWidth - walker);
+      expect(b.z + b.depth / 2).toBeLessThan(ROOM.depth / 2 - 2 + walker);
     }
   });
 
   it("does not let the visitor walk through a bench", () => {
     const g = buildGallery(input());
     const bench = g.benches[0]!;
-    const start = { x: bench.x, z: 1.5 };
-    const end = moveWithCollisions(start, { x: 0, z: -3 }, solidEdges(g));
-    expect(end.z).toBeGreaterThan(bench.depth / 2);
+    const start = { x: bench.x, z: bench.z - 1 };
+    const end = moveWithCollisions(start, { x: 0, z: 3 }, solidEdges(g));
+    expect(end.z).toBeLessThan(bench.z - bench.depth / 2);
   });
 
   it("handles 300 paintings", () => {

@@ -11,7 +11,7 @@ Mirrors the milestones in the Claude Doc "HadiArts Gallery - Website Plan" (http
 | [M4 · Gallery pages](milestones/M4.md)                         | Weeks 3 to 4 | Built and tested; 4G timing measured in M8                        |
 | [M5 · Commission flow](milestones/M5.md)                       | Weeks 4 to 5 | Built and tested; closes after Hadi's live test                   |
 | [M6 · Pricing, shipping and the other pages](milestones/M6.md) | Weeks 5 to 6 | Built and tested; reviews wait for Hadi's PDF                     |
-| [M7 · 3D virtual gallery](milestones/M7.md)                    | Weeks 6 to 7 | Part A built and tested; part B next                              |
+| [M7 · 3D virtual gallery](milestones/M7.md)                    | Weeks 6 to 7 | Built and tested; 30 fps phone check by Hadi                      |
 | [M8 · SEO, speed and testing](milestones/M8.md)                | Week 7       | Not started                                                       |
 | [M9 · Launch](milestones/M9.md)                                | Week 8       | Not started                                                       |
 
@@ -30,10 +30,10 @@ tested, but nothing is on GitHub, Vercel or Neon yet, so no milestone can be clo
 | M4 Gallery pages          | Built: gallery, viewer with zoom, room preview, before-and-after, related | 4G load time on the live site (M8)                                                      |
 | M5 Commission flow        | Built: form, private photos, orders screen, statuses, invoice PDF         | Live test with payment details and Resend domain                                        |
 | M6 Pricing and pages      | Part A: shipping rates, calculator, /pricing, /contact                    | Part B: About, FAQ, Policies, drying time, email, category photos; Reviews wait for PDF |
-| M7 3D gallery             | Part A plus realistic rooms and picture lights                            | Part B: map, sharper textures, frames and lighting, admin layout, 30 fps phone check    |
+| M7 3D gallery             | Walk-through, realistic rooms, map, admin order, sharp photos, instancing | Hadi: check 30 fps on a mid-range Android with ?fps=1                                   |
 | M8 to M9                  | Not started                                                               |                                                                                         |
 
-Tests today: 339 automated tests (database tests included) and 148 browser tests, all passing.
+Tests today: 371 automated tests (database tests included) and 157 browser tests, all passing.
 
 ## Blockers
 
@@ -55,6 +55,7 @@ pages if the content is ready first. Website images (hero, about) will be reques
 
 | Date       | Change                                                                                                                                                                                                                                                  |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-12 | M7 part B: /admin/gallery to order rooms and choose the featured wall (versioned layouts), room map with tap-to-walk through doorways, 2048 px photos up close, instanced frames and lamps, ?fps=1 readout, benches off the walkway                     |
 | 2026-12-09 | M7 lighting tune: softer picture lights (glare test), matte paintings, dark green and light rooms alternating, photos trimmed to the frame shape instead of stretched                                                                                   |
 | 2026-12-09 | M7 realism: plaster walls, oak floor, trims, benches, brass picture lights with real spotlights on the nearest 6, frame finishes, tone mapping; photos load near and unload far, sharpness adapts; fixed paintings showing blank                        |
 | 2026-12-08 | M7 part A: /virtual-gallery walk-through (three.js, loaded only there), rooms per category at true size, walls and doorways, desktop and touch controls, painting panel, next/previous tour, no-WebGL fallback, painting list                           |

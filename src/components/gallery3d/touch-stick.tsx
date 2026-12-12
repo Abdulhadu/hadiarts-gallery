@@ -23,7 +23,7 @@ export function TouchStick({ controls }: { controls: RefObject<ControlState> }) 
     }
     controls.current.stickX = x;
     controls.current.stickY = y;
-    controls.current.target = null;
+    controls.current.route = [];
     setKnob({ x, y });
   }
 

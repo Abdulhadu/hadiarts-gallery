@@ -1,9 +1,11 @@
+export const SHARP_WITHIN = 4;
 export const LOAD_WITHIN = 16;
 export const DROP_BEYOND = 28;
 
-export type TextureAction = "load" | "keep" | "drop";
+export type TextureAction = "sharp" | "load" | "keep" | "drop";
 
 export function textureAction(distance: number): TextureAction {
+  if (distance < SHARP_WITHIN) return "sharp";
   if (distance < LOAD_WITHIN) return "load";
   return distance > DROP_BEYOND ? "drop" : "keep";
 }

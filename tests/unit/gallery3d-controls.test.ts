@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { arrived, createControls, movementInput, stepAngle } from "@/components/gallery3d/controls";
+import { createControls, movementInput } from "@/components/gallery3d/controls";
+import { followRoute, planRoute } from "@/modules/gallery3d/route";
 
 describe("movementInput", () => {
   it("reads WASD and arrow keys", () => {
@@ -26,18 +27,49 @@ describe("movementInput", () => {
   });
 });
 
-describe("stepAngle", () => {
-  it("turns the short way round", () => {
-    expect(stepAngle(3, -3, 1)).toBeCloseTo(3 + (2 * Math.PI - 6));
-    expect(stepAngle(0, 1, 0.5)).toBeCloseTo(0.5);
+describe("planRoute", () => {
+  it("goes straight when the target is in the same room", () => {
+    const to = { x: 3, z: 1.9, yaw: Math.PI };
+    expect(planRoute({ x: 2, z: -1 }, to, [10, 20])).toEqual([to]);
+  });
+
+  it("walks through each doorway on the way, facing the way it walks", () => {
+    const to = { x: 25, z: -1.9, yaw: 0 };
+    const route = planRoute({ x: 2, z: 1.5 }, to, [10, 20]);
+    expect(route.map((p) => Math.round(p.x * 10) / 10)).toEqual([9.2, 10.8, 19.2, 20.8, 25]);
+    for (const p of route.slice(0, -1)) {
+      expect(p.z).toBe(0);
+      expect(-Math.sin(p.yaw)).toBeCloseTo(1);
+    }
+    expect(route.at(-1)).toEqual(to);
+  });
+
+  it("works walking back towards the entrance too", () => {
+    const route = planRoute({ x: 25, z: 0 }, { x: 2, z: 0, yaw: 0 }, [10, 20]);
+    expect(route.map((p) => Math.round(p.x * 10) / 10)).toEqual([20.8, 19.2, 10.8, 9.2, 2]);
+    expect(-Math.sin(route[0]!.yaw)).toBeCloseTo(-1);
   });
 });
 
-describe("arrived", () => {
-  it("waits until the camera has both reached the spot and finished turning", () => {
-    const target = { x: 1, z: 2, yaw: Math.PI };
-    expect(arrived({ x: 1, z: 2 }, 0, target)).toBe(false);
-    expect(arrived({ x: 1.5, z: 2 }, Math.PI, target)).toBe(false);
-    expect(arrived({ x: 1, z: 2.001 }, -Math.PI + 0.001, target)).toBe(true);
+describe("followRoute", () => {
+  it("walks through a waypoint at a steady pace and moves on to the next stop", () => {
+    const route = [
+      { x: 1, z: 0, yaw: -Math.PI / 2 },
+      { x: 5, z: 0, yaw: 0 },
+    ];
+    let s = { x: 0, z: 0, yaw: -Math.PI / 2, route };
+    s = followRoute(s, 0.1);
+    expect(s.x).toBeCloseTo(0.4);
+    expect(s.route).toHaveLength(2);
+    for (let i = 0; i < 5; i++) s = followRoute(s, 0.1);
+    expect(s.route).toHaveLength(1);
+  });
+
+  it("eases into the final stop and finishes facing it", () => {
+    let s = { x: 0, z: 0, yaw: 0, route: [{ x: 1, z: 1, yaw: Math.PI }] };
+    for (let i = 0; i < 200 && s.route.length; i++) s = followRoute(s, 0.05);
+    expect(s.route).toHaveLength(0);
+    expect(s.x).toBeCloseTo(1, 1);
+    expect(Math.abs(Math.cos(s.yaw) + 1)).toBeLessThan(0.01);
   });
 });

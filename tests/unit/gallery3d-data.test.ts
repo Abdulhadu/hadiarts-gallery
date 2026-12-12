@@ -75,6 +75,9 @@ describe("collectGalleryInput", () => {
     const input = await collectGalleryInput(reader([card(1)]).r, "demo", null);
     const p = input.wings[0]!.paintings[0]!;
     expect(p.imageUrl).toBe("https://res.cloudinary.com/demo/image/upload/c_limit,w_1024,q_auto,f_jpg/hadiarts/p1");
+    expect(p.imageUrlSharp).toBe(
+      "https://res.cloudinary.com/demo/image/upload/c_limit,w_2048,q_auto,f_jpg/hadiarts/p1",
+    );
     expect(p.href).toBe("/art/p1");
     expect(p.label).toContain("60 × 80 cm");
     expect(p.price).toBe("$500");

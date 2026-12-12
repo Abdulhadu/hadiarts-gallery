@@ -6,10 +6,12 @@ import { ACESFilmicToneMapping, PMREMGenerator } from "three";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
 import { moveWithCollisions } from "@/modules/gallery3d/collision";
 import { ROOM, solidEdges, type Gallery } from "@/modules/gallery3d/layout";
+import { followRoute } from "@/modules/gallery3d/route";
 import { nextDpr, textureAction } from "@/modules/gallery3d/streaming";
-import { arrived, movementInput, stepAngle, type ControlState } from "./controls";
+import { movementInput, type ControlState } from "./controls";
 import { Building } from "./building";
 import { PaintingMesh } from "./painting-mesh";
+import { PaintingParts } from "./painting-parts";
 import { SpotLights } from "./spot-lights";
 
 const EYE = 1.6;
@@ -20,12 +22,14 @@ type Props = {
   controls: RefObject<ControlState>;
   onSelect: (id: string) => void;
   onRoom: (id: string) => void;
+  onMove?: (x: number, z: number, yaw: number) => void;
 };
 
 function Player({
   gallery,
   controls,
   onRoom,
+  onMove,
   onPosition,
 }: Omit<Props, "onSelect"> & { onPosition: (x: number) => void }) {
   const camera = useThree((s) => s.camera);
@@ -47,19 +51,15 @@ function Player({
     pitch.current = Math.max(-0.6, Math.min(0.6, pitch.current + c.lookY));
     c.lookX = 0;
     c.lookY = 0;
-    if (c.target) {
-      const t = Math.min(1, dt * 3);
-      pos.current = {
-        x: pos.current.x + (c.target.x - pos.current.x) * t,
-        z: pos.current.z + (c.target.z - pos.current.z) * t,
-      };
-      yaw.current = stepAngle(yaw.current, c.target.yaw, t);
-      pitch.current *= 1 - t;
-      if (arrived(pos.current, yaw.current, c.target)) c.target = null;
+    if (c.route.length > 0) {
+      const next = followRoute({ x: pos.current.x, z: pos.current.z, yaw: yaw.current, route: c.route }, dt);
+      pos.current = { x: next.x, z: next.z };
+      yaw.current = next.yaw;
+      c.route = next.route;
+      pitch.current *= 1 - Math.min(1, dt * 3);
     } else {
       const { forward, strafe } = movementInput(c);
       if (forward || strafe) {
-        c.target = null;
         const s = Math.sin(yaw.current);
         const k = Math.cos(yaw.current);
         const step = SPEED * dt;
@@ -69,6 +69,7 @@ function Player({
     }
     camera.position.set(pos.current.x, EYE, pos.current.z);
     camera.rotation.set(pitch.current, yaw.current, 0);
+    onMove?.(pos.current.x, pos.current.z, yaw.current);
     const here = gallery.rooms.find((r) => pos.current.x >= r.x0 && pos.current.x < r.x1)?.id ?? "";
     if (here && here !== room.current) {
       room.current = here;
@@ -119,7 +120,7 @@ function Environment() {
   return null;
 }
 
-export default function GalleryScene({ gallery, controls, onSelect, onRoom }: Props) {
+export default function GalleryScene({ gallery, controls, onSelect, onRoom, onMove }: Props) {
   const [playerX, setPlayerX] = useState(gallery.spawn.x);
   return (
     <Canvas
@@ -150,10 +151,11 @@ export default function GalleryScene({ gallery, controls, onSelect, onRoom }: Pr
       ))}
       <Building gallery={gallery} />
       <SpotLights placements={gallery.placements} playerX={playerX} />
+      <PaintingParts placements={gallery.placements} />
       {gallery.placements.map((p) => (
         <PaintingMesh key={p.id} painting={p} action={textureAction(Math.abs(p.x - playerX))} onSelect={onSelect} />
       ))}
-      <Player gallery={gallery} controls={controls} onRoom={onRoom} onPosition={setPlayerX} />
+      <Player gallery={gallery} controls={controls} onRoom={onRoom} onMove={onMove} onPosition={setPlayerX} />
     </Canvas>
   );
 }

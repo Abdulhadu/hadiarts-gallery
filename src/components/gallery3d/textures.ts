@@ -138,13 +138,11 @@ export function galleryTextures(): GalleryTextures {
   return cached;
 }
 
-const MAX_PAINTING_PX = 1024;
-
-export function paintingTexture(image: HTMLImageElement, aspect: number): Texture {
+export function paintingTexture(image: HTMLImageElement, aspect: number, maxPx: number): Texture {
   const iw = image.naturalWidth;
   const ih = image.naturalHeight;
   const crop = iw / ih > aspect ? { w: ih * aspect, h: ih } : { w: iw, h: iw / aspect };
-  const scale = Math.min(1, MAX_PAINTING_PX / Math.max(crop.w, crop.h));
+  const scale = Math.min(1, maxPx / Math.max(crop.w, crop.h));
   const c = document.createElement("canvas");
   c.width = Math.max(1, Math.round(crop.w * scale));
   c.height = Math.max(1, Math.round(crop.h * scale));

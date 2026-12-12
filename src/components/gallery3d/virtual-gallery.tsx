@@ -3,9 +3,13 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type PointerEvent } from "react";
-import { viewpointFor } from "@/modules/gallery3d/collision";
+import { viewpointFor, type Viewpoint } from "@/modules/gallery3d/collision";
+import { roomEntry } from "@/modules/gallery3d/map";
+import { planRoute } from "@/modules/gallery3d/route";
 import type { Gallery } from "@/modules/gallery3d/layout";
 import { createControls, MOVE_KEYS, type ControlState } from "./controls";
+import { FpsBadge } from "./fps-badge";
+import { GalleryMap, type MapHandle } from "./gallery-map";
 import { PaintingPanel } from "./painting-panel";
 import { TouchStick } from "./touch-stick";
 
@@ -26,14 +30,21 @@ export function VirtualGallery({ gallery }: { gallery: Gallery }) {
   const controls = useRef<ControlState>(createControls());
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
   const view = useRef<HTMLDivElement>(null);
+  const map = useRef<MapHandle>(null);
+  const position = useRef({ x: gallery.spawn.x, z: gallery.spawn.z });
+  const doors = useMemo(() => gallery.rooms.slice(1).map((r) => r.x0), [gallery]);
   const onScreen = useRef(true);
   const [support, setSupport] = useState<"checking" | "yes" | "no">("checking");
   const [selected, setSelected] = useState<string | null>(null);
   const [stop, setStop] = useState(-1);
+  const [showFps, setShowFps] = useState(false);
   const [room, setRoom] = useState(gallery.rooms[0]?.id ?? "");
   const byId = useMemo(() => new Map(gallery.placements.map((p) => [p.id, p])), [gallery]);
 
-  useEffect(() => setSupport(hasWebGl() ? "yes" : "no"), []);
+  useEffect(() => {
+    setSupport(hasWebGl() ? "yes" : "no");
+    setShowFps(new URLSearchParams(window.location.search).get("fps") === "1");
+  }, []);
 
   useEffect(() => {
     const node = view.current;
@@ -57,7 +68,7 @@ export function VirtualGallery({ gallery }: { gallery: Gallery }) {
       if (!MOVE_KEYS.has(e.code) || typing(e.target) || !onScreen.current) return;
       if (e.code.startsWith("Arrow")) e.preventDefault();
       keys.add(e.code);
-      controls.current.target = null;
+      controls.current.route = [];
     };
     const up = (e: KeyboardEvent) => keys.delete(e.code);
     const clear = () => keys.clear();
@@ -75,9 +86,20 @@ export function VirtualGallery({ gallery }: { gallery: Gallery }) {
     const count = gallery.tour.length;
     const next = ((index % count) + count) % count;
     const painting = byId.get(gallery.tour[next]!)!;
-    controls.current.target = viewpointFor(painting);
+    walkTo(viewpointFor(painting));
     setStop(next);
     setSelected(painting.id);
+  }
+
+  function walkTo(target: Viewpoint) {
+    controls.current.route = planRoute(position.current, target, doors);
+  }
+
+  function goToRoom(roomId: string) {
+    const target = gallery.rooms.find((r) => r.id === roomId);
+    if (!target) return;
+    walkTo(roomEntry(target));
+    setSelected(null);
   }
 
   function select(id: string) {
@@ -122,7 +144,17 @@ export function VirtualGallery({ gallery }: { gallery: Gallery }) {
         onPointerCancel={() => (drag.current = null)}
       >
         {support === "yes" ? (
-          <GalleryScene gallery={gallery} controls={controls} onSelect={select} onRoom={setRoom} />
+          <GalleryScene
+            gallery={gallery}
+            controls={controls}
+            onSelect={select}
+            onRoom={setRoom}
+            onMove={(x, z, yaw) => {
+              position.current = { x, z };
+              if (view.current) view.current.dataset.moving = controls.current.route.length > 0 ? "yes" : "no";
+              map.current?.move(x, z, yaw);
+            }}
+          />
         ) : null}
         <p
           aria-live="polite"
@@ -131,7 +163,9 @@ export function VirtualGallery({ gallery }: { gallery: Gallery }) {
         >
           {roomTitle}
         </p>
+        <GalleryMap gallery={gallery} room={room} onGo={goToRoom} ref={map} />
         <TouchStick controls={controls} />
+        {showFps ? <FpsBadge /> : null}
         {painting ? <PaintingPanel painting={painting} onClose={() => setSelected(null)} /> : null}
       </div>
       <div className="mt-4 flex flex-wrap items-center gap-3">

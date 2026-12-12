@@ -67,7 +67,8 @@ describe("FRAME_FINISH", () => {
 });
 
 describe("textureAction", () => {
-  it("loads near, keeps in between, drops far away", () => {
+  it("loads sharp up close, normal near, keeps in between, drops far away", () => {
+    expect(textureAction(2)).toBe("sharp");
     expect(textureAction(5)).toBe("load");
     expect(textureAction(20)).toBe("keep");
     expect(textureAction(40)).toBe("drop");

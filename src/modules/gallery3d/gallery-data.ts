@@ -8,6 +8,7 @@ export const MAX_PAINTINGS = 300;
 const PAGE = 60;
 const FEATURED = 6;
 const TEXTURE_WIDTH = 1024;
+const SHARP_WIDTH = 2048;
 
 async function allPublished(reader: CatalogReader): Promise<ProductCard[]> {
   const cards: ProductCard[] = [];
@@ -27,6 +28,10 @@ function sizeCm(attributes: Record<string, unknown>, key: "widthCm" | "heightCm"
   return typeof value === "number" && Number.isFinite(value) && value > 0 ? value : null;
 }
 
+function textureUrl(cloudName: string, publicId: string, width: number): string {
+  return `https://res.cloudinary.com/${cloudName}/image/upload/c_limit,w_${width},q_auto,f_jpg/${publicId}`;
+}
+
 function toPainting(card: ProductCard, cloudName: string): InputPainting | null {
   if (!card.media) return null;
   return {
@@ -37,7 +42,8 @@ function toPainting(card: ProductCard, cloudName: string): InputPainting | null 
     heightCm: sizeCm(card.attributes, "heightCm"),
     imageWidth: card.media.width,
     imageHeight: card.media.height,
-    imageUrl: `https://res.cloudinary.com/${cloudName}/image/upload/c_limit,w_${TEXTURE_WIDTH},q_auto,f_jpg/${card.media.cloudinaryId}`,
+    imageUrl: textureUrl(cloudName, card.media.cloudinaryId, TEXTURE_WIDTH),
+    imageUrlSharp: textureUrl(cloudName, card.media.cloudinaryId, SHARP_WIDTH),
     href: `/art/${card.slug}`,
     label: dimensionsLabel(card.attributes) ?? "Oil on canvas",
     price: priceLabel(card.priceCents, card.currency),

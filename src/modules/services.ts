@@ -26,7 +26,13 @@ import { createContactService } from "@/modules/contact/contact-service";
 import { verifyTurnstile } from "@/lib/turnstile";
 import { withErrorHandling } from "@/lib/errors";
 import { collectGalleryInput } from "@/modules/gallery3d/gallery-data";
-import { latestPublishedLayout } from "@/modules/gallery3d/layout-repository";
+import {
+  latestPublishedLayout,
+  listLayoutPaintings,
+  listLayoutRooms,
+  publishLayout,
+} from "@/modules/gallery3d/layout-repository";
+import { createGalleryLayoutService } from "@/modules/gallery3d/layout-service";
 
 export function hasDatabase(): boolean {
   return Boolean(env.DATABASE_URL);
@@ -42,6 +48,15 @@ export function cloudinaryConfig(): CloudinaryConfig {
 
 export function catalogService() {
   return createCatalogService(createCatalogRepository(db()));
+}
+
+export function galleryLayoutService() {
+  return createGalleryLayoutService({
+    rooms: () => listLayoutRooms(db()),
+    paintings: () => listLayoutPaintings(db()),
+    latest: () => latestPublishedLayout(db()),
+    publish: (layout) => publishLayout(db(), layout),
+  });
 }
 
 export function gallery3dInput(cloudName: string) {
