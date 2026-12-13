@@ -13,7 +13,7 @@ Mirrors the milestones in the Claude Doc "HadiArts Gallery - Website Plan" (http
 | [M6 · Pricing, shipping and the other pages](milestones/M6.md) | Weeks 5 to 6 | Built and tested; reviews wait for Hadi's PDF                      |
 | [M7 · 3D virtual gallery](milestones/M7.md)                    | Weeks 6 to 7 | Built and tested; 30 fps phone check by Hadi                       |
 | [M8 · SEO, speed and testing](milestones/M8.md)                | Week 7       | Built and tested locally; CI and live check in M9                  |
-| [M9 · Launch](milestones/M9.md)                                | Week 8       | Code ready for Netlify; first deploy waits on GitHub and settings  |
+| [M9 · Launch](milestones/M9.md)                                | Week 8       | Live on Netlify; forms wait for the Turnstile hostname             |
 
 ## Where we stand (2026-12-08)
 
@@ -40,8 +40,8 @@ Tests today: 437 automated tests (database tests included) and 213 browser tests
 
 1. Neon is connected (staging). Run `pnpm db:migrate` once to create the tables, then `pnpm test` should show
    73 passed and nothing skipped.
-2. GitHub is not connected and the Netlify secret settings are not imported yet (steps in `docs/milestones/M9.md`).
-   Blocks: the first live deploy, closing M1 and M2.
+2. Turnstile does not yet allow `hadiarts-gallery.netlify.app`, so the contact and order forms cannot be sent on
+   the live site.
 3. Content for M0 (photos, texts, DHL quotes); the full list is in `docs/CONTENT_NEEDED.md`. Blocks: M3 content entry, M6 part B and its done-when check.
 4. Resend's test sender only delivers to the Resend account owner's address until a domain is verified in Resend.
 
@@ -56,6 +56,7 @@ pages if the content is ready first. Website images (hero, about) will be reques
 
 | Date       | Change                                                                                                                                                                                                                                                        |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-12-14 | M9 live: https://hadiarts-gallery.netlify.app deployed from GitHub Actions after green CI; fixed 502s (pdfkit fonts not shipped); 3D page renders only on change; daily live check                                                                            |
 | 2026-12-12 | M9: hosting moved to Netlify Free (Vercel Hobby is non-commercial); deploy only after CI passes on main, then live checks; launch check; React RSC flaw and PostCSS fixed; database rate limits; raw sign-in endpoint closed; Umami replaces Vercel analytics |
 | 2026-12-12 | M8: titles, canonical, sharing images, icon, sitemap, robots, schema markup; Vercel Web Analytics events without personal data; axe scans of every page; keyboard-only order test; WCAG contrast fixes (deeper sienna); Lighthouse CI at 90+ mobile           |
 | 2026-12-12 | M7 part B: /admin/gallery to order rooms and choose the featured wall (versioned layouts), room map with tap-to-walk through doorways, 2048 px photos up close, instanced frames and lamps, ?fps=1 readout, benches off the walkway                           |
