@@ -19,6 +19,9 @@ const REQUIRED = [
   "TURNSTILE_SECRET_KEY",
 ] as const;
 
+const DATABASE_ADDRESS = /^postgres(ql)?:\/\/[^\s"']+$/;
+const SITE_KEY = /^[0-3]x[\w-]{8,}$/;
+
 const INVOICE_KEYS = ["INVOICE_PAYONEER_EMAIL", "INVOICE_BANK_IBAN"] as const;
 
 function present(env: Source, key: string): boolean {
@@ -36,6 +39,10 @@ export function launchProblems(env: Source): string[] {
     problems.push("AUTH_SECRET is shorter than 32 characters");
   if (present(env, "NEXT_PUBLIC_SITE_URL") && !env.NEXT_PUBLIC_SITE_URL?.startsWith("https://"))
     problems.push("NEXT_PUBLIC_SITE_URL must start with https://");
+  for (const key of ["DATABASE_URL", "DATABASE_URL_UNPOOLED"])
+    if (present(env, key) && !DATABASE_ADDRESS.test(env[key] ?? "")) problems.push(`${key} is not a valid address`);
+  if (present(env, "NEXT_PUBLIC_TURNSTILE_SITE_KEY") && !SITE_KEY.test(env.NEXT_PUBLIC_TURNSTILE_SITE_KEY ?? ""))
+    problems.push("NEXT_PUBLIC_TURNSTILE_SITE_KEY does not look like a Cloudflare site key");
   if (
     present(env, "AUTH_URL") &&
     present(env, "NEXT_PUBLIC_SITE_URL") &&

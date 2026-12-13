@@ -59,6 +59,16 @@ describe("launchProblems", () => {
     );
   });
 
+  it("names settings whose value is not usable, such as a hidden or quoted database address, without showing it", () => {
+    const masked = launchProblems({ ...good, DATABASE_URL: "************", NEXT_PUBLIC_TURNSTILE_SITE_KEY: "******" });
+    expect(masked).toContainEqual("DATABASE_URL is not a valid address");
+    expect(masked).toContainEqual("NEXT_PUBLIC_TURNSTILE_SITE_KEY does not look like a Cloudflare site key");
+    expect(masked.join(" ")).not.toContain("****");
+    expect(launchProblems({ ...good, DATABASE_URL_UNPOOLED: '"postgres://u:p@h/db"' })).toContainEqual(
+      "DATABASE_URL_UNPOOLED is not a valid address",
+    );
+  });
+
   it("refuses a site address that is not https", () => {
     expect(launchProblems({ ...good, NEXT_PUBLIC_SITE_URL: "http://localhost:3000" })).toContainEqual(
       expect.stringMatching(/NEXT_PUBLIC_SITE_URL/),
