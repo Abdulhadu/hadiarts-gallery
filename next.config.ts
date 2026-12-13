@@ -8,6 +8,7 @@ const headerOptions = { analytics: Boolean(analyticsSiteId()), noindex: !isPubli
 const nextConfig: NextConfig = {
   poweredByHeader: false,
   reactStrictMode: true,
+  serverExternalPackages: ["@react-pdf/renderer", "pdfkit"],
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
