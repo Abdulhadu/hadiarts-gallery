@@ -3,7 +3,13 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { connectDatabase } from "@/db/connect";
 import { createImportDeps } from "@/modules/catalog/import-deps";
-import { retireListings, runImport, type ImportEntry, type ImportRow } from "@/modules/catalog/import-paintings";
+import {
+  publishListings,
+  retireListings,
+  runImport,
+  type ImportEntry,
+  type ImportRow,
+} from "@/modules/catalog/import-paintings";
 import { parsePaintingFilename } from "@/modules/catalog/painting-filename";
 
 const batchIndex = process.argv.indexOf("--batch");
@@ -38,9 +44,12 @@ async function main() {
   if (missing.length) throw new Error(`Put these files in ${IMAGES}: ${missing.join(", ")}`);
   const retireFile = path.join(ROOT, "retire.json");
   const retire = existsSync(retireFile) ? (JSON.parse(await readFile(retireFile, "utf8")) as string[]) : [];
+  const publishFile = path.join(ROOT, "publish.json");
+  const publish = existsSync(publishFile) ? (JSON.parse(await readFile(publishFile, "utf8")) as string[]) : [];
 
   if (process.argv.includes("--dry-run")) {
     for (const slug of retire) console.log(`Will archive ${slug}`);
+    for (const slug of publish) console.log(`Will publish ${slug}`);
     for (const e of entries) {
       const p = parsePaintingFilename(e.file);
       const size = (e.widthCm ?? p.widthCm) ? `${e.widthCm ?? p.widthCm} × ${e.heightCm ?? p.heightCm} cm` : "unknown";
@@ -61,6 +70,7 @@ async function main() {
     });
     for (const r of await retireListings(retire, deps)) console.log(`Archive ${r.slug}: ${r.outcome}`);
     const rows = await runImport(entries, deps);
+    for (const r of await publishListings(publish, deps)) console.log(`Publish ${r.slug}: ${r.outcome}`);
     const report = `# Painting import\n\nRun on ${new Date().toISOString()}\n\n${table(rows)}\n`;
     await writeFile(REPORT, report);
     console.log(table(rows));

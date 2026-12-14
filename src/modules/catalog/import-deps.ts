@@ -7,7 +7,7 @@ import { createMediaService } from "@/modules/media/media-service";
 import { createAdminCatalogRepository } from "./admin-catalog-repository";
 import { eq } from "drizzle-orm";
 import { products as productsTable } from "@/db/schema";
-import type { ImportDeps, RetireDeps } from "./import-paintings";
+import type { ImportDeps, PublishDeps, RetireDeps } from "./import-paintings";
 import { createProductAdminRepository } from "./product-admin-repository";
 import { createProductAdminService } from "./product-admin-service";
 
@@ -16,7 +16,7 @@ type Uploader = (bytes: Uint8Array, filename: string, publicId: string) => Promi
 export function createImportDeps(
   db: Database,
   options: { cloudinary: CloudinaryConfig; imagesDir: string; upload?: Uploader },
-): ImportDeps & RetireDeps {
+): ImportDeps & RetireDeps & PublishDeps {
   const catalog = createAdminCatalogRepository(db);
   const products = createProductAdminService(createProductAdminRepository(db));
   const media = createMediaService(createMediaRepository(db), {
@@ -42,6 +42,12 @@ export function createImportDeps(
       options.upload ??
       ((bytes, filename, publicId) => uploadImageFile(options.cloudinary, { bytes, filename, publicId })),
     attach: (productId, upload) => media.attach(productId, upload),
+    async publish(id) {
+      await db
+        .update(productsTable)
+        .set({ status: "published", publishedAt: new Date(), updatedAt: new Date() })
+        .where(eq(productsTable.id, id));
+    },
     async archive(id) {
       await db.update(productsTable).set({ status: "archived", updatedAt: new Date() }).where(eq(productsTable.id, id));
     },

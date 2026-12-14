@@ -154,3 +154,23 @@ export async function retireListings(slugs: string[], deps: RetireDeps): Promise
   }
   return rows;
 }
+
+export type PublishDeps = Pick<ImportDeps, "findExisting"> & { publish(id: string): Promise<void> };
+
+export async function publishListings(slugs: string[], deps: PublishDeps): Promise<RetireRow[]> {
+  const rows: RetireRow[] = [];
+  for (const slug of slugs) {
+    const existing = await deps.findExisting(slug);
+    if (!existing) rows.push({ slug, outcome: "not found" });
+    else if (existing.photoCount === 0) rows.push({ slug, outcome: "skipped: no photo" });
+    else {
+      try {
+        await deps.publish(existing.id);
+        rows.push({ slug, outcome: "published" });
+      } catch (error) {
+        rows.push({ slug, outcome: `failed: ${message(error)}` });
+      }
+    }
+  }
+  return rows;
+}

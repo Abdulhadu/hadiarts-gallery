@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { signParams } from "@/lib/cloudinary";
 import { createImportDeps } from "@/modules/catalog/import-deps";
-import { retireListings, runImport, type ImportEntry } from "@/modules/catalog/import-paintings";
+import { publishListings, retireListings, runImport, type ImportEntry } from "@/modules/catalog/import-paintings";
 import { createTestDb, type TestDb } from "../helpers/test-db";
 
 const url = process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL;
@@ -106,6 +106,18 @@ describe.skipIf(!url)("painting import (database)", () => {
     ]);
     const id = (await deps.findExisting(`${t.qaPrefix}storm`))!.id;
     expect((await createImportDepsDetail(id))?.status).toBe("archived");
+  });
+
+  it("publishes a held listing again once it has a photo", async () => {
+    const deps = createImportDeps(t.db, {
+      cloudinary: { cloudName: "demo", apiKey: "k", apiSecret: secret },
+      imagesDir: dir,
+      upload: fakeUpload,
+    });
+    const rows = await publishListings([`${t.qaPrefix}storm`], deps);
+    expect(rows).toEqual([{ slug: `${t.qaPrefix}storm`, outcome: "published" }]);
+    const id = (await deps.findExisting(`${t.qaPrefix}storm`))!.id;
+    expect((await createImportDepsDetail(id))?.status).toBe("published");
   });
 
   async function createImportDepsDetail(id: string) {

@@ -1,6 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Result } from "@/lib/errors";
-import { retireListings, runImport, type ImportDeps, type ImportEntry } from "@/modules/catalog/import-paintings";
+import {
+  publishListings,
+  retireListings,
+  runImport,
+  type ImportDeps,
+  type ImportEntry,
+} from "@/modules/catalog/import-paintings";
 
 const ok = <T>(data: T): Result<T> => ({ ok: true, data });
 const fail = (message: string): Result<never> => ({
@@ -210,5 +216,32 @@ describe("retireListings", () => {
       { slug: "x", outcome: "failed: db down" },
       { slug: "y", outcome: "archived" },
     ]);
+  });
+});
+
+describe("publishListings", () => {
+  it("publishes each listing that exists and reports the ones it cannot find", async () => {
+    const published: string[] = [];
+    const rows = await publishListings(["a", "gone"], {
+      findExisting: async (slug) => (slug === "gone" ? null : { id: `id-${slug}`, photoCount: 1 }),
+      publish: async (id) => {
+        published.push(id);
+      },
+    });
+    expect(published).toEqual(["id-a"]);
+    expect(rows).toEqual([
+      { slug: "a", outcome: "published" },
+      { slug: "gone", outcome: "not found" },
+    ]);
+  });
+
+  it("will not publish a listing that has no photo", async () => {
+    const rows = await publishListings(["bare"], {
+      findExisting: async () => ({ id: "x", photoCount: 0 }),
+      publish: async () => {
+        throw new Error("should not be called");
+      },
+    });
+    expect(rows).toEqual([{ slug: "bare", outcome: "skipped: no photo" }]);
   });
 });
