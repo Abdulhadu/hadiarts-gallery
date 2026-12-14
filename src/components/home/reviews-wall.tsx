@@ -1,9 +1,9 @@
-import { imageUrl } from "@/lib/cloudinary";
+import { imageUrl, previewStyle, previewUrl } from "@/lib/cloudinary";
 import { shownPhoto, type Review } from "@/modules/content/reviews";
 import { ReviewsScroller } from "./reviews-scroller";
 import { Stars } from "./stars";
 
-const LONG = 260;
+const LONG = 200;
 const month = new Intl.DateTimeFormat("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
 
 function Quote({ text }: { text: string }) {
@@ -37,9 +37,20 @@ function Label({ review }: { review: Review }) {
   );
 }
 
-function Photo({ review, cloudName }: { review: Review; cloudName: string }) {
+function Photo({ review, cloudName }: { review: Review; cloudName: string | undefined }) {
   const photo = shownPhoto(review);
-  if (!photo) return null;
+  if (!photo || !cloudName) {
+    return (
+      <div className="review-photo" aria-hidden="true">
+        <div className="review-letter">
+          <span className="review-letter__mark">&ldquo;</span>
+          <span className="review-letter__line" />
+          <span className="review-letter__line" />
+          <span className="review-letter__line review-letter__line--short" />
+        </div>
+      </div>
+    );
+  }
   const { publicId, width, height } = photo;
   return (
     <div className="review-photo">
@@ -51,6 +62,7 @@ function Photo({ review, cloudName }: { review: Review; cloudName: string }) {
         width={width}
         height={height}
         alt={`Painting delivered to ${review.username}`}
+        style={previewStyle(previewUrl(cloudName, publicId))}
         loading="lazy"
         decoding="async"
       />
@@ -96,7 +108,7 @@ export function ReviewsWall({ reviews, stats, profileUrl, cloudName }: Props) {
             key={review.id}
             className={shownPhoto(review) && cloudName ? "review-piece" : "review-piece review-piece--note"}
           >
-            {cloudName ? <Photo review={review} cloudName={cloudName} /> : null}
+            <Photo review={review} cloudName={cloudName} />
             <Label review={review} />
           </li>
         ))}

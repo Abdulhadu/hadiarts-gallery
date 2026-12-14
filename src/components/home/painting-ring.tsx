@@ -126,6 +126,7 @@ export function PaintingRing({
                 width={work.image.width}
                 height={work.image.height}
                 alt=""
+                style={work.image.style}
                 loading="lazy"
                 decoding="async"
               />

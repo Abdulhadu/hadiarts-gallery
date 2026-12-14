@@ -6,7 +6,7 @@ import { PaintingPhotos } from "@/components/art/painting-photos";
 import { RelatedPaintings } from "@/components/art/related-paintings";
 import { RoomPreview } from "@/components/art/room-preview";
 import { ButtonLink } from "@/components/ui/button-link";
-import { imageUrl } from "@/lib/cloudinary";
+import { imageUrl, previewStyle, previewUrl } from "@/lib/cloudinary";
 import { env } from "@/lib/env";
 import { site } from "@/lib/site";
 import { whatsappLink } from "@/lib/whatsapp";
@@ -157,7 +157,13 @@ export default async function PaintingPage({ params }: Props) {
         <RoomPreview
           attributes={painting.attributes}
           frame={frame}
-          image={{ src: imageUrl(cloud, main.cloudinaryId, 800), alt: "", width: main.width, height: main.height }}
+          image={{
+            src: imageUrl(cloud, main.cloudinaryId, 800),
+            alt: "",
+            width: main.width,
+            height: main.height,
+            style: previewStyle(previewUrl(cloud, main.cloudinaryId)),
+          }}
         />
       ) : null}
 

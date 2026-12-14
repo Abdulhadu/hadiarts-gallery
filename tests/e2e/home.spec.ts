@@ -39,7 +39,9 @@ test("reviews show the Fiverr average and only well rated reviews", async ({ pag
   await expect(reviews.getByRole("link", { name: /Average of 53 reviews on Fiverr/ })).toBeVisible();
   await expect(reviews.getByText("alliedmidlands").first()).toBeVisible();
   await expect(reviews.getByText("fair. he did adjustments.")).toHaveCount(0);
+  await expect(reviews.getByText("1 / 48")).toBeVisible();
   await reviews.getByRole("button", { name: "More reviews" }).click();
+  await expect(reviews.getByText("1 / 48")).toBeHidden();
 });
 
 test("home page has no horizontal scroll", async ({ page }) => {

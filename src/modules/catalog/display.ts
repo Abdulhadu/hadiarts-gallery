@@ -1,4 +1,4 @@
-import { imageUrl } from "@/lib/cloudinary";
+import { imageUrl, previewStyle, previewUrl, type PreviewStyle } from "@/lib/cloudinary";
 import { formatMoney } from "@/lib/money";
 import type { CardMedia, ProductCard } from "./catalog-types";
 
@@ -11,7 +11,14 @@ export function frameFor(attributes: Record<string, unknown>): FrameStyle {
   return attributes.frame === "gold" || attributes.frame === "black" ? attributes.frame : "walnut";
 }
 
-export type ResponsiveImage = { src: string; srcSet: string; width: number; height: number; alt: string };
+export type ResponsiveImage = {
+  src: string;
+  srcSet: string;
+  width: number;
+  height: number;
+  alt: string;
+  style: PreviewStyle;
+};
 
 export type GalleryCard = {
   slug: string;
@@ -43,6 +50,7 @@ export function responsiveImage(cloudName: string, media: CardMedia, maxWidth = 
     width: media.width,
     height: media.height,
     alt: media.alt,
+    style: previewStyle(previewUrl(cloudName, media.cloudinaryId)),
   };
 }
 

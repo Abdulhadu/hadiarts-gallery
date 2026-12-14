@@ -17,6 +17,7 @@ export function PaintingCard({ card, sizes }: Props) {
             width={card.image.width}
             height={card.image.height}
             alt={card.image.alt}
+            style={card.image.style}
             loading="lazy"
             decoding="async"
           />

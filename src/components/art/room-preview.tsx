@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { CardMedia } from "@/modules/catalog/catalog-types";
 import { dimensionsLabel, type FrameStyle } from "@/modules/catalog/display";
 import { roomScale, WALL } from "@/modules/catalog/room-scale";
@@ -12,7 +13,7 @@ const CLEARANCE_CM = 15;
 
 type Props = {
   attributes: Record<string, unknown>;
-  image: { src: string; alt: string } & Pick<CardMedia, "width" | "height">;
+  image: { src: string; alt: string; style?: CSSProperties } & Pick<CardMedia, "width" | "height">;
   frame: FrameStyle;
 };
 
@@ -58,6 +59,7 @@ export function RoomPreview({ attributes, image, frame }: Props) {
               <img
                 src={image.src}
                 alt={image.alt}
+                style={image.style}
                 width={image.width}
                 height={image.height}
                 loading="lazy"

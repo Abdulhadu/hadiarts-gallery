@@ -1,4 +1,4 @@
-import { imageUrl } from "@/lib/cloudinary";
+import { imageUrl, previewStyle, previewUrl, type PreviewStyle } from "@/lib/cloudinary";
 import type { ProductCard } from "./catalog-types";
 import { frameFor, type FrameStyle } from "./display";
 
@@ -12,7 +12,7 @@ export type HomeWork = {
   title: string;
   label: string;
   frame: FrameStyle;
-  image: { src: string; srcSet: string; width: number; height: number; alt: string };
+  image: { src: string; srcSet: string; width: number; height: number; alt: string; style: PreviewStyle };
 };
 
 export function sizeLabel(attributes: Record<string, unknown>): string | null {
@@ -41,6 +41,7 @@ export function toHomeWorks(cards: readonly ProductCard[], cloudName: string): H
           width,
           height,
           alt,
+          style: previewStyle(previewUrl(cloudName, cloudinaryId)),
         },
       },
     ];

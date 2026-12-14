@@ -23,6 +23,7 @@ function SlideImage({ slide, state, eager }: { slide: HeroSlide; state: "on" | "
       aria-hidden={state === "off" || undefined}
       fetchPriority={eager ? "high" : "auto"}
       decoding="async"
+      style={slide.image.style}
       className="hero-slide"
       data-state={state}
     />

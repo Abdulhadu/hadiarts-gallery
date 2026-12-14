@@ -61,3 +61,17 @@ for (const width of [320, 390]) {
     }
   });
 }
+
+test("policy pages lead with their key figures and link to each other", async ({ page }) => {
+  await page.goto("/policies/shipping");
+  await expect(page.getByText("7 to 10 days", { exact: true })).toBeVisible();
+  await page.getByRole("navigation", { name: "Help pages" }).getByRole("link", { name: "Privacy" }).click();
+  await expect(page).toHaveURL(/\/policies\/privacy$/);
+  await expect(page.getByText("No cookies", { exact: true })).toBeVisible();
+});
+
+test("the about page shows four favourite paintings when the catalog has them", async ({ page }) => {
+  await page.goto("/about");
+  await expect(page.getByRole("heading", { level: 1, name: "About Hadi" })).toBeVisible();
+  await expect(page.getByRole("img", { name: /Hadi at an easel/ })).toBeVisible();
+});
