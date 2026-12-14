@@ -143,7 +143,16 @@ describe("runImport with several photos and a chosen availability", () => {
       ],
       d,
     );
-    expect(calls).toEqual(["create:draft", "upload", "attach", "upload", "attach", "upload", "attach", "update:published"]);
+    expect(calls).toEqual([
+      "create:draft",
+      "upload",
+      "attach",
+      "upload",
+      "attach",
+      "upload",
+      "attach",
+      "update:published",
+    ]);
     expect(d.readImage).toHaveBeenNthCalledWith(2, "music-left.jpg");
     expect(d.upload).toHaveBeenNthCalledWith(3, expect.anything(), "music-right.jpg", "music-triptych-3");
     expect(d.attach).toHaveBeenNthCalledWith(2, "p1", expect.objectContaining({ alt: "Left panel" }));
