@@ -53,6 +53,25 @@ export class FakeCatalogRepository implements CatalogReader {
     return this.cards.slice(0, limit);
   }
 
+  async listTopPerCategory(perCategory: number): Promise<ProductCard[]> {
+    const counts = new Map<string, number>();
+    return this.cards.filter((card) => {
+      const seen = counts.get(card.categorySlug) ?? 0;
+      counts.set(card.categorySlug, seen + 1);
+      return seen < perCategory;
+    });
+  }
+
+  async countPublishedByCategory() {
+    const counts = new Map<string, number>();
+    for (const card of this.cards) counts.set(card.categorySlug, (counts.get(card.categorySlug) ?? 0) + 1);
+    return [...counts].map(([categorySlug, count]) => ({ categorySlug, count }));
+  }
+
+  async listBySlugs(slugs: readonly string[]): Promise<ProductCard[]> {
+    return this.cards.filter((card) => slugs.includes(card.slug));
+  }
+
   async listRelated(productId: string, categorySlug: string, limit: number): Promise<ProductCard[]> {
     this.relatedQueries.push({ productId, categorySlug, limit });
     return this.cards.filter((c) => c.id !== productId).slice(0, limit);

@@ -31,12 +31,17 @@ export type ListPublishedQuery = {
   limit: number;
 };
 
+export type CategoryCount = { categorySlug: string; count: number };
+
 export type BeforeAfterPair = { slug: string; title: string; before: CardMedia; after: CardMedia };
 
 export interface CatalogReader {
   listPublished(query: ListPublishedQuery): Promise<ProductCard[]>;
   findPublishedBySlug(slug: string): Promise<ProductDetail | null>;
   listFeatured(limit: number): Promise<ProductCard[]>;
+  listTopPerCategory(perCategory: number): Promise<ProductCard[]>;
+  listBySlugs(slugs: readonly string[]): Promise<ProductCard[]>;
+  countPublishedByCategory(): Promise<CategoryCount[]>;
   listRelated(productId: string, categorySlug: string, limit: number): Promise<ProductCard[]>;
   listBeforeAfter(categorySlug: string, limit: number): Promise<BeforeAfterPair[]>;
 }

@@ -38,3 +38,14 @@ test("a featured painting saved in the studio appears on the home page in its ow
   await expect(image).toHaveAttribute("width", "900");
   await expect(image).toHaveAttribute("height", "1400");
 });
+
+test("the home wall offers more paintings and a way into the full gallery", async ({ page }) => {
+  await page.goto("/");
+  const wall = page.locator("section[aria-labelledby='featured-title']");
+  await expect(wall.getByRole("link", { name: /View the full gallery/ })).toHaveAttribute("href", "/gallery");
+  const more = wall.getByRole("button", { name: /^Show \d+ more$/ });
+  if (await more.count()) {
+    await more.click();
+    await expect(more).toHaveCount(0);
+  }
+});
