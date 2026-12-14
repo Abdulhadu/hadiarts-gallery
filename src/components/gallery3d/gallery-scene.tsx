@@ -7,7 +7,7 @@ import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment
 import { moveWithCollisions } from "@/modules/gallery3d/collision";
 import { ROOM, solidEdges, type Gallery } from "@/modules/gallery3d/layout";
 import { followRoute } from "@/modules/gallery3d/route";
-import { nextDpr, sampleFps, textureAction } from "@/modules/gallery3d/streaming";
+import { nextDpr, planTextures, sampleFps, textureProfile } from "@/modules/gallery3d/streaming";
 import { controlsActive, movementInput, type ControlState } from "./controls";
 import { Building } from "./building";
 import { PaintingMesh } from "./painting-mesh";
@@ -23,6 +23,8 @@ type Props = {
   onSelect: (id: string) => void;
   onRoom: (id: string) => void;
   onMove?: (x: number, z: number, yaw: number) => void;
+  onLost: () => void;
+  start: { x: number; z: number; yaw: number };
 };
 
 function Player({
@@ -31,13 +33,14 @@ function Player({
   onRoom,
   onMove,
   onPosition,
-}: Omit<Props, "onSelect"> & { onPosition: (x: number) => void }) {
+  start,
+}: Omit<Props, "onSelect" | "onLost"> & { onPosition: (x: number, z: number) => void }) {
   const camera = useThree((s) => s.camera);
-  const pos = useRef({ x: gallery.spawn.x, z: gallery.spawn.z });
-  const yaw = useRef(gallery.spawn.yaw);
+  const pos = useRef({ x: start.x, z: start.z });
+  const yaw = useRef(start.yaw);
   const pitch = useRef(0);
   const room = useRef("");
-  const lastX = useRef(Number.NaN);
+  const last = useRef({ x: Number.NaN, z: 0 });
   const edges = useMemo(() => solidEdges(gallery), [gallery]);
 
   useEffect(() => {
@@ -75,9 +78,12 @@ function Player({
       room.current = here;
       onRoom(here);
     }
-    if (Number.isNaN(lastX.current) || Math.abs(pos.current.x - lastX.current) > 2) {
-      lastX.current = pos.current.x;
-      onPosition(pos.current.x);
+    if (
+      Number.isNaN(last.current.x) ||
+      Math.hypot(pos.current.x - last.current.x, pos.current.z - last.current.z) > 2
+    ) {
+      last.current = { x: pos.current.x, z: pos.current.z };
+      onPosition(pos.current.x, pos.current.z);
     }
   });
   return null;
@@ -112,6 +118,20 @@ function AdaptiveQuality() {
   return null;
 }
 
+function ContextGuard({ onLost }: { onLost: () => void }) {
+  const gl = useThree((st) => st.gl);
+  useEffect(() => {
+    const canvas = gl.domElement;
+    const lost = (event: Event) => {
+      event.preventDefault();
+      onLost();
+    };
+    canvas.addEventListener("webglcontextlost", lost);
+    return () => canvas.removeEventListener("webglcontextlost", lost);
+  }, [gl, onLost]);
+  return null;
+}
+
 function Environment() {
   const gl = useThree((st) => st.gl);
   const scene = useThree((st) => st.scene);
@@ -131,13 +151,18 @@ function Environment() {
   return null;
 }
 
-export default function GalleryScene({ gallery, controls, onSelect, onRoom, onMove }: Props) {
-  const [playerX, setPlayerX] = useState(gallery.spawn.x);
+export default function GalleryScene({ gallery, controls, onSelect, onRoom, onMove, onLost, start }: Props) {
+  const [player, setPlayer] = useState({ x: start.x, z: start.z });
+  const profile = useMemo(
+    () => textureProfile({ coarse: window.matchMedia("(pointer: coarse)").matches, width: window.innerWidth }),
+    [],
+  );
+  const plan = useMemo(() => planTextures(gallery.placements, player, profile), [gallery.placements, player, profile]);
   return (
     <Canvas
       frameloop="demand"
       dpr={[1, 1.5]}
-      camera={{ fov: 68, near: 0.1, far: 80, position: [gallery.spawn.x, EYE, gallery.spawn.z] }}
+      camera={{ fov: 68, near: 0.1, far: 80, position: [start.x, EYE, start.z] }}
       gl={{
         antialias: true,
         powerPreference: "high-performance",
@@ -147,6 +172,7 @@ export default function GalleryScene({ gallery, controls, onSelect, onRoom, onMo
       data-testid="gallery-canvas"
     >
       <color attach="background" args={["#efe9df"]} />
+      <ContextGuard onLost={onLost} />
       <Environment />
       <AdaptiveQuality />
       <Waker controls={controls} />
@@ -163,12 +189,19 @@ export default function GalleryScene({ gallery, controls, onSelect, onRoom, onMo
         />
       ))}
       <Building gallery={gallery} />
-      <SpotLights placements={gallery.placements} playerX={playerX} />
+      <SpotLights placements={gallery.placements} playerX={player.x} />
       <PaintingParts placements={gallery.placements} />
       {gallery.placements.map((p) => (
-        <PaintingMesh key={p.id} painting={p} action={textureAction(Math.abs(p.x - playerX))} onSelect={onSelect} />
+        <PaintingMesh key={p.id} painting={p} action={plan.get(p.id) ?? "drop"} profile={profile} onSelect={onSelect} />
       ))}
-      <Player gallery={gallery} controls={controls} onRoom={onRoom} onMove={onMove} onPosition={setPlayerX} />
+      <Player
+        gallery={gallery}
+        controls={controls}
+        onRoom={onRoom}
+        onMove={onMove}
+        start={start}
+        onPosition={(x, z) => setPlayer({ x, z })}
+      />
     </Canvas>
   );
 }

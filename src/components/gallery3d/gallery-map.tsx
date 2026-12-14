@@ -13,13 +13,17 @@ export function GalleryMap({
   room,
   onGo,
   ref,
+  className = "top-3 right-3",
 }: {
   gallery: Gallery;
   room: string;
   onGo: (roomId: string) => void;
   ref: Ref<MapHandle>;
+  className?: string;
 }) {
-  const [open, setOpen] = useState(true);
+  const [open, setOpen] = useState(
+    () => typeof window === "undefined" || !window.matchMedia("(pointer: coarse)").matches,
+  );
   const marker = useRef<HTMLSpanElement>(null);
   const shapes = useMemo(() => mapShapes(gallery, WIDTH), [gallery]);
 
@@ -34,7 +38,7 @@ export function GalleryMap({
 
   return (
     <div
-      className="absolute top-3 right-3 z-10 text-xs"
+      className={`absolute z-10 text-xs ${className}`}
       onPointerDown={(e) => e.stopPropagation()}
       data-testid="gallery-map"
     >
