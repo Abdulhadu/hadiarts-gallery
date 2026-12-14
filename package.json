@@ -23,7 +23,8 @@
     "lighthouse": "lhci autorun --config=lighthouserc.cjs",
     "launch:check": "tsx scripts/check-launch-env.ts",
     "build:netlify": "pnpm launch:check && pnpm db:migrate && next build",
-    "smoke": "tsx scripts/smoke.ts"
+    "smoke": "tsx scripts/smoke.ts",
+    "import:reviews": "tsx scripts/import-reviews.ts"
   },
   "dependencies": {
     "@auth/drizzle-adapter": "^1.11.3",
