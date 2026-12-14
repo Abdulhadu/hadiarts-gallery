@@ -11,7 +11,7 @@ function Quote({ text }: { text: string }) {
   return (
     <details className="group">
       <summary className="cursor-pointer list-none">
-        <p className="review-quote group-open:hidden">{`${text.slice(0, LONG).trimEnd()}...`}</p>
+        <span className="review-quote block group-open:hidden">{`${text.slice(0, LONG).trimEnd()}...`}</span>
         <span className="text-sienna mt-2 inline-block text-sm underline underline-offset-4 group-open:hidden">
           Read the full review
         </span>
