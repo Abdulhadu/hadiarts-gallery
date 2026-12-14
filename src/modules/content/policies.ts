@@ -1,5 +1,12 @@
 export type PolicySection = { heading: string; body: readonly string[] };
-export type Policy = { title: string; intro: string; updated: string; sections: readonly PolicySection[] };
+export type PolicyHighlight = { value: string; label: string; source: string };
+export type Policy = {
+  title: string;
+  intro: string;
+  updated: string;
+  highlights: readonly PolicyHighlight[];
+  sections: readonly PolicySection[];
+};
 
 const UPDATED = "8 December 2026";
 
@@ -8,6 +15,11 @@ const policies = {
     title: "Shipping",
     intro: "Every painting is made to order in oil, so it needs time to dry before it can be packed and sent.",
     updated: UPDATED,
+    highlights: [
+      { value: "7 to 10 days", label: "minimum drying time", source: "at least 7 to 10 days to dry" },
+      { value: "1 to 3 weeks", label: "drying for large or textured pieces", source: "drying takes 1 to 3 weeks" },
+      { value: "Video", label: "of your painting being packed", source: "a video of it being packed" },
+    ],
     sections: [
       {
         heading: "Drying time",
@@ -40,6 +52,10 @@ const policies = {
     title: "Refunds and revisions",
     intro: "How revisions work, and when a refund is and is not possible.",
     updated: UPDATED,
+    highlights: [
+      { value: "5", label: "revisions with every custom painting", source: "includes 5 revisions" },
+      { value: "No refund", label: "on customised paintings", source: "no refund for customised paintings" },
+    ],
     sections: [
       {
         heading: "Revisions",
@@ -69,6 +85,11 @@ const policies = {
     title: "Privacy",
     intro: "What this site collects when you use it, and why.",
     updated: UPDATED,
+    highlights: [
+      { value: "Private", label: "commission photos, never shown on the site", source: "stored privately" },
+      { value: "No cookies", label: "for visit statistics", source: "uses no cookies" },
+      { value: "No card details", label: "taken on this site", source: "does not take card details" },
+    ],
     sections: [
       {
         heading: "What you send",
@@ -107,6 +128,11 @@ const policies = {
     title: "Terms",
     intro: "The basics of ordering a painting from HadiArts Gallery.",
     updated: UPDATED,
+    highlights: [
+      { value: "Pay after", label: "you agree the final price", source: "pay only after you agree the final price" },
+      { value: "5", label: "revisions with every custom painting", source: "includes 5 revisions" },
+      { value: "1 to 3 weeks", label: "drying before shipping", source: "1 to 3 weeks to dry" },
+    ],
     sections: [
       {
         heading: "Made to order",

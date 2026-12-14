@@ -84,6 +84,26 @@ export function imageUrl(cloudName: string, publicId: string, width: number): st
   return `https://res.cloudinary.com/${cloudName}/image/upload/c_limit,w_${width},q_auto,f_auto/${publicId}`;
 }
 
+export function previewUrl(cloudName: string, publicId: string): string {
+  return `https://res.cloudinary.com/${cloudName}/image/upload/c_limit,w_32,q_30,e_blur:300,f_auto/${publicId}`;
+}
+
+export type PreviewStyle = {
+  backgroundColor: string;
+  backgroundImage: string;
+  backgroundPosition: string;
+  backgroundSize: string;
+};
+
+export function previewStyle(url: string): PreviewStyle {
+  return {
+    backgroundColor: "#d9cfc0",
+    backgroundImage: `url("${url}")`,
+    backgroundPosition: "center",
+    backgroundSize: "cover",
+  };
+}
+
 type Fetcher = (url: string, init: { method: string; body: URLSearchParams }) => Promise<Response>;
 
 export async function destroyImage(

@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { AskHadi } from "@/components/content/ask-hadi";
+import { InfoHeader } from "@/components/content/info-header";
+import { FaqList } from "@/components/content/faq-list";
 import { JsonLd } from "@/components/seo/json-ld";
 import { faqItems } from "@/modules/content/faq";
 import { faqJsonLd } from "@/modules/seo/structured-data";
@@ -12,24 +14,19 @@ export const metadata: Metadata = {
 
 export default function FaqPage() {
   return (
-    <section className="max-w-content mx-auto px-5 py-14 md:px-8 md:py-16">
+    <article>
       <JsonLd data={faqJsonLd(faqItems)} />
-      <h1 className="text-page md:text-hero">Questions and answers</h1>
-      <dl className="mt-12 max-w-[68ch] divide-y divide-[color:var(--color-charcoal)]/10">
-        {faqItems.map((item) => (
-          <div key={item.question} className="py-7">
-            <dt className="font-display text-2xl">{item.question}</dt>
-            <dd className="text-graphite mt-3">
-              <p>{item.answer}</p>
-              {item.link ? (
-                <Link href={item.link.href} className="text-sienna mt-3 inline-block underline underline-offset-4">
-                  {item.link.label}
-                </Link>
-              ) : null}
-            </dd>
-          </div>
-        ))}
-      </dl>
-    </section>
+      <InfoHeader
+        title="Questions and answers"
+        intro="Revisions, drying time, shipping, refunds and payment, answered before you order."
+        current="/faq"
+      />
+      <div className="max-w-content mx-auto px-5 py-16 md:px-8 md:py-20">
+        <div className="max-w-[56rem]">
+          <FaqList items={faqItems} tone="light" openFirst />
+          <AskHadi />
+        </div>
+      </div>
+    </article>
   );
 }

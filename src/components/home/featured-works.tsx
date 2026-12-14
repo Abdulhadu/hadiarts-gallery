@@ -19,6 +19,7 @@ function Work({ work }: { work: HomeWork }) {
             width={work.image.width}
             height={work.image.height}
             alt={work.image.alt}
+            style={work.image.style}
             loading="lazy"
             decoding="async"
           />

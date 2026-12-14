@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import type { ProductCard } from "./catalog-types";
 import { sizeLabel, toHomeWorks } from "./home-works";
 
@@ -6,7 +7,7 @@ export type HeroSlide = {
   title: string;
   label: string;
   href: string;
-  image: { src: string; srcSet?: string; width: number; height: number; alt: string };
+  image: { src: string; srcSet?: string; width: number; height: number; alt: string; style?: CSSProperties };
 };
 
 const PORTRAIT = "portrait-with-a-sunflower";

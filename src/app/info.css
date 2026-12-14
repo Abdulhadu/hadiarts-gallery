@@ -1,0 +1,191 @@
+@layer components {
+  .about-collage {
+    position: relative;
+    padding: 2.5rem 0 0 1.5rem;
+  }
+
+  .about-collage__block {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 58%;
+    height: 72%;
+    background: url("/images/category-abstract.webp") center / cover;
+    box-shadow: 0 24px 40px -24px rgb(0 0 0 / 0.5);
+  }
+
+  .about-collage__photo {
+    position: relative;
+    margin-left: auto;
+    width: 86%;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    border: 10px solid var(--color-canvas);
+    box-shadow: 0 30px 50px -26px rgb(0 0 0 / 0.55);
+  }
+}
+
+@layer components {
+  .faq-item summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .faq-list {
+    border-top: 1px solid var(--faq-rule);
+  }
+
+  .faq-list--light {
+    --faq-rule: rgb(30 28 26 / 0.12);
+    --faq-open: #f1e9dc;
+    --faq-muted: var(--color-graphite);
+  }
+
+  .faq-list--dark {
+    --faq-rule: rgb(247 243 236 / 0.16);
+    --faq-open: rgb(247 243 236 / 0.06);
+    --faq-muted: rgb(247 243 236 / 0.72);
+  }
+
+  .faq-item {
+    border-bottom: 1px solid var(--faq-rule);
+    border-left: 2px solid transparent;
+    transition:
+      background-color 300ms var(--ease-gallery),
+      border-color 300ms var(--ease-gallery);
+  }
+
+  .faq-item[open] {
+    border-left-color: var(--color-gold);
+    background: var(--faq-open);
+  }
+
+  .faq-summary {
+    display: flex;
+    min-height: 4.5rem;
+    cursor: pointer;
+    list-style: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding: 1.25rem 1.25rem 1.25rem 1.5rem;
+  }
+
+  .faq-plus {
+    display: grid;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    place-items: center;
+    border: 1px solid var(--color-gold);
+    border-radius: 999px;
+    color: var(--color-gold);
+    transition: transform 300ms var(--ease-gallery);
+  }
+
+  .faq-item[open] .faq-plus {
+    transform: rotate(45deg);
+    background: var(--color-gold);
+    color: #1e1c1a;
+  }
+
+  .faq-plus svg {
+    width: 0.875rem;
+    height: 0.875rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+  }
+
+  .faq-answer {
+    max-width: 62ch;
+    padding: 0 1.25rem 1.75rem 1.5rem;
+    color: var(--faq-muted);
+    font-size: 1.0625rem;
+    line-height: 1.7;
+  }
+
+  .faq-link {
+    display: inline-block;
+    margin-top: 0.75rem;
+    color: var(--color-gold);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .faq-list--light .faq-link {
+    color: var(--color-sienna);
+  }
+
+  .info-band {
+    background: #efe7da;
+    border-bottom: 1px solid rgb(30 28 26 / 0.08);
+  }
+
+  .info-tab {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    border: 1px solid rgb(30 28 26 / 0.15);
+    padding-inline: 1rem;
+    font-size: 0.9375rem;
+    transition:
+      border-color 200ms var(--ease-gallery),
+      color 200ms var(--ease-gallery);
+  }
+
+  .info-tab:hover {
+    border-color: var(--color-sienna);
+    color: var(--color-sienna-deep);
+  }
+
+  .info-tab--current {
+    border-color: #1e1c1a;
+    background: #1e1c1a;
+    color: var(--color-canvas);
+  }
+
+  .info-tab--current:hover {
+    color: var(--color-canvas);
+  }
+
+  .info-facts {
+    display: grid;
+    margin-top: -2.5rem;
+    background: var(--color-canvas);
+    box-shadow: 0 20px 40px -30px rgb(0 0 0 / 0.45);
+    grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  }
+
+  .info-fact {
+    display: flex;
+    flex-direction: column;
+    border-top: 2px solid var(--color-gold);
+    padding: 1.5rem 1.5rem 1.75rem;
+  }
+
+  @media (min-width: 40rem) {
+    .info-fact + .info-fact {
+      border-left: 1px solid rgb(30 28 26 / 0.08);
+    }
+  }
+
+  .info-section {
+    scroll-margin-top: 7rem;
+    border-top: 1px solid rgb(30 28 26 / 0.1);
+    padding-block: 2.5rem;
+  }
+
+  .info-section:first-child {
+    border-top: 0;
+    padding-top: 0;
+  }
+
+  .info-section h2::before {
+    content: "";
+    display: block;
+    width: 2.5rem;
+    height: 2px;
+    margin-bottom: 1rem;
+    background: var(--color-gold);
+  }
+}

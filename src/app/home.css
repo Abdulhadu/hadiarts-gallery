@@ -154,8 +154,72 @@
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scroll-padding-inline: max(1.25rem, calc((100vw - 80rem) / 2 + 2rem));
-    padding: 1rem max(1.25rem, calc((100vw - 80rem) / 2 + 2rem)) 1.5rem;
-    scrollbar-width: thin;
+    padding: 1rem max(1.25rem, calc((100vw - 80rem) / 2 + 2rem)) 0.5rem;
+    scrollbar-width: none;
+    cursor: grab;
+  }
+
+  .review-strip::-webkit-scrollbar {
+    display: none;
+  }
+
+  .review-strip[data-dragging] {
+    cursor: grabbing;
+    scroll-snap-type: none;
+    user-select: none;
+  }
+
+  .review-strip img {
+    -webkit-user-drag: none;
+  }
+
+  .review-track {
+    position: relative;
+    height: 2px;
+    flex: 1;
+    background: rgb(30 28 26 / 0.12);
+  }
+
+  .review-track > span {
+    position: absolute;
+    inset: 0;
+    background: var(--color-gold-ink);
+    transform-origin: left;
+    transition: transform 200ms var(--ease-gallery);
+  }
+
+  .review-letter {
+    position: relative;
+    display: flex;
+    width: 11rem;
+    height: 13rem;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.65rem;
+    border: 8px solid #1e1c1a;
+    background: #f6efe2;
+    padding: 1.25rem;
+    box-shadow: 0 22px 34px -20px rgb(0 0 0 / 0.6);
+  }
+
+  .review-letter__mark {
+    position: absolute;
+    top: 0.25rem;
+    left: 0.9rem;
+    font-family: var(--font-display);
+    font-size: 6rem;
+    line-height: 1;
+    color: var(--color-gold-ink);
+  }
+
+  .review-letter__line {
+    display: block;
+    height: 2px;
+    background: rgb(30 28 26 / 0.14);
+  }
+
+  .review-letter__line--short {
+    width: 55%;
   }
 
   .review-piece {
@@ -185,11 +249,6 @@
     background: var(--color-canvas);
     padding: 1.25rem 1.25rem 1.125rem;
     box-shadow: 0 1px 0 rgb(30 28 26 / 0.08);
-  }
-
-  .review-piece--note .review-label {
-    background: #f8f3ea;
-    border-top: 2px solid var(--color-gold);
   }
 
   .review-quote {
@@ -250,9 +309,5 @@
     fill: none;
     stroke: currentColor;
     stroke-width: 1.5;
-  }
-
-  .faq-item summary::-webkit-details-marker {
-    display: none;
   }
 }
