@@ -10,7 +10,7 @@ Mirrors the milestones in the Claude Doc "HadiArts Gallery - Website Plan" (http
 | [M3 · Database, admin and content](milestones/M3.md)           | Weeks 2 to 3 | In progress                                                        |
 | [M4 · Gallery pages](milestones/M4.md)                         | Weeks 3 to 4 | Built and tested; slow-4G Lighthouse passed (M8), live check in M9 |
 | [M5 · Commission flow](milestones/M5.md)                       | Weeks 4 to 5 | Built and tested; closes after Hadi's live test                    |
-| [M6 · Pricing, shipping and the other pages](milestones/M6.md) | Weeks 5 to 6 | Built and tested; reviews wait for Hadi's PDF                      |
+| [M6 · Pricing, shipping and the other pages](milestones/M6.md) | Weeks 5 to 6 | Built and tested; home reviews live from Fiverr export             |
 | [M7 · 3D virtual gallery](milestones/M7.md)                    | Weeks 6 to 7 | Built and tested; 30 fps phone check by Hadi                       |
 | [M8 · SEO, speed and testing](milestones/M8.md)                | Week 7       | Built and tested locally; CI and live check in M9                  |
 | [M9 · Launch](milestones/M9.md)                                | Week 8       | Live on Netlify; forms wait for the Turnstile hostname             |
