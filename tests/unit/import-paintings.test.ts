@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import type { Result } from "@/lib/errors";
-import { runImport, type ImportDeps, type ImportEntry } from "@/modules/catalog/import-paintings";
+import { retireListings, runImport, type ImportDeps, type ImportEntry } from "@/modules/catalog/import-paintings";
 
 const ok = <T>(data: T): Result<T> => ({ ok: true, data });
 const fail = (message: string): Result<never> => ({
@@ -179,5 +179,36 @@ describe("runImport with several photos and a chosen availability", () => {
     const { deps: d } = deps();
     await runImport([entry()], d);
     expect(d.createProduct).toHaveBeenCalledWith(expect.objectContaining({ availability: "available" }));
+  });
+});
+
+describe("retireListings", () => {
+  it("archives each listing that exists and reports the ones it cannot find", async () => {
+    const archived: string[] = [];
+    const rows = await retireListings(["old-a", "missing", "old-b"], {
+      findExisting: async (slug) => (slug === "missing" ? null : { id: `id-${slug}`, photoCount: 1 }),
+      archive: async (id) => {
+        archived.push(id);
+      },
+    });
+    expect(archived).toEqual(["id-old-a", "id-old-b"]);
+    expect(rows).toEqual([
+      { slug: "old-a", outcome: "archived" },
+      { slug: "missing", outcome: "not found" },
+      { slug: "old-b", outcome: "archived" },
+    ]);
+  });
+
+  it("carries on after one archive fails", async () => {
+    const rows = await retireListings(["x", "y"], {
+      findExisting: async (slug) => ({ id: slug, photoCount: 0 }),
+      archive: async (id) => {
+        if (id === "x") throw new Error("db down");
+      },
+    });
+    expect(rows).toEqual([
+      { slug: "x", outcome: "failed: db down" },
+      { slug: "y", outcome: "archived" },
+    ]);
   });
 });

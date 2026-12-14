@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import path from "node:path";
 import { connectDatabase } from "@/db/connect";
 import { createImportDeps } from "@/modules/catalog/import-deps";
-import { runImport, type ImportEntry, type ImportRow } from "@/modules/catalog/import-paintings";
+import { retireListings, runImport, type ImportEntry, type ImportRow } from "@/modules/catalog/import-paintings";
 import { parsePaintingFilename } from "@/modules/catalog/painting-filename";
 
 const batchIndex = process.argv.indexOf("--batch");
@@ -36,8 +36,11 @@ async function main() {
   const files = entries.flatMap((e) => [e.file, ...(e.extraPhotos ?? []).map((x) => x.file)]);
   const missing = files.filter((file) => !existsSync(path.join(IMAGES, file)));
   if (missing.length) throw new Error(`Put these files in ${IMAGES}: ${missing.join(", ")}`);
+  const retireFile = path.join(ROOT, "retire.json");
+  const retire = existsSync(retireFile) ? (JSON.parse(await readFile(retireFile, "utf8")) as string[]) : [];
 
   if (process.argv.includes("--dry-run")) {
+    for (const slug of retire) console.log(`Will archive ${slug}`);
     for (const e of entries) {
       const p = parsePaintingFilename(e.file);
       const size = (e.widthCm ?? p.widthCm) ? `${e.widthCm ?? p.widthCm} × ${e.heightCm ?? p.heightCm} cm` : "unknown";
@@ -56,6 +59,7 @@ async function main() {
       },
       imagesDir: IMAGES,
     });
+    for (const r of await retireListings(retire, deps)) console.log(`Archive ${r.slug}: ${r.outcome}`);
     const rows = await runImport(entries, deps);
     const report = `# Painting import\n\nRun on ${new Date().toISOString()}\n\n${table(rows)}\n`;
     await writeFile(REPORT, report);

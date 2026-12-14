@@ -133,3 +133,24 @@ export async function runImport(entries: readonly ImportEntry[], deps: ImportDep
   for (const entry of entries) rows.push(await importOne(entry, deps));
   return rows;
 }
+
+export type RetireDeps = Pick<ImportDeps, "findExisting"> & { archive(id: string): Promise<void> };
+export type RetireRow = { slug: string; outcome: string };
+
+export async function retireListings(slugs: string[], deps: RetireDeps): Promise<RetireRow[]> {
+  const rows: RetireRow[] = [];
+  for (const slug of slugs) {
+    const existing = await deps.findExisting(slug);
+    if (!existing) {
+      rows.push({ slug, outcome: "not found" });
+      continue;
+    }
+    try {
+      await deps.archive(existing.id);
+      rows.push({ slug, outcome: "archived" });
+    } catch (error) {
+      rows.push({ slug, outcome: `failed: ${message(error)}` });
+    }
+  }
+  return rows;
+}

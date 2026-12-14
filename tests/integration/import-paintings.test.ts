@@ -4,7 +4,7 @@ import path from "node:path";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { signParams } from "@/lib/cloudinary";
 import { createImportDeps } from "@/modules/catalog/import-deps";
-import { runImport, type ImportEntry } from "@/modules/catalog/import-paintings";
+import { retireListings, runImport, type ImportEntry } from "@/modules/catalog/import-paintings";
 import { createTestDb, type TestDb } from "../helpers/test-db";
 
 const url = process.env.TEST_DATABASE_URL ?? process.env.DATABASE_URL;
@@ -91,6 +91,21 @@ describe.skipIf(!url)("painting import (database)", () => {
     const rows = await runImport(entries.slice(0, 1), deps);
     expect(rows[0]).toMatchObject({ outcome: "already there", photo: "already has photos" });
     expect(uploads).toBe(before);
+  });
+
+  it("archives an earlier listing so it leaves the site", async () => {
+    const deps = createImportDeps(t.db, {
+      cloudinary: { cloudName: "demo", apiKey: "k", apiSecret: secret },
+      imagesDir: dir,
+      upload: fakeUpload,
+    });
+    const rows = await retireListings([`${t.qaPrefix}storm`, `${t.qaPrefix}nope`], deps);
+    expect(rows).toEqual([
+      { slug: `${t.qaPrefix}storm`, outcome: "archived" },
+      { slug: `${t.qaPrefix}nope`, outcome: "not found" },
+    ]);
+    const id = (await deps.findExisting(`${t.qaPrefix}storm`))!.id;
+    expect((await createImportDepsDetail(id))?.status).toBe("archived");
   });
 
   async function createImportDepsDetail(id: string) {
