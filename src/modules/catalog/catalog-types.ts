@@ -37,6 +37,8 @@ export interface CatalogReader {
   listPublished(query: ListPublishedQuery): Promise<ProductCard[]>;
   findPublishedBySlug(slug: string): Promise<ProductDetail | null>;
   listFeatured(limit: number): Promise<ProductCard[]>;
+  listTopPerCategory(perCategory: number): Promise<ProductCard[]>;
+  listBySlugs(slugs: readonly string[]): Promise<ProductCard[]>;
   listRelated(productId: string, categorySlug: string, limit: number): Promise<ProductCard[]>;
   listBeforeAfter(categorySlug: string, limit: number): Promise<BeforeAfterPair[]>;
 }

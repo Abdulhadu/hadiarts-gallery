@@ -1,4 +1,4 @@
-import { and, asc, eq, isNotNull, ne, sql, type SQL } from "drizzle-orm";
+import { and, asc, eq, inArray, isNotNull, ne, sql, type SQL } from "drizzle-orm";
 import type { Database } from "@/db/connect";
 import { categories, productMedia, products, productTypes } from "@/db/schema";
 import type {
@@ -96,6 +96,29 @@ export function createCatalogRepository(db: Database): CatalogReader {
 
     listFeatured(limit: number) {
       return cards(and(eq(products.isFeatured, true), isNotNull(mainImage.cloudinaryId)), limit);
+    },
+
+    listTopPerCategory(perCategory: number) {
+      const ranked = sql`${products.id} in (
+        select ranked.id from (
+          select p.id, row_number() over (
+            partition by p.category_id order by p.is_featured desc, p.sort_order, p.id
+          ) as rank
+          from ${products} p
+          where p.status = 'published'
+            and exists (select 1 from ${productMedia} m where m.product_id = p.id and m.kind::text <> ${CLIENT_PHOTO})
+        ) ranked where ranked.rank <= ${perCategory}
+      )`;
+      return cards(
+        and(eq(productTypes.key, "painting"), isNotNull(mainImage.cloudinaryId), ranked),
+        perCategory * 12,
+        sql`${categories.sortOrder}, ${products.isFeatured} desc`,
+      );
+    },
+
+    listBySlugs(slugs: readonly string[]) {
+      if (slugs.length === 0) return Promise.resolve([]);
+      return cards(and(inArray(products.slug, [...slugs]), isNotNull(mainImage.cloudinaryId)), slugs.length);
     },
 
     listRelated(productId: string, categorySlug: string, limit: number) {

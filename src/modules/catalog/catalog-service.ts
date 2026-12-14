@@ -2,10 +2,12 @@ import { z } from "@/lib/zod";
 import { decodeCursor, encodeCursor } from "@/lib/cursor";
 import { AppError, withErrorHandling, type Result } from "@/lib/errors";
 import type { BeforeAfterPair, CatalogReader, ProductCard, ProductDetail } from "./catalog-types";
+import { interleaveByCategory } from "./home-mix";
 
 const DEFAULT_LIMIT = 24;
 const MAX_LIMIT = 60;
 const FEATURED_LIMIT = 6;
+const HOME_MIX_PER_CATEGORY = 6;
 const RELATED_LIMIT = 4;
 const PAIR_LIMIT = 3;
 const PAINTING = "painting";
@@ -73,6 +75,22 @@ export function createCatalogService(repo: CatalogReader) {
 
     getFeatured(): Promise<Result<ProductCard[]>> {
       return withErrorHandling("catalog.getFeatured", () => repo.listFeatured(FEATURED_LIMIT));
+    },
+
+    getHomeMix(): Promise<Result<ProductCard[]>> {
+      return withErrorHandling("catalog.getHomeMix", async () =>
+        interleaveByCategory(await repo.listTopPerCategory(HOME_MIX_PER_CATEGORY)),
+      );
+    },
+
+    getBySlugs(slugs: readonly string[]): Promise<Result<ProductCard[]>> {
+      return withErrorHandling("catalog.getBySlugs", async () => {
+        const parsed = slugParam.array().max(40).safeParse(slugs);
+        if (!parsed.success) throw new AppError("VALIDATION", "Invalid painting list");
+        const rows = await repo.listBySlugs(parsed.data);
+        const bySlug = new Map(rows.map((row) => [row.slug, row]));
+        return parsed.data.flatMap((slug) => bySlug.get(slug) ?? []);
+      });
     },
   };
 }

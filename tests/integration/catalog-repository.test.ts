@@ -126,3 +126,39 @@ describe.skipIf(!url)("catalog visibility (database)", () => {
     expect(await t.repo.findPublishedBySlug(t.slug("in-hidden"))).toBeNull();
   });
 });
+
+describe.skipIf(!url)("home mix queries (database)", () => {
+  let t: TestDb;
+
+  beforeAll(async () => {
+    t = await createTestDb(url!);
+    const nature = await t.categoryId("painting", "nature");
+    await t.insertProducts([
+      { slug: t.slug("n-bare"), title: "t_ Bare", categoryId: nature, sortOrder: -100, status: "published", isFeatured: true },
+      { slug: t.slug("n-plain"), title: "t_ Plain", categoryId: nature, sortOrder: -99, status: "published" },
+      { slug: t.slug("n-star"), title: "t_ Star", categoryId: nature, sortOrder: -98, status: "published", isFeatured: true },
+      { slug: t.slug("n-draft"), title: "t_ Draft", categoryId: nature, sortOrder: -97, status: "draft" },
+    ]);
+    for (const name of ["n-plain", "n-star", "n-draft"]) {
+      await t.insertMedia(t.slug(name), [{ cloudinaryId: `t_/${name}`, sortOrder: 1, kind: "main" }]);
+    }
+  });
+
+  afterAll(async () => {
+    await t?.cleanup();
+  });
+
+  it("takes the top paintings with a photo per category, featured first", async () => {
+    const rows = await t.repo.listTopPerCategory(1);
+    const nature = rows.filter((r) => r.categorySlug === "nature");
+    expect(nature.map((r) => r.slug)).toEqual([t.slug("n-star")]);
+    const perCategory = new Map<string, number>();
+    for (const r of rows) perCategory.set(r.categorySlug, (perCategory.get(r.categorySlug) ?? 0) + 1);
+    expect([...perCategory.values()].every((n) => n === 1)).toBe(true);
+  });
+
+  it("finds published paintings by slug and skips drafts", async () => {
+    const rows = await t.repo.listBySlugs([t.slug("n-plain"), t.slug("n-draft"), "no-such"]);
+    expect(rows.map((r) => r.slug)).toEqual([t.slug("n-plain")]);
+  });
+});
