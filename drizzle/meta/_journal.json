@@ -50,6 +50,13 @@
       "when": 1797081395173,
       "tag": "0006_rate_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1797231521868,
+      "tag": "0007_calligraphy_category",
+      "breakpoints": true
     }
   ]
 }

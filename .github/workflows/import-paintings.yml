@@ -44,6 +44,7 @@ jobs:
             echo "$key: ${#value} characters, $kind"
             echo "$key=$value" >> "$GITHUB_ENV"
           done
+      - run: pnpm db:migrate
       - run: pnpm import:paintings --batch "$BATCH" --dry-run
       - run: pnpm import:paintings --batch "$BATCH"
       - if: always()

@@ -10,6 +10,7 @@ export const site = {
     { href: "/portraits", label: "Portraits" },
     { href: "/abstract", label: "Abstract" },
     { href: "/nature", label: "Nature" },
+    { href: "/calligraphy", label: "Calligraphy" },
     { href: "/pricing", label: "Pricing" },
     { href: "/about", label: "About" },
   ],

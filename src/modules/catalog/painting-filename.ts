@@ -1,7 +1,7 @@
 import type { Orientation } from "@/modules/media/orientation";
 
 export type ParsedPaintingName = {
-  category: "nature" | "abstract" | "portraits" | null;
+  category: "nature" | "abstract" | "portraits" | "calligraphy" | null;
   orientation: Orientation | null;
   widthCm: number | null;
   heightCm: number | null;
@@ -20,6 +20,7 @@ const CATEGORY: Record<string, ParsedPaintingName["category"]> = {
   abstract: "abstract",
   portrait: "portraits",
   portraits: "portraits",
+  calligraphy: "calligraphy",
 };
 
 export function parsePaintingFilename(filename: string): ParsedPaintingName {

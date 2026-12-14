@@ -55,6 +55,7 @@ describe("collectGalleryInput", () => {
       ["portraits", 1],
       ["abstract", 1],
       ["nature", 70],
+      ["calligraphy", 0],
     ]);
   });
 

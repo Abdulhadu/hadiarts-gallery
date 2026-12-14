@@ -45,7 +45,7 @@ describe.skipIf(!url)("gallery layout admin repository (database)", () => {
 
   it("lists the painting rooms in gallery order", async () => {
     const rooms = await listLayoutRooms(t.db);
-    expect(rooms.map((r) => r.slug)).toEqual(["portraits", "abstract", "nature"]);
+    expect(rooms.map((r) => r.slug)).toEqual(["portraits", "abstract", "nature", "calligraphy"]);
   });
 
   it("lists published paintings only, with their room and thumbnail", async () => {

@@ -49,6 +49,6 @@ describe.skipIf(!url)("admin catalog repository (database)", () => {
 
   it("lists painting categories in their order", async () => {
     const cats = await repo.listCategories("painting");
-    expect(cats.map((c) => c.slug)).toEqual(["portraits", "abstract", "nature"]);
+    expect(cats.map((c) => c.slug)).toEqual(["portraits", "abstract", "nature", "calligraphy"]);
   });
 });
