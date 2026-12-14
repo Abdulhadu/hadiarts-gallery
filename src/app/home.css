@@ -98,6 +98,7 @@
     display: block;
     width: 100%;
     height: auto;
+    background: #e4dacb;
     box-shadow:
       0 0 0 1px rgb(0 0 0 / 0.08),
       0 14px 24px -14px rgb(0 0 0 / 0.55);
