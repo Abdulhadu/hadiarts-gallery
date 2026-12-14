@@ -40,6 +40,8 @@ jobs:
             value=$(npx --yes netlify-cli@27.29.0 env:get "$key" --context production 2>/dev/null | tail -n 1)
             if [ -z "$value" ]; then echo "::error::$key is not set on Netlify"; exit 1; fi
             echo "::add-mask::$value"
+            case "$value" in *[!0-9]*) kind=text ;; *) kind=digits ;; esac
+            echo "$key: ${#value} characters, $kind"
             echo "$key=$value" >> "$GITHUB_ENV"
           done
       - run: pnpm import:paintings --batch "$BATCH" --dry-run
