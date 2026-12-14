@@ -1,0 +1,44 @@
+name: Import review photos
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: import-reviews
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Read the Cloudinary settings from Netlify
+        run: |
+          for key in CLOUDINARY_CLOUD_NAME CLOUDINARY_API_KEY CLOUDINARY_API_SECRET; do
+            value=$(npx --yes netlify-cli@27.29.0 env:get "$key" --context production 2>/dev/null | tail -n 1)
+            if [ -z "$value" ]; then echo "::error::$key is not set on Netlify"; exit 1; fi
+            echo "::add-mask::$value"
+            echo "$key: ${#value} characters"
+            echo "$key=$value" >> "$GITHUB_ENV"
+          done
+      - run: pnpm import:reviews
+      - uses: actions/upload-artifact@v4
+        with:
+          name: reviews
+          path: |
+            content/reviews/fiverr.json
+            review-photos/
+          retention-days: 7
