@@ -1,3 +1,4 @@
+import type { Availability } from "./catalog-types";
 import type { ServerUpload } from "@/lib/cloudinary";
 import type { Result } from "@/lib/errors";
 import { parsePaintingFilename, type ParsedPaintingName } from "./painting-filename";
@@ -18,6 +19,8 @@ export type ImportEntry = {
   category?: Category;
   widthCm?: number;
   heightCm?: number;
+  availability?: Availability;
+  extraPhotos?: { file: string; alt: string }[];
 };
 
 export type ImportDeps = {
@@ -47,14 +50,19 @@ function message(error: unknown): string {
 }
 
 async function addPhoto(entry: ImportEntry, id: string, deps: ImportDeps): Promise<string> {
-  try {
-    const bytes = await deps.readImage(entry.file);
-    const uploaded = await deps.upload(bytes, entry.file, entry.slug);
-    const attached = await deps.attach(id, { ...uploaded, alt: entry.alt });
-    return attached.ok ? "added" : `failed: ${attached.error.message}`;
-  } catch (error) {
-    return `failed: ${message(error)}`;
+  const photos = [{ file: entry.file, alt: entry.alt }, ...(entry.extraPhotos ?? [])];
+  for (const [index, photo] of photos.entries()) {
+    try {
+      const bytes = await deps.readImage(photo.file);
+      const publicId = index === 0 ? entry.slug : `${entry.slug}-${index + 1}`;
+      const uploaded = await deps.upload(bytes, photo.file, publicId);
+      const attached = await deps.attach(id, { ...uploaded, alt: photo.alt });
+      if (!attached.ok) return `failed: ${attached.error.message}`;
+    } catch (error) {
+      return `failed: ${message(error)}`;
+    }
   }
+  return photos.length === 1 ? "added" : `added ${photos.length}`;
 }
 
 async function importOne(entry: ImportEntry, deps: ImportDeps): Promise<ImportRow> {
@@ -87,7 +95,7 @@ async function importOne(entry: ImportEntry, deps: ImportDeps): Promise<ImportRo
     summary: entry.summary,
     story: entry.story,
     status,
-    availability: "available",
+    availability: entry.availability ?? "available",
     isFeatured: entry.isFeatured,
     sortOrder: entry.sortOrder,
     attributes: { medium: entry.medium, widthCm, heightCm, frame: "none" },
@@ -107,7 +115,7 @@ async function importOne(entry: ImportEntry, deps: ImportDeps): Promise<ImportRo
   }
 
   const photo = await addPhoto(entry, id, deps);
-  if (photo !== "added" || entry.status === "draft")
+  if (!photo.startsWith("added") || entry.status === "draft")
     return { ...base, category, size, outcome, photo, status: "draft" };
   const published = await deps.updateProduct(id, input("published"));
   return {

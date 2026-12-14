@@ -54,3 +54,4 @@ next-env.d.ts
 
 # netlify
 .netlify
+/content/paintings/*/import-report.md

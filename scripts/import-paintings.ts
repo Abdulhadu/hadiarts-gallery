@@ -6,7 +6,10 @@ import { createImportDeps } from "@/modules/catalog/import-deps";
 import { runImport, type ImportEntry, type ImportRow } from "@/modules/catalog/import-paintings";
 import { parsePaintingFilename } from "@/modules/catalog/painting-filename";
 
-const ROOT = "content/paintings";
+const batchIndex = process.argv.indexOf("--batch");
+const batch = batchIndex > -1 ? process.argv[batchIndex + 1] : undefined;
+if (batch !== undefined && !/^[a-z0-9-]+$/.test(batch)) throw new Error("--batch takes a folder name like abstract");
+const ROOT = batch ? path.join("content/paintings", batch) : "content/paintings";
 const IMAGES = path.join(ROOT, "images");
 const REPORT = path.join(ROOT, "import-report.md");
 
@@ -30,7 +33,8 @@ function table(rows: ImportRow[]): string {
 
 async function main() {
   const entries = JSON.parse(await readFile(path.join(ROOT, "manifest.json"), "utf8")) as ImportEntry[];
-  const missing = entries.filter((e) => !existsSync(path.join(IMAGES, e.file))).map((e) => e.file);
+  const files = entries.flatMap((e) => [e.file, ...(e.extraPhotos ?? []).map((x) => x.file)]);
+  const missing = files.filter((file) => !existsSync(path.join(IMAGES, file)));
   if (missing.length) throw new Error(`Put these files in ${IMAGES}: ${missing.join(", ")}`);
 
   if (process.argv.includes("--dry-run")) {

@@ -1,0 +1,48 @@
+name: Import paintings
+
+on:
+  workflow_dispatch:
+    inputs:
+      batch:
+        description: Folder under content/paintings with manifest.json and images
+        required: true
+        default: abstract
+
+permissions:
+  contents: read
+
+concurrency:
+  group: import-paintings
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    environment: production
+    env:
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      BATCH: ${{ inputs.batch }}
+    steps:
+      - name: Check the batch name
+        run: |
+          if ! printf '%s' "$BATCH" | grep -Eq '^[a-z0-9-]+$'; then echo "::error::Batch must be a folder name"; exit 1; fi
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Read the production settings from Netlify
+        run: |
+          for key in DATABASE_URL CLOUDINARY_CLOUD_NAME CLOUDINARY_API_KEY CLOUDINARY_API_SECRET; do
+            value=$(npx --yes netlify-cli@27.29.0 env:get "$key" --context production 2>/dev/null | tail -n 1)
+            if [ -z "$value" ]; then echo "::error::$key is not set on Netlify"; exit 1; fi
+            echo "::add-mask::$value"
+            echo "$key=$value" >> "$GITHUB_ENV"
+          done
+      - run: pnpm import:paintings --batch "$BATCH" --dry-run
+      - run: pnpm import:paintings --batch "$BATCH"
+      - if: always()
+        run: cat "content/paintings/$BATCH/import-report.md" >> "$GITHUB_STEP_SUMMARY" || true

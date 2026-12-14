@@ -122,3 +122,53 @@ describe("runImport", () => {
     expect(rows.map((r) => r.outcome)).toEqual(["failed: Another painting already uses this slug", "created"]);
   });
 });
+
+describe("runImport with several photos and a chosen availability", () => {
+  it("uploads every panel of a triptych in order and publishes once all are attached", async () => {
+    const { deps: d, calls } = deps();
+    const [row] = await runImport(
+      [
+        entry({
+          file: "music-center.jpg",
+          slug: "music-triptych",
+          category: "abstract",
+          widthCm: 120,
+          heightCm: 90,
+          availability: "made_to_order",
+          extraPhotos: [
+            { file: "music-left.jpg", alt: "Left panel" },
+            { file: "music-right.jpg", alt: "Right panel" },
+          ],
+        }),
+      ],
+      d,
+    );
+    expect(calls).toEqual(["create:draft", "upload", "attach", "upload", "attach", "upload", "attach", "update:published"]);
+    expect(d.readImage).toHaveBeenNthCalledWith(2, "music-left.jpg");
+    expect(d.upload).toHaveBeenNthCalledWith(3, expect.anything(), "music-right.jpg", "music-triptych-3");
+    expect(d.attach).toHaveBeenNthCalledWith(2, "p1", expect.objectContaining({ alt: "Left panel" }));
+    expect(d.createProduct).toHaveBeenCalledWith(expect.objectContaining({ availability: "made_to_order" }));
+    expect(row).toMatchObject({ photo: "added 3", status: "published", size: "120 × 90 cm" });
+  });
+
+  it("keeps the painting hidden when one panel fails to upload", async () => {
+    let n = 0;
+    const { deps: d, calls } = deps({
+      upload: vi.fn(async () => {
+        n += 1;
+        if (n === 2) throw new Error("network");
+        return { publicId: "x", version: 1, signature: "s", width: 10, height: 10 };
+      }),
+    });
+    const [row] = await runImport([entry({ extraPhotos: [{ file: "b.jpg", alt: "b" }] })], d);
+    expect(calls).not.toContain("update:published");
+    expect(row?.status).toBe("draft");
+    expect(row?.photo).toMatch(/failed: network/);
+  });
+
+  it("defaults to available when no availability is given", async () => {
+    const { deps: d } = deps();
+    await runImport([entry()], d);
+    expect(d.createProduct).toHaveBeenCalledWith(expect.objectContaining({ availability: "available" }));
+  });
+});
