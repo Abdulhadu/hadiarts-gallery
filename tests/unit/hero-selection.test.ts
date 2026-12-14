@@ -12,9 +12,14 @@ function card(slug: string) {
 }
 
 describe("hero selection", () => {
-  it("lists the 13 painting slugs Hadi chose plus the portrait", () => {
-    expect(heroSlugs()).toHaveLength(13);
-    expect(HERO_ORDER).toHaveLength(14);
+  it("lists the 14 painting slugs Hadi chose, the sunflower portrait among them", () => {
+    expect(heroSlugs()).toHaveLength(14);
+    expect(HERO_ORDER).toContain("portrait-with-a-sunflower");
+  });
+
+  it("uses the sunflower listing once it is in the database", () => {
+    const [slide] = toHeroSlides([card("portrait-with-a-sunflower")], "demo");
+    expect(slide!.href).toBe("/art/portrait-with-a-sunflower");
   });
 
   it("follows the chosen order, skips paintings not found and keeps the portrait", () => {

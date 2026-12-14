@@ -9,7 +9,7 @@ export type HeroSlide = {
   image: { src: string; srcSet?: string; width: number; height: number; alt: string };
 };
 
-const PORTRAIT = "portrait";
+const PORTRAIT = "portrait-with-a-sunflower";
 
 export const PORTRAIT_SLIDE: HeroSlide = {
   key: PORTRAIT,
@@ -42,15 +42,14 @@ export const HERO_ORDER: readonly string[] = [
 ];
 
 export function heroSlugs(): string[] {
-  return HERO_ORDER.filter((key) => key !== PORTRAIT);
+  return [...HERO_ORDER];
 }
 
 export function toHeroSlides(cards: readonly ProductCard[], cloudName: string): HeroSlide[] {
   const works = new Map(toHomeWorks(cards, cloudName).map((work) => [work.slug, work]));
   return HERO_ORDER.flatMap((key): HeroSlide[] => {
-    if (key === PORTRAIT) return [PORTRAIT_SLIDE];
     const work = works.get(key);
-    if (!work) return [];
+    if (!work) return key === PORTRAIT ? [PORTRAIT_SLIDE] : [];
     return [{ key, title: work.title, label: work.label, href: work.href, image: work.image }];
   });
 }

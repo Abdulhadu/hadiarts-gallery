@@ -31,10 +31,10 @@ describe("Fiverr reviews", () => {
     ).toThrow();
   });
 
-  it("never shows a photo that was hidden, such as a portrait of a child", () => {
-    const child = fiverrReviews.reviews.find((r) => r.id === 39)!;
-    expect(child.photo).not.toBeNull();
-    expect(shownPhoto(child)).toBeNull();
+  it("never shows a photo that was hidden, such as a portrait without a listing", () => {
+    const hidden = fiverrReviews.reviews.find((r) => r.id === 49)!;
+    expect(hidden.photo).not.toBeNull();
+    expect(shownPhoto(hidden)).toBeNull();
     expect(shownPhoto(fiverrReviews.reviews.find((r) => r.id === 1)!)).not.toBeNull();
   });
 });
