@@ -10,6 +10,38 @@ export function textureAction(distance: number): TextureAction {
   return distance > DROP_BEYOND ? "drop" : "keep";
 }
 
+export type TextureBudget = { loaded: number; sharp: number };
+export type TextureProfile = TextureBudget & { normalPx: number; sharpPx: number };
+
+const KEEP_EXTRA = 8;
+
+export function planTextures(
+  paintings: readonly { id: string; x: number; z: number }[],
+  player: { x: number; z: number },
+  budget: TextureBudget,
+): Map<string, TextureAction> {
+  const ranked = paintings
+    .map((p) => ({ id: p.id, d: Math.hypot(p.x - player.x, p.z - player.z) }))
+    .sort((a, b) => a.d - b.d || a.id.localeCompare(b.id));
+  const plan = new Map<string, TextureAction>();
+  ranked.forEach(({ id, d }, rank) => {
+    if (rank < budget.sharp && d < SHARP_WITHIN) plan.set(id, "sharp");
+    else if (rank < budget.loaded && d < LOAD_WITHIN) plan.set(id, "load");
+    else if (rank < budget.loaded + KEEP_EXTRA && d <= DROP_BEYOND) plan.set(id, "keep");
+    else plan.set(id, "drop");
+  });
+  return plan;
+}
+
+export function textureProfile(device: { coarse: boolean; width: number }): TextureProfile {
+  if (device.coarse && device.width < 1100) return { loaded: 12, sharp: 2, normalPx: 512, sharpPx: 1024 };
+  return { loaded: 24, sharp: 4, normalPx: 1024, sharpPx: 2048 };
+}
+
+export function sizedTextureUrl(url: string, px: number): string {
+  return url.replace(/c_limit,w_\d+(,h_\d+)?/, `c_limit,w_${px},h_${px}`);
+}
+
 const DPR_MIN = 0.75;
 const DPR_STEP = 0.25;
 

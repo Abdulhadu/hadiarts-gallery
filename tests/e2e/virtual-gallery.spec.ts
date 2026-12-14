@@ -191,6 +191,8 @@ test("arrow keys walk in the gallery but are left to the page once it is out of 
   await page.setViewportSize({ width: 1280, height: 500 });
   await page.goto("/virtual-gallery");
   await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible({ timeout: 30_000 });
+  await page.keyboard.press("Escape");
+  await expect(page.locator("[data-immersive]")).toHaveAttribute("data-immersive", "no");
   await page.evaluate(() => {
     const w = window as unknown as { lastArrowBlocked?: boolean };
     window.addEventListener("keydown", (e) => {
@@ -219,6 +221,8 @@ test("the map shows the rooms and tapping one walks you there through the doorwa
   await page.goto("/virtual-gallery");
   await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible({ timeout: 30_000 });
   const rooms = page.getByRole("navigation", { name: "Rooms" });
+  const show = page.getByRole("button", { name: "Show map" });
+  if (await show.isVisible()) await show.click();
   await expect(rooms.getByRole("button", { name: "Go to Portraits" })).toBeVisible();
   await expect(rooms.getByRole("button", { name: "Go to Nature" })).toBeVisible();
   await rooms.getByRole("button", { name: "Go to Nature" }).click();
@@ -251,4 +255,42 @@ test("on a 320px phone the map and the walking stick do not overlap", async ({ p
   expect(apart).toBe(true);
   const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(overflow).toBeLessThanOrEqual(0);
+});
+
+test("the gallery opens in full view, shows how to walk, and Esc or Exit returns to the page", async ({
+  page,
+}, info) => {
+  await page.goto("/virtual-gallery");
+  await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible({ timeout: 30_000 });
+  const view = page.locator("[data-immersive]");
+  await expect(view).toHaveAttribute("data-immersive", "yes");
+  const box = await view.boundingBox();
+  const size = page.viewportSize()!;
+  expect(Math.round(box!.width)).toBe(size.width);
+  expect(Math.round(box!.height)).toBe(size.height);
+  const help = page.getByRole("region", { name: "How to walk" });
+  await expect(help).toBeVisible();
+  if (info.project.name === "mobile") await expect(help).toContainText("round stick");
+  else await expect(help).toContainText("Esc");
+  await help.getByRole("button", { name: "Start walking" }).click();
+  await expect(help).toHaveCount(0);
+
+  if (info.project.name === "mobile") await page.getByRole("button", { name: "Exit full view" }).click();
+  else await page.keyboard.press("Escape");
+  await expect(view).toHaveAttribute("data-immersive", "no");
+  await expect(page.getByRole("heading", { level: 1, name: "Virtual gallery" })).toBeInViewport();
+  await page.getByRole("button", { name: "Full view" }).click();
+  await expect(view).toHaveAttribute("data-immersive", "yes");
+});
+
+test("on a phone the painting details sit above the painting, clear of the walking stick", async ({ page }, info) => {
+  test.skip(info.project.name !== "mobile", "phone layout");
+  await page.goto("/virtual-gallery");
+  await expect(page.getByTestId("gallery-canvas").locator("canvas")).toBeVisible({ timeout: 30_000 });
+  await page.getByRole("button", { name: "Next painting" }).click();
+  const panel = await page.getByRole("dialog").boundingBox();
+  const size = page.viewportSize()!;
+  expect(panel!.y + panel!.height).toBeLessThan(size.height * 0.3);
+  const stick = await page.getByTestId("touch-stick").boundingBox();
+  expect(stick!.x + stick!.width / 2).toBeCloseTo(size.width / 2, -1);
 });

@@ -38,7 +38,7 @@ export function TouchStick({ controls }: { controls: RefObject<ControlState> }) 
       ref={base}
       data-testid="touch-stick"
       aria-hidden="true"
-      className="absolute bottom-5 left-5 hidden touch-none rounded-full border border-white/50 bg-black/25 pointer-coarse:block"
+      className="relative hidden shrink-0 touch-none rounded-full border border-white/60 bg-black/30 backdrop-blur-sm pointer-coarse:block"
       style={{ width: SIZE, height: SIZE }}
       onPointerDown={(e) => {
         e.stopPropagation();

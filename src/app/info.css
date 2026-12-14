@@ -189,3 +189,33 @@
     background: var(--color-gold);
   }
 }
+
+@layer components {
+  .gallery-step {
+    display: grid;
+    width: 3.25rem;
+    height: 3.25rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 999px;
+    background: rgb(247 243 236 / 0.92);
+    box-shadow: 0 8px 20px -10px rgb(0 0 0 / 0.5);
+  }
+
+  .gallery-step svg {
+    width: 1.25rem;
+    height: 1.25rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.75;
+  }
+
+  .gallery-key {
+    display: inline-block;
+    min-width: 1.6rem;
+    border: 1px solid rgb(247 243 236 / 0.5);
+    padding: 0 0.35rem;
+    text-align: center;
+    font-family: inherit;
+  }
+}

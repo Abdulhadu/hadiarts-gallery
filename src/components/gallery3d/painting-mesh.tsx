@@ -5,50 +5,56 @@ import type { Texture } from "three";
 import type { ThreeEvent } from "@react-three/fiber";
 import { FRAME_DEPTH, LIP_DEPTH } from "@/modules/gallery3d/instances";
 import type { Placement } from "@/modules/gallery3d/layout";
-import type { TextureAction } from "@/modules/gallery3d/streaming";
+import { sizedTextureUrl, type TextureAction, type TextureProfile } from "@/modules/gallery3d/streaming";
 import { paintingTexture } from "./textures";
 
 const CLICK_SLOP = 6;
-const NORMAL_PX = 1024;
-const SHARP_PX = 2048;
+const RETRY_MS = 1500;
 
 type Loaded = { texture: Texture; px: number };
 
 export function PaintingMesh({
   painting,
   action,
+  profile,
   onSelect,
 }: {
   painting: Placement;
   action: TextureAction;
+  profile: TextureProfile;
   onSelect: (id: string) => void;
 }) {
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const px = loaded?.px ?? 0;
-  const want = action === "sharp" ? SHARP_PX : action === "load" && px === 0 ? NORMAL_PX : 0;
+  const want = action === "sharp" ? profile.sharpPx : action === "load" ? profile.normalPx : 0;
 
   useEffect(() => {
     if (action === "drop") {
       setLoaded(null);
       return;
     }
-    if (want <= px) return;
+    if (want === 0 || want === px) return;
     let cancelled = false;
-    const image = new Image();
-    image.crossOrigin = "anonymous";
-    image.decoding = "async";
-    image.src = want === SHARP_PX ? painting.imageUrlSharp : painting.imageUrl;
-    image
-      .decode()
-      .then(() => {
+    let retry = 0;
+    const attempt = (tries: number) => {
+      const image = new Image();
+      image.crossOrigin = "anonymous";
+      image.decoding = "async";
+      image.onload = () => {
         if (!cancelled)
           setLoaded({ texture: paintingTexture(image, painting.widthM / painting.heightM, want), px: want });
-      })
-      .catch(() => undefined);
+      };
+      image.onerror = () => {
+        if (!cancelled && tries > 0) retry = window.setTimeout(() => attempt(tries - 1), RETRY_MS);
+      };
+      image.src = sizedTextureUrl(painting.imageUrl, want);
+    };
+    attempt(1);
     return () => {
       cancelled = true;
+      window.clearTimeout(retry);
     };
-  }, [action, want, px, painting.imageUrl, painting.imageUrlSharp, painting.widthM, painting.heightM]);
+  }, [action, want, px, painting.imageUrl, painting.widthM, painting.heightM]);
 
   useEffect(() => () => loaded?.texture.dispose(), [loaded]);
 
