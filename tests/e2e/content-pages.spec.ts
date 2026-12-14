@@ -34,14 +34,11 @@ test("the FAQ answers revisions and refunds", async ({ page }) => {
   await expect(page.getByText("There is no refund for customised paintings.")).toBeVisible();
 });
 
-test("home category tiles show real paintings", async ({ page }) => {
+test("home hero shows the portrait painting when no chosen painting is in the database", async ({ page }) => {
   await page.goto("/");
-  for (const name of [/woman holding a sunflower/, /carpet-like pattern/, /tree-lined lane/]) {
-    const img = page.getByRole("img", { name });
-    await img.scrollIntoViewIfNeeded();
-    await expect(img).toBeVisible();
-    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
-  }
+  const img = page.getByRole("img", { name: /woman holding a sunflower/ });
+  await expect(img).toBeVisible();
+  await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.naturalWidth)).toBeGreaterThan(0);
 });
 
 test("pricing shows drying time and contact shows the email", async ({ page }) => {

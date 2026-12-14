@@ -8,6 +8,7 @@ const WIDTHS = [480, 800, 1200] as const;
 export type HomeWork = {
   slug: string;
   href: string;
+  category: string;
   title: string;
   label: string;
   frame: FrameStyle;
@@ -30,6 +31,7 @@ export function toHomeWorks(cards: readonly ProductCard[], cloudName: string): H
       {
         slug: card.slug,
         href: `/art/${card.slug}`,
+        category: card.categorySlug,
         title: card.title,
         label,
         frame: frameFor(card.attributes),

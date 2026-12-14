@@ -37,6 +37,9 @@ function reader(all: ProductCard[], featured: ProductCard[] = []) {
     async listBySlugs() {
       return [];
     },
+    async countPublishedByCategory() {
+      return [];
+    },
     async listRelated() {
       return [];
     },

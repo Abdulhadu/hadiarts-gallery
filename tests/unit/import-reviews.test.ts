@@ -2,7 +2,14 @@ import { describe, expect, it } from "vitest";
 import { importReviewPhotos } from "@/modules/content/import-reviews";
 import type { ReviewFile } from "@/modules/content/reviews";
 
-const base = { username: "u", country: "United States", stars: 5, text: "Great", date: "2026-01-01", repeatClient: false };
+const base = {
+  username: "u",
+  country: "United States",
+  stars: 5,
+  text: "Great",
+  date: "2026-01-01",
+  repeatClient: false,
+};
 const src = "https://fiverr-res.cloudinary.com/image/upload/v1/attachments/delivery/asset/a/b.jpg";
 
 function file(reviews: ReviewFile["reviews"]): ReviewFile {

@@ -1,7 +1,7 @@
 import { z } from "@/lib/zod";
 import { decodeCursor, encodeCursor } from "@/lib/cursor";
 import { AppError, withErrorHandling, type Result } from "@/lib/errors";
-import type { BeforeAfterPair, CatalogReader, ProductCard, ProductDetail } from "./catalog-types";
+import type { BeforeAfterPair, CatalogReader, CategoryCount, ProductCard, ProductDetail } from "./catalog-types";
 import { interleaveByCategory } from "./home-mix";
 
 const DEFAULT_LIMIT = 24;
@@ -81,6 +81,10 @@ export function createCatalogService(repo: CatalogReader) {
       return withErrorHandling("catalog.getHomeMix", async () =>
         interleaveByCategory(await repo.listTopPerCategory(HOME_MIX_PER_CATEGORY)),
       );
+    },
+
+    getCategoryCounts(): Promise<Result<CategoryCount[]>> {
+      return withErrorHandling("catalog.getCategoryCounts", () => repo.countPublishedByCategory());
     },
 
     getBySlugs(slugs: readonly string[]): Promise<Result<ProductCard[]>> {

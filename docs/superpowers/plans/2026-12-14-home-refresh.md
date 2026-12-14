@@ -39,6 +39,7 @@ GitHub workflow. Client components only where motion or toggling needs them.
 service interleave in `tests/unit/home-mix.test.ts`.
 
 **Interfaces:**
+
 - Produces: `CatalogReader.listTopPerCategory(perCategory: number): Promise<ProductCard[]>` (featured first, then
   sort order, per category), `CatalogReader.listBySlugs(slugs: readonly string[]): Promise<ProductCard[]>`;
   `interleaveByCategory(cards: readonly ProductCard[]): ProductCard[]` in `src/modules/catalog/home-mix.ts`;
@@ -46,9 +47,9 @@ service interleave in `tests/unit/home-mix.test.ts`.
   requested order.
 
 - [ ] Tests: `listTopPerCategory(1)` returns one painting per category, featured one first; `listBySlugs` returns
-  only published ones; `interleaveByCategory` of [a1,a2,n1,c1] is [a1,n1,c1,a2].
+      only published ones; `interleaveByCategory` of [a1,a2,n1,c1] is [a1,n1,c1,a2].
 - [ ] Implement with a `row_number() over (partition by category_id order by is_featured desc, sort_order, id)`
-  subquery inside the existing `cards()` filter.
+      subquery inside the existing `cards()` filter.
 - [ ] Run `pnpm test` for those files; commit.
 
 ### Task 2: Hero rotation
@@ -58,6 +59,7 @@ modify `src/components/home/hero.tsx`, `src/app/(site)/page.tsx`. Test `tests/un
 `tests/e2e/home.spec.ts`.
 
 **Interfaces:**
+
 - Produces: `HERO_SLUGS: readonly string[]` (13 slugs in Hadi's order), `HERO_PORTRAIT: HeroSlide`,
   `type HeroSlide = { key; title; label; href; image: { src; srcSet?; width; height; alt } }`,
   `toHeroSlides(cards, cloudName): HeroSlide[]` which orders by `HERO_SLUGS` and inserts the portrait after the
@@ -65,8 +67,8 @@ modify `src/components/home/hero.tsx`, `src/app/(site)/page.tsx`. Test `tests/un
 
 - [ ] Test: slides follow `HERO_SLUGS` order, skip missing slugs, always contain the portrait.
 - [ ] Rotator: 6 s interval, blur crossfade, frame aspect animates to the slide's width/height, pause on
-  hover/focus, prev/next buttons, `aria-live="polite"` caption, no autoplay with reduced motion. First slide
-  rendered on the server with `fetchPriority="high"`.
+      hover/focus, prev/next buttons, `aria-live="polite"` caption, no autoplay with reduced motion. First slide
+      rendered on the server with `fetchPriority="high"`.
 - [ ] e2e: hero shows a painting caption link and the next button changes the caption.
 
 ### Task 3: Painting ring ("What I paint")
@@ -75,8 +77,8 @@ modify `src/components/home/hero.tsx`, `src/app/(site)/page.tsx`. Test `tests/un
 `tests/e2e/home.spec.ts`.
 
 - [ ] Ring of up to 24 slides from `getHomeMix`, CSS `rotateY(i*360/n) translateZ(r)`, slow spin via CSS
-  animation paused on hover and reduced motion; category buttons set `data-active` to dim others and rotate the
-  active group to the front. Centre: heading "What I paint" and links to the 4 categories.
+      animation paused on hover and reduced motion; category buttons set `data-active` to dim others and rotate the
+      active group to the front. Centre: heading "What I paint" and links to the 4 categories.
 - [ ] e2e: the 4 category links are visible and no horizontal scroll at 360 px.
 
 ### Task 4: Mixed wall
@@ -108,4 +110,4 @@ modify `src/components/home/hero.tsx`, `src/app/(site)/page.tsx`. Test `tests/un
 ### Task 7: Checks, docs, deploy
 
 - [ ] `pnpm check`, e2e, Lighthouse home, phone check in the browser, Unslop audit, docs and change log, push,
-  live verification.
+      live verification.

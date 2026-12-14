@@ -5,6 +5,7 @@ import type {
   BeforeAfterPair,
   CardMedia,
   CatalogReader,
+  CategoryCount,
   ListPublishedQuery,
   ProductCard,
   ProductDetail,
@@ -119,6 +120,23 @@ export function createCatalogRepository(db: Database): CatalogReader {
     listBySlugs(slugs: readonly string[]) {
       if (slugs.length === 0) return Promise.resolve([]);
       return cards(and(inArray(products.slug, [...slugs]), isNotNull(mainImage.cloudinaryId)), slugs.length);
+    },
+
+    async countPublishedByCategory(): Promise<CategoryCount[]> {
+      return db
+        .select({ categorySlug: categories.slug, count: sql<number>`count(*)::int` })
+        .from(products)
+        .innerJoin(categories, eq(categories.id, products.categoryId))
+        .innerJoin(productTypes, eq(productTypes.id, products.productTypeId))
+        .where(
+          and(
+            eq(products.status, "published"),
+            eq(categories.isPublished, true),
+            eq(productTypes.key, "painting"),
+            sql`exists (select 1 from ${productMedia} m where m.product_id = ${products.id} and m.kind::text <> ${CLIENT_PHOTO})`,
+          ),
+        )
+        .groupBy(categories.slug);
     },
 
     listRelated(productId: string, categorySlug: string, limit: number) {

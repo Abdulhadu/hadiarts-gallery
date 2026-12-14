@@ -2,7 +2,7 @@ import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { site } from "@/lib/site";
-import { categoryTiles } from "@/modules/catalog/sample-works";
+import { PORTRAIT_SLIDE } from "@/modules/catalog/hero-selection";
 import { faqItems } from "@/modules/content/faq";
 import { findPolicy, policySlugs } from "@/modules/content/policies";
 
@@ -75,12 +75,10 @@ describe("site contact", () => {
   });
 });
 
-describe("category tiles", () => {
-  it("each show a real painting that exists in public/", () => {
-    for (const tile of categoryTiles) {
-      expect(tile.image.src).toMatch(/^\/images\/.+\.webp$/);
-      expect(tile.image.alt.length).toBeGreaterThan(10);
-      expect(existsSync(join(process.cwd(), "public", tile.image.src))).toBe(true);
-    }
+describe("hero portrait", () => {
+  it("shows a real painting that exists in public/", () => {
+    expect(PORTRAIT_SLIDE.image.src).toMatch(/^\/images\/.+\.webp$/);
+    expect(PORTRAIT_SLIDE.image.alt.length).toBeGreaterThan(10);
+    expect(existsSync(join(process.cwd(), "public", PORTRAIT_SLIDE.image.src))).toBe(true);
   });
 });

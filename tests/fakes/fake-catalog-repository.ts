@@ -62,6 +62,12 @@ export class FakeCatalogRepository implements CatalogReader {
     });
   }
 
+  async countPublishedByCategory() {
+    const counts = new Map<string, number>();
+    for (const card of this.cards) counts.set(card.categorySlug, (counts.get(card.categorySlug) ?? 0) + 1);
+    return [...counts].map(([categorySlug, count]) => ({ categorySlug, count }));
+  }
+
   async listBySlugs(slugs: readonly string[]): Promise<ProductCard[]> {
     return this.cards.filter((card) => slugs.includes(card.slug));
   }

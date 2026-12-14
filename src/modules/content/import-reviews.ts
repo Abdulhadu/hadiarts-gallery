@@ -16,7 +16,7 @@ function checkSource(url: string): string {
 }
 
 async function withPhoto(review: Review, deps: ReviewPhotoDeps): Promise<Review> {
-  if (!review.photoSource || review.photo) return review;
+  if (!review.photoSource || review.photo || review.hiddenPhotoReason) return review;
   const bytes = await deps.download(checkSource(review.photoSource));
   const photo = await deps.upload(bytes, `review-${review.id}`);
   return { ...review, photo };

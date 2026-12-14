@@ -17,6 +17,7 @@ const reviewSchema = z.object({
   repeatClient: z.boolean(),
   photoSource: z.string().url().nullable(),
   photo: photoSchema.nullable(),
+  hiddenPhotoReason: z.string().min(1).optional(),
 });
 
 const fileSchema = z.object({
@@ -41,6 +42,10 @@ export function reviewStats(reviews: readonly Review[]): { count: number; averag
   if (reviews.length === 0) return { count: 0, average: 0 };
   const total = reviews.reduce((sum, review) => sum + review.stars, 0);
   return { count: reviews.length, average: Math.round((total / reviews.length) * 10) / 10 };
+}
+
+export function shownPhoto(review: Review): Review["photo"] {
+  return review.hiddenPhotoReason ? null : review.photo;
 }
 
 export function visibleReviews(reviews: readonly Review[]): Review[] {

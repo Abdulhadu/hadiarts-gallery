@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fiverrReviews, parseReviewFile, reviewStats, visibleReviews } from "@/modules/content/reviews";
+import { fiverrReviews, parseReviewFile, reviewStats, shownPhoto, visibleReviews } from "@/modules/content/reviews";
 
 describe("Fiverr reviews", () => {
   it("parses all 53 reviews from the export", () => {
@@ -22,7 +22,19 @@ describe("Fiverr reviews", () => {
 
   it("rejects a review without text", () => {
     expect(() =>
-      parseReviewFile({ source: "Fiverr", profileUrl: "https://x.test", gigUrl: "https://x.test", reviews: [{ id: 1 }] }),
+      parseReviewFile({
+        source: "Fiverr",
+        profileUrl: "https://x.test",
+        gigUrl: "https://x.test",
+        reviews: [{ id: 1 }],
+      }),
     ).toThrow();
+  });
+
+  it("never shows a photo that was hidden, such as a portrait of a child", () => {
+    const child = fiverrReviews.reviews.find((r) => r.id === 39)!;
+    expect(child.photo).not.toBeNull();
+    expect(shownPhoto(child)).toBeNull();
+    expect(shownPhoto(fiverrReviews.reviews.find((r) => r.id === 1)!)).not.toBeNull();
   });
 });
