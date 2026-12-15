@@ -296,3 +296,12 @@ test("on a phone the painting details sit above the painting, clear of the walki
   const stick = await page.getByTestId("touch-stick").boundingBox();
   expect(stick!.x + stick!.width / 2).toBeCloseTo(size.width / 2, -1);
 });
+
+test("the gallery loads without script errors on phones and computers", async ({ page }) => {
+  const errors: string[] = [];
+  page.on("pageerror", (e) => errors.push(e.message));
+  await page.goto("/virtual-gallery");
+  await expect(page.getByTestId("gallery-map")).toBeVisible();
+  await page.waitForTimeout(1000);
+  expect(errors).toEqual([]);
+});

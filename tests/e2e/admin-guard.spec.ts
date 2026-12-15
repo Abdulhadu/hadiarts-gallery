@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { signInAsAdmin } from "./helpers/admin-session";
 
 test("admin pages send a signed-out visitor to the sign-in page", async ({ page }) => {
   await page.goto("/admin");
@@ -36,4 +37,28 @@ test("an invalid address shows an error on the form", async ({ page }) => {
 test("the check-email page explains what to do next", async ({ page }) => {
   await page.goto("/admin/check-email");
   await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+});
+
+test("the studio overview links to every section and the menu is easy to tap", async ({ page, context, baseURL }) => {
+  await signInAsAdmin(context, baseURL!);
+  await page.goto("/admin");
+  const main = page.getByRole("main");
+  await expect(main).not.toContainText("milestone");
+  for (const name of ["Orders", "Paintings", "3D gallery", "Prices", "Shipping"]) {
+    await expect(
+      main.getByRole("list", { name: "Studio sections" }).getByRole("link", { name: new RegExp(`^${name}`) }),
+    ).toBeVisible();
+  }
+  const link = page.getByRole("navigation", { name: "Studio" }).getByRole("link", { name: "Orders" });
+  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(36);
+});
+
+test("the studio overview lists launch problems by name, never their values", async ({ page, context, baseURL }) => {
+  await signInAsAdmin(context, baseURL!);
+  await page.goto("/admin");
+  const panel = page.getByRole("region", { name: "Launch check" });
+  await expect(panel).toContainText("RATE_LIMITS is off");
+  await expect(panel).toContainText("TURNSTILE_SECRET_KEY is a Cloudflare test key");
+  const html = await page.content();
+  expect(html).not.toContain(process.env.AUTH_SECRET!);
 });

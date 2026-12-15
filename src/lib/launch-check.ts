@@ -34,6 +34,7 @@ export function launchProblems(env: Source): string[] {
     problems.push("TURNSTILE_SECRET_KEY is a Cloudflare test key");
   if (env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.startsWith("1x") || env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.startsWith("2x"))
     problems.push("NEXT_PUBLIC_TURNSTILE_SITE_KEY is a Cloudflare test key");
+  if (env.RATE_LIMITS === "off") problems.push("RATE_LIMITS is off, so the forms have no flood protection");
   if (env.EMAIL_TRANSPORT === "log") problems.push("EMAIL_TRANSPORT is log, so no email would be sent");
   if (present(env, "AUTH_SECRET") && (env.AUTH_SECRET ?? "").length < 32)
     problems.push("AUTH_SECRET is shorter than 32 characters");

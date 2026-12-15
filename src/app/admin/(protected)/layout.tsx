@@ -8,23 +8,23 @@ export default async function ProtectedLayout({ children }: Readonly<{ children:
   return (
     <>
       <div className="border-charcoal/10 mb-10 flex flex-wrap items-center justify-between gap-4 border-b pb-4">
-        <nav aria-label="Studio" className="flex flex-wrap gap-6 text-sm font-medium">
-          <Link href="/admin" className="hover:text-sienna">
+        <nav aria-label="Studio" className="-my-2 flex flex-wrap gap-x-5 text-sm font-medium">
+          <Link href="/admin" className="hover:text-sienna inline-flex min-h-10 items-center">
             Overview
           </Link>
-          <Link href="/admin/orders" className="hover:text-sienna">
+          <Link href="/admin/orders" className="hover:text-sienna inline-flex min-h-10 items-center">
             Orders
           </Link>
-          <Link href="/admin/paintings" className="hover:text-sienna">
+          <Link href="/admin/paintings" className="hover:text-sienna inline-flex min-h-10 items-center">
             Paintings
           </Link>
-          <Link href="/admin/gallery" className="hover:text-sienna">
+          <Link href="/admin/gallery" className="hover:text-sienna inline-flex min-h-10 items-center">
             3D gallery
           </Link>
-          <Link href="/admin/prices" className="hover:text-sienna">
+          <Link href="/admin/prices" className="hover:text-sienna inline-flex min-h-10 items-center">
             Prices
           </Link>
-          <Link href="/admin/shipping" className="hover:text-sienna">
+          <Link href="/admin/shipping" className="hover:text-sienna inline-flex min-h-10 items-center">
             Shipping
           </Link>
         </nav>
@@ -35,7 +35,7 @@ export default async function ProtectedLayout({ children }: Readonly<{ children:
             await signOut({ redirectTo: "/admin/sign-in" });
           }}
         >
-          <button type="submit" className="text-sienna text-sm underline underline-offset-4">
+          <button type="submit" className="text-sienna min-h-10 text-sm underline underline-offset-4">
             Sign out
           </button>
         </form>

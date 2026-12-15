@@ -31,6 +31,8 @@ export function securityHeaders(mode: Mode, options: HeaderOptions = {}): { key:
     { key: "X-Content-Type-Options", value: "nosniff" },
     { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
     { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+    { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+    { key: "X-Frame-Options", value: "DENY" },
   ];
   if (options.noindex) headers.push({ key: "X-Robots-Tag", value: "noindex, nofollow" });
   return headers;

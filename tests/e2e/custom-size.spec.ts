@@ -162,7 +162,7 @@ test("on a phone a finger draws the canvas without scrolling the page, and the p
   expect(await page.evaluate(() => window.scrollY)).toBe(before);
   await wall.getByRole("button", { name: "Done, use this size" }).click();
   await expect(wall).toBeHidden();
-  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+  await expect.poll(() => page.evaluate(() => document.documentElement.style.overflow)).toBe("");
 });
 
 test("a leftover custom number does not block a standard size", async ({ page }) => {
