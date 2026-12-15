@@ -1,3 +1,4 @@
+import { sizeText } from "@/modules/commission/custom-size";
 import { countryName } from "@/lib/countries";
 import { formatMoney } from "@/lib/money";
 import { COMMISSION_TYPES } from "@/modules/commission/commission-types";
@@ -47,7 +48,8 @@ export function paymentFromEnv(env: Record<string, string | undefined>): Payment
 export function orderSubject(selections: Record<string, unknown>): string {
   const s = selections;
   const type = COMMISSION_TYPES.find((t) => t.key === s.type)?.label ?? "Painting";
-  const size = typeof s.sizeKey === "string" ? `, ${s.sizeKey.replace("x", " × ")} in` : "";
+  const text = sizeText(s);
+  const size = text ? `, ${text}` : "";
   const figures = typeof s.figures === "number" && s.figures > 1 ? `, ${s.figures} figures` : "";
   return `${type}${size}${figures}`;
 }

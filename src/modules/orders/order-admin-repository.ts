@@ -1,3 +1,4 @@
+import { sizeText } from "@/modules/commission/custom-size";
 import { and, asc, count, desc, eq, inArray, isNull, sql, type SQL } from "drizzle-orm";
 import type { Database } from "@/db/connect";
 import { invoices, orderPhotos, orders, orderStatusHistory } from "@/db/schema";
@@ -41,6 +42,7 @@ export function createOrderAdminRepository(db: Database): OrderAdminStore {
         ...row,
         typeKey: typeof selections.type === "string" ? selections.type : null,
         sizeKey: typeof selections.sizeKey === "string" ? selections.sizeKey : null,
+        sizeText: sizeText(selections),
         photoCount: Number(n ?? 0),
       }));
     },

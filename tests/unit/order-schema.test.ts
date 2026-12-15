@@ -38,4 +38,51 @@ describe("order input", () => {
     expect(normaliseWhatsapp(" +1 (415) 555-0100 ")).toBe("14155550100");
     expect(normaliseWhatsapp("00923001234567")).toBe("923001234567");
   });
+
+  it("accepts a custom size in inches and needs both sides of at least 8 by 10", () => {
+    const parsed = orderInput.parse({ ...validOrder, sizeKey: "custom", customWidthIn: 24.26, customHeightIn: 30 });
+    expect(parsed).toMatchObject({ sizeKey: "custom", customWidthIn: 24.3, customHeightIn: 30 });
+    for (const custom of [
+      {},
+      { customWidthIn: 24 },
+      { customWidthIn: 7, customHeightIn: 30 },
+      { customWidthIn: 8, customHeightIn: 9 },
+      { customWidthIn: 24, customHeightIn: 121 },
+    ]) {
+      expect(orderInput.safeParse({ ...validOrder, sizeKey: "custom", ...custom }).success).toBe(false);
+    }
+  });
+
+  it("reports a too small custom size even while later answers are still empty", () => {
+    const result = orderInput.safeParse({
+      ...validOrder,
+      type: "abstract",
+      notes: "",
+      photos: [],
+      photoSession: "",
+      name: "",
+      email: "",
+      whatsapp: "",
+      country: "",
+      sizeKey: "custom",
+      customWidthIn: 7,
+      customHeightIn: 9,
+    });
+    const paths = result.error?.issues.map((issue) => issue.path[0]);
+    expect(paths).toContain("customWidthIn");
+    expect(paths).toContain("name");
+  });
+
+  it("ignores an out of range custom number left behind when a standard size is chosen", () => {
+    const parsed = orderInput.safeParse({ ...validOrder, customWidthIn: 150, customHeightIn: 0.5 });
+    expect(parsed.success).toBe(true);
+    const custom = orderInput.safeParse({ ...validOrder, sizeKey: "custom", customWidthIn: 150, customHeightIn: 30 });
+    expect(custom.error?.issues.map((i) => i.message)).toContain("Up to 120 in; write to Hadi for larger");
+  });
+
+  it("drops custom numbers when a standard size is chosen", () => {
+    const parsed = orderInput.parse({ ...validOrder, customWidthIn: 24, customHeightIn: 30 });
+    expect(parsed.customWidthIn).toBeUndefined();
+    expect(parsed.customHeightIn).toBeUndefined();
+  });
 });

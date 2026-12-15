@@ -3,12 +3,15 @@
 import type { UseFormReturn } from "react-hook-form";
 import { formatMoney } from "@/lib/money";
 import { COMMISSION_TYPES, type PriceRow } from "@/modules/commission/commission-types";
+import { CUSTOM_KEY, selectedSize } from "@/modules/commission/custom-size";
+import type { PriceOption } from "@/modules/commission/pricing";
+import { CustomSizeCard } from "./custom-size/custom-size-card";
 import type { OrderForm } from "./commission-form";
 import { CheckRow, ChoiceCard, FieldError, StepHeading } from "./form-ui";
 
 export const FIGURE_TYPES = ["memorial", "pet", "family", "couple"];
 
-function plus(row: PriceRow | undefined, cents: number | undefined) {
+function plus(row: PriceOption | undefined, cents: number | undefined) {
   if (!row || row.basePriceCents === null || !cents) return null;
   return `+${formatMoney(cents, "USD")}`;
 }
@@ -41,8 +44,14 @@ export function StepType({ form }: { form: UseFormReturn<OrderForm> }) {
 }
 
 export function StepSize({ form, prices }: { form: UseFormReturn<OrderForm>; prices: PriceRow[] }) {
-  const [type, sizeKey, figures] = form.watch(["type", "sizeKey", "figures"]);
-  const selected = prices.find((p) => p.sizeKey === sizeKey);
+  const [type, sizeKey, figures, customWidthIn, customHeightIn] = form.watch([
+    "type",
+    "sizeKey",
+    "figures",
+    "customWidthIn",
+    "customHeightIn",
+  ]);
+  const selected = selectedSize({ sizeKey, customWidthIn, customHeightIn }, prices)?.option;
   const errors = form.formState.errors;
   return (
     <div>
@@ -68,6 +77,18 @@ export function StepSize({ form, prices }: { form: UseFormReturn<OrderForm>; pri
               }
             />
           ))}
+          <div>
+            <ChoiceCard
+              name="sizeKey"
+              value={CUSTOM_KEY}
+              checked={sizeKey === CUSTOM_KEY}
+              onChange={() => form.setValue("sizeKey", CUSTOM_KEY, { shouldValidate: true })}
+              title="Custom size"
+              detail="Any size from 8 × 10 in. See it on your wall before you choose."
+              aside={<span className="text-graphite">Priced by size</span>}
+            />
+            {sizeKey === CUSTOM_KEY ? <CustomSizeCard form={form} prices={prices} /> : null}
+          </div>
         </div>
         <FieldError id="size-error" message={errors.sizeKey?.message} />
       </fieldset>

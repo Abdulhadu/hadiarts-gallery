@@ -19,7 +19,7 @@ export type OrderForm = z.input<typeof orderInput>;
 
 const STEPS: { title: string; fields: FieldPath<OrderForm>[] }[] = [
   { title: "Subject", fields: ["type"] },
-  { title: "Size", fields: ["sizeKey", "figures", "background", "rush"] },
+  { title: "Size", fields: ["sizeKey", "customWidthIn", "customHeightIn", "figures", "background", "rush"] },
   { title: "Photos", fields: ["photoSession", "photos", "notes"] },
   { title: "Details", fields: ["name", "email", "whatsapp", "country"] },
   { title: "Review", fields: [] },
@@ -44,6 +44,8 @@ export function CommissionForm({ prices, siteKey, countries, table }: Props) {
       photoSession: "",
       type: undefined,
       sizeKey: undefined,
+      customWidthIn: undefined,
+      customHeightIn: undefined,
       figures: 1,
       background: false,
       rush: false,
