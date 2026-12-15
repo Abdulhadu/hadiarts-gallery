@@ -71,7 +71,15 @@ describe("faq", () => {
 
 describe("site contact", () => {
   it("publishes Hadi's email", () => {
-    expect(site.email).toBe("hadi27767@gmail.com");
+    expect(site.email).toBe("hello@hadiarts.com");
+  });
+
+  it("uses the studio address in the FAQ and policies", () => {
+    const faqText = faqItems.map((f) => f.answer).join(" ");
+    const policyText = JSON.stringify(policySlugs.map((s) => findPolicy(s)));
+    expect(faqText).toContain("hello@hadiarts.com");
+    expect(policyText).toContain("hello@hadiarts.com");
+    expect(`${faqText} ${policyText}`).not.toContain("gmail.com");
   });
 });
 

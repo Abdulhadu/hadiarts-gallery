@@ -120,7 +120,7 @@ const policies = {
       },
       {
         heading: "Questions",
-        body: ["To ask about the information held about you, email hadi27767@gmail.com."],
+        body: ["To ask about the information held about you, email hello@hadiarts.com."],
       },
     ],
   },

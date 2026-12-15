@@ -41,7 +41,7 @@ export const faqItems: readonly FaqItem[] = [
   },
   {
     question: "How do I reach Hadi?",
-    answer: "Email hadi27767@gmail.com, use the contact form, or message on WhatsApp.",
+    answer: "Email hello@hadiarts.com, use the contact form, or message on WhatsApp.",
     link: { href: "/contact", label: "Contact" },
   },
 ];

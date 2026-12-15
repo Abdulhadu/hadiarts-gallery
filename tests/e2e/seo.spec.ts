@@ -82,7 +82,7 @@ test("robots.txt keeps the studio out of search and points to the sitemap", asyn
 test("the home page describes the business and the FAQ is marked up as questions", async ({ page }) => {
   await page.goto("/");
   const org = (await jsonLd(page)).find((b) => b["@type"] === "Organization")!;
-  expect(org).toMatchObject({ name: "HadiArts Gallery", email: "hadi27767@gmail.com" });
+  expect(org).toMatchObject({ name: "HadiArts Gallery", email: "hello@hadiarts.com" });
   await page.goto("/faq");
   const faq = (await jsonLd(page)).find((b) => b["@type"] === "FAQPage")!;
   expect((faq.mainEntity as unknown[]).length).toBeGreaterThanOrEqual(5);
