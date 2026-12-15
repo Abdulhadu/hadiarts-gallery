@@ -22,7 +22,7 @@ const REQUIRED = [
 const DATABASE_ADDRESS = /^postgres(ql)?:\/\/[^\s"']+$/;
 const SITE_KEY = /^[0-3]x[\w-]{8,}$/;
 
-const INVOICE_KEYS = ["INVOICE_PAYONEER_EMAIL", "INVOICE_BANK_IBAN"] as const;
+const INVOICE_KEYS = ["INVOICE_PAYONEER_EMAIL", "INVOICE_US_ACCOUNT_NUMBER", "INVOICE_BANK_IBAN"] as const;
 
 function present(env: Source, key: string): boolean {
   return Boolean(env[key]?.trim());
@@ -64,7 +64,9 @@ function sameOrigin(a = "", b = ""): boolean {
 export function launchWarnings(env: Source): string[] {
   const warnings: string[] = [];
   if (!INVOICE_KEYS.some((key) => present(env, key)))
-    warnings.push("No INVOICE_PAYONEER_EMAIL or INVOICE_BANK_IBAN, so invoices show no way to pay");
+    warnings.push(
+      "No INVOICE_PAYONEER_EMAIL, INVOICE_US_ACCOUNT_NUMBER or INVOICE_BANK_IBAN, so invoices show no way to pay",
+    );
   if (env.EMAIL_FROM?.includes("@resend.dev"))
     warnings.push("EMAIL_FROM uses the Resend test sender, which only delivers to the account owner");
   return warnings;

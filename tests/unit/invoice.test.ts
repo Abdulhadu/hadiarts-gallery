@@ -41,7 +41,7 @@ describe("invoice", () => {
     expect(data.payment).toEqual([
       { title: "Payoneer", lines: ["Send to: hadi@payoneer.test"] },
       {
-        title: "Bank transfer",
+        title: "Bank transfer in Pakistan (PKR)",
         lines: ["Bank: Test Bank", "Account title: Abdul Hadi", "IBAN: PK00TEST0000000000000000", "SWIFT: TESTPKKA"],
       },
     ]);
@@ -57,11 +57,65 @@ describe("invoice", () => {
     ).toEqual({ bank: { name: "B", accountTitle: "T", iban: "PK00" } });
   });
 
+  it("adds a US bank transfer for buyers abroad, between Payoneer and the Pakistan bank", () => {
+    const us = {
+      accountName: "Abdul Hadi",
+      accountNumber: "000111222333",
+      routingNumber: "011000015",
+      accountType: "Checking",
+      bankName: "Test US Bank",
+      bankAddress: "1 Test Street, Testville, NJ 00000",
+    };
+    const data = invoiceData(order, { number: "X-3", issuedOn: new Date() }, { ...payment, usBank: us });
+    expect(data.payment.map((m) => m.title)).toEqual([
+      "Payoneer",
+      "US bank transfer (ACH, USD)",
+      "Bank transfer in Pakistan (PKR)",
+    ]);
+    expect(data.payment[1]!.lines).toEqual([
+      "Account name: Abdul Hadi",
+      "Account number: 000111222333",
+      "Routing number (ACH): 011000015",
+      "Account type: Checking",
+      "Bank: Test US Bank, 1 Test Street, Testville, NJ 00000",
+    ]);
+  });
+
+  it("reads the US bank only when name, account and routing numbers are all set", () => {
+    const base = {
+      INVOICE_US_ACCOUNT_NAME: "Abdul Hadi",
+      INVOICE_US_ACCOUNT_NUMBER: "000111222333",
+      INVOICE_US_ROUTING_NUMBER: "011000015",
+      INVOICE_US_BANK_NAME: "Test US Bank",
+    };
+    expect(paymentFromEnv({ INVOICE_US_ACCOUNT_NUMBER: "000111222333" })).toBeNull();
+    expect(paymentFromEnv(base)).toEqual({
+      usBank: {
+        accountName: "Abdul Hadi",
+        accountNumber: "000111222333",
+        routingNumber: "011000015",
+        bankName: "Test US Bank",
+      },
+    });
+    const full = paymentFromEnv({ ...base, INVOICE_US_ACCOUNT_TYPE: "Checking", INVOICE_US_BANK_ADDRESS: "Somewhere" });
+    expect(full?.usBank).toMatchObject({ accountType: "Checking", bankAddress: "Somewhere" });
+  });
+
   it("renders a one-page PDF even with long notes-like text in the name", async () => {
     const data = invoiceData(
       { ...order, customerName: "A".repeat(120) },
       { number: "HA-1", issuedOn: new Date() },
-      payment,
+      {
+        ...payment,
+        usBank: {
+          accountName: "Abdul Hadi",
+          accountNumber: "000111222333",
+          routingNumber: "011000015",
+          accountType: "Checking (Current)",
+          bankName: "Test US Bank",
+          bankAddress: "885 Test Road, Testville, NJ 00000",
+        },
+      },
     );
     const pdf = await renderInvoicePdf(data);
     expect(pdf.subarray(0, 5).toString()).toBe("%PDF-");

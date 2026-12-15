@@ -2,11 +2,9 @@ import { sizeText } from "@/modules/commission/custom-size";
 import { countryName } from "@/lib/countries";
 import { formatMoney } from "@/lib/money";
 import { COMMISSION_TYPES } from "@/modules/commission/commission-types";
+import { paymentMethods, type PaymentDetails } from "./invoice-payment";
 
-export type PaymentDetails = {
-  payoneerEmail?: string;
-  bank?: { name: string; accountTitle: string; iban: string; swift?: string };
-};
+export { paymentFromEnv, type PaymentDetails } from "./invoice-payment";
 
 export type InvoiceOrder = {
   number: string;
@@ -29,22 +27,6 @@ export type InvoiceData = {
   reference: string;
 };
 
-function clean(value: string | undefined): string | undefined {
-  const trimmed = value?.trim();
-  return trimmed ? trimmed : undefined;
-}
-
-export function paymentFromEnv(env: Record<string, string | undefined>): PaymentDetails | null {
-  const payoneerEmail = clean(env.INVOICE_PAYONEER_EMAIL);
-  const [name, accountTitle, iban] = [env.INVOICE_BANK_NAME, env.INVOICE_BANK_ACCOUNT_TITLE, env.INVOICE_BANK_IBAN].map(
-    clean,
-  );
-  const swift = clean(env.INVOICE_BANK_SWIFT);
-  const bank = name && accountTitle && iban ? { name, accountTitle, iban, ...(swift ? { swift } : {}) } : undefined;
-  if (!payoneerEmail && !bank) return null;
-  return { ...(payoneerEmail ? { payoneerEmail } : {}), ...(bank ? { bank } : {}) };
-}
-
 export function orderSubject(selections: Record<string, unknown>): string {
   const s = selections;
   const type = COMMISSION_TYPES.find((t) => t.key === s.type)?.label ?? "Painting";
@@ -62,20 +44,6 @@ export function invoiceData(
   payment: PaymentDetails,
 ): InvoiceData {
   const money = (cents: number) => formatMoney(cents, order.currency);
-  const methods: InvoiceData["payment"] = [];
-  if (payment.payoneerEmail) methods.push({ title: "Payoneer", lines: [`Send to: ${payment.payoneerEmail}`] });
-  if (payment.bank) {
-    const b = payment.bank;
-    methods.push({
-      title: "Bank transfer",
-      lines: [
-        `Bank: ${b.name}`,
-        `Account title: ${b.accountTitle}`,
-        `IBAN: ${b.iban}`,
-        ...(b.swift ? [`SWIFT: ${b.swift}`] : []),
-      ],
-    });
-  }
   return {
     number: invoice.number,
     issuedOn: DATE.format(invoice.issuedOn),
@@ -88,7 +56,7 @@ export function invoiceData(
       },
     ],
     total: money(order.quotedCents + order.shippingCents),
-    payment: methods,
+    payment: paymentMethods(payment),
     reference: `Please write ${invoice.number} as the payment reference.`,
   };
 }
