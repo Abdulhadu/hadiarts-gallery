@@ -3,7 +3,7 @@ import { pageProblems, redirectProblems, SMOKE_PATHS } from "@/modules/ops/smoke
 async function main() {
   const base = (process.argv[2] ?? process.env.SMOKE_URL ?? "").replace(/\/$/, "");
   if (!base.startsWith("https://"))
-    throw new Error("Pass the live https address, for example pnpm smoke https://hadiarts-gallery.netlify.app");
+    throw new Error("Pass the live https address, for example pnpm smoke https://hadiarts.com");
   const problems: string[] = [];
   for (const path of SMOKE_PATHS) {
     const response = await fetch(`${base}${path}`, { redirect: "follow" });

@@ -12,7 +12,7 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     env:
-      SITE_URL: ${{ vars.SITE_URL || 'https://hadiarts-gallery.netlify.app' }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://hadiarts.com' }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

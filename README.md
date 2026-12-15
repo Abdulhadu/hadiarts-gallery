@@ -51,7 +51,7 @@ recognized, run `npm install -g pnpm@12.26.0` and open a new terminal.
 | New migration                                                                      | `pnpm db:generate --name <change>`                               |
 | Import paintings from `content/paintings`                                          | `pnpm import:paintings` (add `--dry-run` to preview)             |
 | Give paintings a frame by category (portraits gold, abstract black, nature walnut) | `pnpm frames:assign` (add `--dry-run` to preview)                |
-| Check the live site                                                                | `pnpm smoke https://hadiarts-gallery.netlify.app`                |
+| Check the live site                                                                | `pnpm smoke https://hadiarts.com`                                |
 
 ## Release flow
 
