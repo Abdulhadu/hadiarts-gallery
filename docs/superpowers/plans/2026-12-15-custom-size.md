@@ -32,6 +32,7 @@
 **Files:** Create `src/modules/commission/custom-size.ts`; Test `tests/unit/custom-size.test.ts`
 
 **Produces:**
+
 - `CUSTOM_MIN = { short: 8, long: 10 }`, `CUSTOM_MAX_SIDE = 120`, `CUSTOM_PRICED_MAX = { short: 36, long: 48 }`, `SMALL_SURCHARGE_CENTS = 1000`
 - `inchesFrom(value: number, unit: "in" | "cm"): number` (1 decimal)
 - `matchCustomSize(w: number, h: number, rows: PriceRow[]): CustomMatch` where `CustomMatch = { kind: "too-small" } | { kind: "quote" } | { kind: "priced"; row: PriceRow; label: string }`
