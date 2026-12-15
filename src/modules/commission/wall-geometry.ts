@@ -48,3 +48,27 @@ export function moveRect(rect: Rect, pointer: Point, grab: Point, wallIn: number
     y: snap(clamp(pointer.y - grab.y, CEILING_GAP_IN, bottomLimit(wallIn) - rect.h)),
   };
 }
+
+export type Inset = { top: number; right: number; bottom: number };
+export type View = { x: number; y: number; w: number; h: number; k: number };
+
+const ROOM_TOP_IN = -6;
+const MIN_VIEW_WIDTH_IN = 120;
+const SIDE_ROOM_IN = 40;
+
+export function viewFor(box: { w: number; h: number }, wallIn: number, canvasWidth: number, inset: Inset): View {
+  const freeW = Math.max(1, box.w - inset.right);
+  const freeH = Math.max(1, box.h - inset.top - inset.bottom);
+  const bottom = wallIn + FLOOR_DEPTH_IN;
+  const needH = bottom - ROOM_TOP_IN;
+  const needW = Math.max(canvasWidth + SIDE_ROOM_IN, MIN_VIEW_WIDTH_IN);
+  const k = Math.max(needH / freeH, needW / freeW);
+  const centreY = (ROOM_TOP_IN + bottom) / 2;
+  return {
+    x: WALL_WIDTH_IN / 2 - (freeW / 2) * k,
+    y: centreY - (inset.top + freeH / 2) * k,
+    w: box.w * k,
+    h: box.h * k,
+    k,
+  };
+}

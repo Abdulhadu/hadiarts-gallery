@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
 import type { PriceRow } from "@/modules/commission/commission-types";
-import { customLabel, customOption, inchesFrom, matchCustomSize, sizeText } from "@/modules/commission/custom-size";
+import {
+  customLabel,
+  customOption,
+  inchesFrom,
+  matchCustomSize,
+  selectedSize,
+  sizeText,
+} from "@/modules/commission/custom-size";
 
 function row(sizeKey: string, w: number, h: number, base: number | null, isActive = true): PriceRow {
   return {
@@ -104,5 +111,31 @@ describe("custom size helpers", () => {
     expect(sizeText({ sizeKey: "custom", customWidthIn: 24, customHeightIn: 30 })).toBe("24 × 30 in (custom)");
     expect(sizeText({ sizeKey: "custom" })).toBe("Custom size");
     expect(sizeText({})).toBeNull();
+  });
+});
+
+describe("selected size", () => {
+  it("returns the standard row or the custom option with its size in cm", () => {
+    expect(selectedSize({ sizeKey: "16x20" }, ROWS)).toMatchObject({
+      option: { basePriceCents: 12000 },
+      widthCm: 41,
+      heightCm: 51,
+    });
+    expect(selectedSize({ sizeKey: "custom", customWidthIn: 24, customHeightIn: 30 }, ROWS)).toMatchObject({
+      option: { label: "24 × 30 in (custom)", basePriceCents: 18000 },
+      widthCm: 61,
+      heightCm: 76,
+    });
+    expect(selectedSize({ sizeKey: "custom", customWidthIn: 24 }, ROWS)).toBeNull();
+    expect(selectedSize({}, ROWS)).toBeNull();
+  });
+});
+
+describe("size presets", () => {
+  it("lists paper sizes that all meet the minimum and the active canvas sizes", async () => {
+    const { PAPER_SIZES, canvasSizes } = await import("@/modules/commission/size-presets");
+    for (const p of PAPER_SIZES) expect(matchCustomSize(p.w, p.h, ROWS).kind).not.toBe("too-small");
+    const rows = ROWS.map((r) => (r.sizeKey === "16x20" ? { ...r, isActive: false } : r));
+    expect(canvasSizes(rows).map((p) => p.label)).toEqual(["12×16", "18×24", "24×36", "30×40"]);
   });
 });

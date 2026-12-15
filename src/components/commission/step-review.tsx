@@ -4,6 +4,7 @@ import type { UseFormReturn } from "react-hook-form";
 import { countryName } from "@/lib/countries";
 import { formatMoney } from "@/lib/money";
 import { COMMISSION_TYPES, type PriceRow } from "@/modules/commission/commission-types";
+import { selectedSize } from "@/modules/commission/custom-size";
 import { quoteCommission } from "@/modules/commission/pricing";
 import type { OrderForm } from "./commission-form";
 import { StepHeading } from "./form-ui";
@@ -12,7 +13,7 @@ type Props = { form: UseFormReturn<OrderForm>; prices: PriceRow[]; onEdit: (step
 
 export function StepReview({ form, prices, onEdit }: Props) {
   const v = form.watch();
-  const option = prices.find((p) => p.sizeKey === v.sizeKey);
+  const option = selectedSize(v, prices)?.option;
   const quote = option ? quoteCommission(option, v) : null;
   const rows: [string, string, number][] = [
     ["Painting", COMMISSION_TYPES.find((t) => t.key === v.type)?.label ?? "", 1],

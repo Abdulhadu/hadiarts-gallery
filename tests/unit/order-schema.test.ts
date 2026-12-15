@@ -53,6 +53,26 @@ describe("order input", () => {
     }
   });
 
+  it("reports a too small custom size even while later answers are still empty", () => {
+    const result = orderInput.safeParse({
+      ...validOrder,
+      type: "abstract",
+      notes: "",
+      photos: [],
+      photoSession: "",
+      name: "",
+      email: "",
+      whatsapp: "",
+      country: "",
+      sizeKey: "custom",
+      customWidthIn: 7,
+      customHeightIn: 9,
+    });
+    const paths = result.error?.issues.map((issue) => issue.path[0]);
+    expect(paths).toContain("customWidthIn");
+    expect(paths).toContain("name");
+  });
+
   it("drops custom numbers when a standard size is chosen", () => {
     const parsed = orderInput.parse({ ...validOrder, customWidthIn: 24, customHeightIn: 30 });
     expect(parsed.customWidthIn).toBeUndefined();

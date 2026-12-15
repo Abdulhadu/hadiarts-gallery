@@ -39,6 +39,30 @@ const whatsapp = z
   .refine((value) => value === undefined || /^\d{8,15}$/.test(value), "Enter a WhatsApp number with country code")
   .optional();
 
+const SIZE_FIELDS = new Set<PropertyKey>(["sizeKey", "customWidthIn", "customHeightIn"]);
+
+function sizeFieldsValid(payload: { issues: readonly { path?: readonly PropertyKey[] }[] }) {
+  return !payload.issues.some((issue) => SIZE_FIELDS.has(issue.path?.[0] ?? ""));
+}
+
+function checkCustomSize(
+  order: { sizeKey: string; customWidthIn?: number; customHeightIn?: number },
+  ctx: z.RefinementCtx,
+) {
+  if (order.sizeKey === CUSTOM_KEY) {
+    const { customWidthIn: w, customHeightIn: h } = order;
+    if (w === undefined) ctx.addIssue({ code: "custom", path: ["customWidthIn"], message: "Enter the width" });
+    if (h === undefined) ctx.addIssue({ code: "custom", path: ["customHeightIn"], message: "Enter the height" });
+    if (w !== undefined && h !== undefined && (Math.min(w, h) < CUSTOM_MIN.short || Math.max(w, h) < CUSTOM_MIN.long)) {
+      ctx.addIssue({
+        code: "custom",
+        path: ["customWidthIn"],
+        message: `The smallest size is ${CUSTOM_MIN.short} × ${CUSTOM_MIN.long} in`,
+      });
+    }
+  }
+}
+
 export const orderInput = z
   .object({
     idempotencyKey: z.uuid(),
@@ -57,23 +81,8 @@ export const orderInput = z
     whatsapp,
     country: z.enum(COUNTRY_CODES as [string, ...string[]], "Choose your country"),
   })
+  .superRefine(checkCustomSize, { when: sizeFieldsValid })
   .superRefine((order, ctx) => {
-    if (order.sizeKey === CUSTOM_KEY) {
-      const { customWidthIn: w, customHeightIn: h } = order;
-      if (w === undefined) ctx.addIssue({ code: "custom", path: ["customWidthIn"], message: "Enter the width" });
-      if (h === undefined) ctx.addIssue({ code: "custom", path: ["customHeightIn"], message: "Enter the height" });
-      if (
-        w !== undefined &&
-        h !== undefined &&
-        (Math.min(w, h) < CUSTOM_MIN.short || Math.max(w, h) < CUSTOM_MIN.long)
-      ) {
-        ctx.addIssue({
-          code: "custom",
-          path: ["customWidthIn"],
-          message: `The smallest size is ${CUSTOM_MIN.short} × ${CUSTOM_MIN.long} in`,
-        });
-      }
-    }
     if (PHOTO_REQUIRED.includes(order.type) && order.photos.length === 0) {
       ctx.addIssue({ code: "custom", path: ["photos"], message: "Add at least one photo" });
     }

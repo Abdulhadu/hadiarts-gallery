@@ -3,6 +3,7 @@
 import type { UseFormReturn } from "react-hook-form";
 import { countryName } from "@/lib/countries";
 import type { PriceRow } from "@/modules/commission/commission-types";
+import { selectedSize } from "@/modules/commission/custom-size";
 import { estimateShipping, type RateTable } from "@/modules/shipping/estimate";
 import { estimateText } from "@/modules/shipping/estimate-text";
 import type { OrderForm } from "./commission-form";
@@ -14,8 +15,13 @@ type Props = { form: UseFormReturn<OrderForm>; countries: Country[]; prices: Pri
 
 export function StepDetails({ form, countries, prices, table }: Props) {
   const errors = form.formState.errors;
-  const [country, sizeKey] = form.watch(["country", "sizeKey"]);
-  const size = prices.find((p) => p.sizeKey === sizeKey);
+  const [country, sizeKey, customWidthIn, customHeightIn] = form.watch([
+    "country",
+    "sizeKey",
+    "customWidthIn",
+    "customHeightIn",
+  ]);
+  const size = selectedSize({ sizeKey, customWidthIn, customHeightIn }, prices);
   const estimate = country && size ? estimateText(estimateShipping(table, country, size), country) : null;
   const field = (name: "name" | "email" | "whatsapp") => ({
     ...form.register(name),

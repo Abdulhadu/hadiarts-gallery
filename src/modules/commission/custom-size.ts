@@ -90,3 +90,17 @@ export function sizeText(selections: Record<string, unknown>): string | null {
   if (sizeKey === CUSTOM_KEY) return typeof w === "number" && typeof h === "number" ? customLabel(w, h) : "Custom size";
   return typeof sizeKey === "string" ? `${sizeKey.replace("x", " × ")} in` : null;
 }
+
+export type SizeChoice = { sizeKey?: string; customWidthIn?: number; customHeightIn?: number };
+export type SelectedSize = { option: PriceOption; widthCm: number; heightCm: number };
+
+export function selectedSize(choice: SizeChoice, rows: PriceRow[]): SelectedSize | null {
+  if (choice.sizeKey === CUSTOM_KEY) {
+    const { customWidthIn: w, customHeightIn: h } = choice;
+    if (!w || !h) return null;
+    const option = customOption(w, h, rows);
+    return option ? { option, widthCm: cmFrom(w), heightCm: cmFrom(h) } : null;
+  }
+  const row = rows.find((r) => r.sizeKey === choice.sizeKey);
+  return row ? { option: row, widthCm: row.widthCm, heightCm: row.heightCm } : null;
+}

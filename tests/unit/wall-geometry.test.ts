@@ -5,6 +5,7 @@ import {
   moveRect,
   rectFromPoints,
   snap,
+  viewFor,
   wallInches,
 } from "@/modules/commission/wall-geometry";
 
@@ -41,5 +42,24 @@ describe("wall geometry", () => {
     const rect = { x: 84, y: 32, w: 24, h: 30 };
     expect(moveRect(rect, { x: 100, y: 50 }, { x: 12, y: 15 }, 108)).toEqual({ x: 88, y: 35, w: 24, h: 30 });
     expect(moveRect(rect, { x: 500, y: 500 }, { x: 0, y: 0 }, 108)).toEqual({ x: 168, y: 73, w: 24, h: 30 });
+  });
+
+  it("fits floor to ceiling in the free area and centres the room there", () => {
+    const view = viewFor({ w: 1000, h: 600 }, 108, 24, { top: 0, right: 0, bottom: 0 });
+    expect(view.k).toBeCloseTo(134 / 600);
+    expect(view.x + 500 * view.k).toBeCloseTo(96);
+    expect(view.y + 600 * view.k).toBeCloseTo(128);
+  });
+
+  it("keeps the room clear of a side panel and a bottom sheet", () => {
+    const side = viewFor({ w: 1000, h: 600 }, 108, 24, { top: 0, right: 300, bottom: 0 });
+    expect(side.x + 350 * side.k).toBeCloseTo(96);
+    const sheet = viewFor({ w: 330, h: 640 }, 108, 24, { top: 100, right: 0, bottom: 260 });
+    expect(sheet.y + 100 * sheet.k).toBeCloseTo(-6);
+  });
+
+  it("zooms out so a wide canvas fits", () => {
+    const view = viewFor({ w: 330, h: 640 }, 108, 150, { top: 0, right: 0, bottom: 0 });
+    expect(330 * view.k).toBeGreaterThanOrEqual(190);
   });
 });
