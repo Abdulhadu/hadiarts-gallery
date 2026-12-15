@@ -51,6 +51,7 @@ class Store implements OrderAdminStore {
       country: "US",
       typeKey: "pet",
       sizeKey: "16x20",
+      sizeText: "16 × 20 in",
       createdAt: new Date(Date.UTC(2026, 0, 30 - i)),
       photoCount: 1,
     }));

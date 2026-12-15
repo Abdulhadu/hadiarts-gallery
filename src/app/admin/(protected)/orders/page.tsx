@@ -83,7 +83,7 @@ export default async function OrdersPage({ searchParams }: Props) {
                   </span>
                   <span className="text-graphite col-span-2 text-sm md:order-3 md:col-span-1">
                     {typeLabel(order.typeKey)}
-                    {order.sizeKey ? `, ${order.sizeKey.replace("x", " × ")} in` : ""}
+                    {order.sizeText ? `, ${order.sizeText}` : ""}
                   </span>
                   <span className="text-graphite col-span-2 text-sm md:order-4 md:col-span-1">
                     {DATE.format(order.createdAt)} · {order.photoCount} photo{order.photoCount === 1 ? "" : "s"}

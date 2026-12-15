@@ -29,6 +29,12 @@ describe("invoice", () => {
     expect(data.billTo).toEqual(["Ayesha <b>Khan</b>", "ayesha@example.com", "United Kingdom"]);
   });
 
+  it("names a custom size with its inches", () => {
+    const custom = { ...order, selections: { type: "pet", sizeKey: "custom", customWidthIn: 24, customHeightIn: 30 } };
+    const data = invoiceData(custom, { number: "X-2", issuedOn: new Date() }, payment);
+    expect(data.lines[0]!.label).toBe("Pet portrait, 24 × 30 in (custom) (order HA-2026-0007)");
+  });
+
   it("prints every configured payment method and says included when shipping is free", () => {
     const data = invoiceData({ ...order, shippingCents: 0 }, { number: "X-1", issuedOn: new Date() }, payment);
     expect(data.lines[1]).toEqual({ label: "Shipping by DHL Express to United Kingdom", amount: "Included" });

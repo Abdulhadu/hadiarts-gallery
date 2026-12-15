@@ -1,6 +1,7 @@
 import { z } from "@/lib/zod";
 import { COUNTRY_CODES } from "@/lib/countries";
 import { COMMISSION_TYPES, SIZE_KEYS, type CommissionType } from "./commission-types";
+import { CUSTOM_KEY, CUSTOM_MAX_SIDE, CUSTOM_MIN } from "./custom-size";
 
 export const MAX_PHOTOS = 10;
 export const MAX_PHOTO_BYTES = 10 * 1024 * 1024;
@@ -22,6 +23,15 @@ export const photoUpload = z.object({
 
 export type PhotoUpload = z.infer<typeof photoUpload>;
 
+const ORDER_SIZES = [...SIZE_KEYS, CUSTOM_KEY] as const;
+
+const inches = z
+  .number("Enter a number")
+  .min(1, "Enter a size")
+  .max(CUSTOM_MAX_SIDE, `Up to ${CUSTOM_MAX_SIDE} in; write to Hadi for larger`)
+  .transform((value) => Math.round(value * 10) / 10)
+  .optional();
+
 const whatsapp = z
   .string()
   .trim()
@@ -34,7 +44,9 @@ export const orderInput = z
     idempotencyKey: z.uuid(),
     photoSession: z.string().min(1).max(600),
     type: z.enum(TYPE_KEYS, "Choose what you would like painted"),
-    sizeKey: z.enum(SIZE_KEYS, "Choose a size"),
+    sizeKey: z.enum(ORDER_SIZES, "Choose a size"),
+    customWidthIn: inches,
+    customHeightIn: inches,
     figures: z.number().int().min(1, "At least 1").max(6, "Up to 6; write to Hadi for more"),
     background: z.boolean(),
     rush: z.boolean(),
@@ -46,12 +58,31 @@ export const orderInput = z
     country: z.enum(COUNTRY_CODES as [string, ...string[]], "Choose your country"),
   })
   .superRefine((order, ctx) => {
+    if (order.sizeKey === CUSTOM_KEY) {
+      const { customWidthIn: w, customHeightIn: h } = order;
+      if (w === undefined) ctx.addIssue({ code: "custom", path: ["customWidthIn"], message: "Enter the width" });
+      if (h === undefined) ctx.addIssue({ code: "custom", path: ["customHeightIn"], message: "Enter the height" });
+      if (
+        w !== undefined &&
+        h !== undefined &&
+        (Math.min(w, h) < CUSTOM_MIN.short || Math.max(w, h) < CUSTOM_MIN.long)
+      ) {
+        ctx.addIssue({
+          code: "custom",
+          path: ["customWidthIn"],
+          message: `The smallest size is ${CUSTOM_MIN.short} × ${CUSTOM_MIN.long} in`,
+        });
+      }
+    }
     if (PHOTO_REQUIRED.includes(order.type) && order.photos.length === 0) {
       ctx.addIssue({ code: "custom", path: ["photos"], message: "Add at least one photo" });
     }
     if (new Set(order.photos.map((p) => p.publicId)).size !== order.photos.length) {
       ctx.addIssue({ code: "custom", path: ["photos"], message: "The same photo was added twice" });
     }
-  });
+  })
+  .transform((order) =>
+    order.sizeKey === CUSTOM_KEY ? order : { ...order, customWidthIn: undefined, customHeightIn: undefined },
+  );
 
 export type OrderInput = z.infer<typeof orderInput>;

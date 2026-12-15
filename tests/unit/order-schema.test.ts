@@ -38,4 +38,24 @@ describe("order input", () => {
     expect(normaliseWhatsapp(" +1 (415) 555-0100 ")).toBe("14155550100");
     expect(normaliseWhatsapp("00923001234567")).toBe("923001234567");
   });
+
+  it("accepts a custom size in inches and needs both sides of at least 8 by 10", () => {
+    const parsed = orderInput.parse({ ...validOrder, sizeKey: "custom", customWidthIn: 24.26, customHeightIn: 30 });
+    expect(parsed).toMatchObject({ sizeKey: "custom", customWidthIn: 24.3, customHeightIn: 30 });
+    for (const custom of [
+      {},
+      { customWidthIn: 24 },
+      { customWidthIn: 7, customHeightIn: 30 },
+      { customWidthIn: 8, customHeightIn: 9 },
+      { customWidthIn: 24, customHeightIn: 121 },
+    ]) {
+      expect(orderInput.safeParse({ ...validOrder, sizeKey: "custom", ...custom }).success).toBe(false);
+    }
+  });
+
+  it("drops custom numbers when a standard size is chosen", () => {
+    const parsed = orderInput.parse({ ...validOrder, customWidthIn: 24, customHeightIn: 30 });
+    expect(parsed.customWidthIn).toBeUndefined();
+    expect(parsed.customHeightIn).toBeUndefined();
+  });
 });

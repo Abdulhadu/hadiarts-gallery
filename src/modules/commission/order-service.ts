@@ -1,11 +1,12 @@
 import { verifyUploadResponse } from "@/lib/cloudinary";
 import { AppError, withErrorHandling, type Result } from "@/lib/errors";
 import { logger } from "@/lib/logger";
-import { COMMISSION_TYPES, type PriceStore } from "./commission-types";
+import { COMMISSION_TYPES, type PriceRow, type PriceStore } from "./commission-types";
 import { orderInput, type OrderInput } from "./order-schema";
 import type { OrderNotifier, OrderStore } from "./order-types";
 import { readPhotoSession } from "./photo-session";
-import { quoteCommission } from "./pricing";
+import { CUSTOM_KEY, customOption } from "./custom-size";
+import { quoteCommission, type PriceOption } from "./pricing";
 
 type Deps = {
   store: OrderStore;
@@ -26,6 +27,17 @@ function checkPhotos(input: OrderInput, deps: Deps, now: Date) {
   }
 }
 
+function chooseOption(input: OrderInput, rows: PriceRow[]): PriceOption {
+  if (input.sizeKey === CUSTOM_KEY) {
+    const option = customOption(input.customWidthIn ?? 0, input.customHeightIn ?? 0, rows);
+    if (!option) throw new AppError("VALIDATION", "The smallest custom size is 8 × 10 in.");
+    return option;
+  }
+  const option = rows.find((row) => row.sizeKey === input.sizeKey && row.isActive);
+  if (!option) throw new AppError("VALIDATION", "That size is no longer offered. Choose another size.");
+  return option;
+}
+
 export function createOrderService(deps: Deps) {
   const now = deps.now ?? (() => new Date());
 
@@ -36,8 +48,7 @@ export function createOrderService(deps: Deps) {
         if (!parsed.success) throw new AppError("VALIDATION", "Some answers need another look", parsed.error.issues);
         const input = parsed.data;
         checkPhotos(input, deps, now());
-        const option = (await deps.prices.list()).find((row) => row.sizeKey === input.sizeKey && row.isActive);
-        if (!option) throw new AppError("VALIDATION", "That size is no longer offered. Choose another size.");
+        const option = chooseOption(input, await deps.prices.list());
         const quote = quoteCommission(option, input);
         const saved = await deps.store.createCommission({
           idempotencyKey: input.idempotencyKey,
@@ -49,6 +60,9 @@ export function createOrderService(deps: Deps) {
           selections: {
             type: input.type,
             sizeKey: input.sizeKey,
+            ...(input.sizeKey === CUSTOM_KEY
+              ? { customWidthIn: input.customWidthIn, customHeightIn: input.customHeightIn }
+              : {}),
             figures: input.figures,
             background: input.background,
             rush: input.rush,

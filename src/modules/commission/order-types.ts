@@ -3,6 +3,8 @@ import type { QuoteLine } from "./pricing";
 export type OrderSelections = {
   type: string;
   sizeKey: string;
+  customWidthIn?: number;
+  customHeightIn?: number;
   figures: number;
   background: boolean;
   rush: boolean;

@@ -12,6 +12,7 @@ export type OrderListItem = {
   country: string;
   typeKey: string | null;
   sizeKey: string | null;
+  sizeText: string | null;
   createdAt: Date;
   photoCount: number;
 };

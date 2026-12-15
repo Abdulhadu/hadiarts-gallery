@@ -49,7 +49,14 @@ describe.skipIf(!url)("order admin repository (database)", () => {
     const second = await repo.list({ limit: 2, after: { createdAt: first[1]!.createdAt, id: first[1]!.id } });
     const seen = [...first, ...second].map((o) => o.id).filter((id) => ids.includes(id));
     expect(new Set(seen).size).toBe(3);
-    expect(first[0]).toMatchObject({ status: "new", country: "US", typeKey: "pet", sizeKey: "16x20", photoCount: 1 });
+    expect(first[0]).toMatchObject({
+      status: "new",
+      country: "US",
+      typeKey: "pet",
+      sizeKey: "16x20",
+      sizeText: "16 × 20 in",
+      photoCount: 1,
+    });
   });
 
   it("filters by status", async () => {

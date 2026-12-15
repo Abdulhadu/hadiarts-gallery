@@ -121,6 +121,26 @@ describe("placing a commission order", () => {
     expect(store.saved).toHaveLength(0);
   });
 
+  it("prices a custom size from the size table and keeps its inches", async () => {
+    const small: PriceRow = { ...price, sizeKey: "12x16", label: "12 × 16 in", basePriceCents: 10000 };
+    const result = await service([small, price]).place(
+      order({ sizeKey: "custom", customWidthIn: 14, customHeightIn: 18 }),
+    );
+    expect(result.ok).toBe(true);
+    expect(store.saved[0]!.selections).toMatchObject({
+      sizeKey: "custom",
+      customWidthIn: 14,
+      customHeightIn: 18,
+      estimateCents: 30000,
+    });
+    expect(sent[0]).toMatchObject({ sizeLabel: "14 × 18 in (custom)", totalCents: 30000 });
+  });
+
+  it("leaves a very large custom size for Hadi to price", async () => {
+    await service().place(order({ sizeKey: "custom", customWidthIn: 40, customHeightIn: 60 }));
+    expect(store.saved[0]!.selections.estimateCents).toBeNull();
+  });
+
   it("refuses a size that is switched off", async () => {
     const result = await service([{ ...price, isActive: false }]).place(order());
     expect(!result.ok && result.error.message).toMatch(/size/i);
