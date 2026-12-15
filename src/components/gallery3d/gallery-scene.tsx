@@ -34,13 +34,13 @@ function Player({
   onMove,
   onPosition,
   start,
-}: Omit<Props, "onSelect" | "onLost"> & { onPosition: (x: number, z: number) => void }) {
+}: Omit<Props, "onSelect" | "onLost"> & { onPosition: (x: number, z: number, yaw: number) => void }) {
   const camera = useThree((s) => s.camera);
   const pos = useRef({ x: start.x, z: start.z });
   const yaw = useRef(start.yaw);
   const pitch = useRef(0);
   const room = useRef("");
-  const last = useRef({ x: Number.NaN, z: 0 });
+  const last = useRef({ x: Number.NaN, z: 0, yaw: 0 });
   const edges = useMemo(() => solidEdges(gallery), [gallery]);
 
   useEffect(() => {
@@ -80,10 +80,11 @@ function Player({
     }
     if (
       Number.isNaN(last.current.x) ||
-      Math.hypot(pos.current.x - last.current.x, pos.current.z - last.current.z) > 2
+      Math.hypot(pos.current.x - last.current.x, pos.current.z - last.current.z) > 1 ||
+      Math.abs(yaw.current - last.current.yaw) > 0.35
     ) {
-      last.current = { x: pos.current.x, z: pos.current.z };
-      onPosition(pos.current.x, pos.current.z);
+      last.current = { x: pos.current.x, z: pos.current.z, yaw: yaw.current };
+      onPosition(pos.current.x, pos.current.z, yaw.current);
     }
   });
   return null;
@@ -152,12 +153,13 @@ function Environment() {
 }
 
 export default function GalleryScene({ gallery, controls, onSelect, onRoom, onMove, onLost, start }: Props) {
-  const [player, setPlayer] = useState({ x: start.x, z: start.z });
+  const [player, setPlayer] = useState({ x: start.x, z: start.z, yaw: start.yaw });
   const profile = useMemo(
     () => textureProfile({ coarse: window.matchMedia("(pointer: coarse)").matches, width: window.innerWidth }),
     [],
   );
   const plan = useMemo(() => planTextures(gallery.placements, player, profile), [gallery.placements, player, profile]);
+  const rank = useMemo(() => new Map([...plan.keys()].map((id, i) => [id, i])), [plan]);
   return (
     <Canvas
       frameloop="demand"
@@ -192,7 +194,14 @@ export default function GalleryScene({ gallery, controls, onSelect, onRoom, onMo
       <SpotLights placements={gallery.placements} playerX={player.x} />
       <PaintingParts placements={gallery.placements} />
       {gallery.placements.map((p) => (
-        <PaintingMesh key={p.id} painting={p} action={plan.get(p.id) ?? "drop"} profile={profile} onSelect={onSelect} />
+        <PaintingMesh
+          key={p.id}
+          painting={p}
+          action={plan.get(p.id) ?? "drop"}
+          rank={rank.get(p.id) ?? 0}
+          profile={profile}
+          onSelect={onSelect}
+        />
       ))}
       <Player
         gallery={gallery}
@@ -200,7 +209,7 @@ export default function GalleryScene({ gallery, controls, onSelect, onRoom, onMo
         onRoom={onRoom}
         onMove={onMove}
         start={start}
-        onPosition={(x, z) => setPlayer({ x, z })}
+        onPosition={(x, z, heading) => setPlayer({ x, z, yaw: heading })}
       />
     </Canvas>
   );
