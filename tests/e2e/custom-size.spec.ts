@@ -1,3 +1,4 @@
+import AxeBuilder from "@axe-core/playwright";
 import { randomUUID } from "node:crypto";
 import { expect, test, type Page } from "@playwright/test";
 import { eq, inArray, like } from "drizzle-orm";
@@ -124,4 +125,16 @@ test("an order with a custom size keeps its inches", async ({ page, isMobile }) 
     customWidthIn: 20,
     customHeightIn: 28,
   });
+});
+
+test("the wall preview has no accessibility problems axe can find", async ({ page }) => {
+  const card = await openCustom(page);
+  await card.getByLabel("Width").fill("24");
+  await card.getByLabel("Height").fill("30");
+  await card.getByRole("button", { name: "See it on your wall" }).click();
+  await expect(page.getByRole("dialog", { name: "See it on your wall" })).toBeVisible();
+  const results = await new AxeBuilder({ page }).include("dialog").withTags(["wcag2a", "wcag2aa"]).analyze();
+  expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toBeHidden();
 });
