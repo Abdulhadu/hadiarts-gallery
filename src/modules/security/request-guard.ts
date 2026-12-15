@@ -1,6 +1,5 @@
 import { headers } from "next/headers";
 import { db } from "@/db/client";
-import { TURNSTILE_TEST_SECRETS } from "@/lib/turnstile";
 import { hitRateLimit, type RateRule } from "./rate-limit";
 
 const MINUTE = 60 * 1000;
@@ -26,7 +25,7 @@ export async function requestIp(): Promise<string> {
 }
 
 export async function allowRequest(scope: GuardScope, id: string): Promise<boolean> {
-  if (process.env.TURNSTILE_SECRET_KEY === TURNSTILE_TEST_SECRETS.pass) return true;
+  if (process.env.RATE_LIMITS === "off") return true;
   try {
     return await hitRateLimit(db(), `${scope}:${id.toLowerCase().slice(0, 150)}`, GUARD_RULES[scope]);
   } catch {

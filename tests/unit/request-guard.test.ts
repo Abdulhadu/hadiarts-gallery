@@ -31,17 +31,19 @@ describe("guard rules", () => {
 });
 
 describe("allowRequest in test mode", () => {
-  it("skips the database only while Turnstile uses its always-pass test key", async () => {
+  it("skips the database only when RATE_LIMITS is off, never because of a test key alone", async () => {
     vi.resetModules();
     const hit = vi.fn(async () => false);
     vi.doMock("@/modules/security/rate-limit", () => ({ hitRateLimit: hit }));
     vi.doMock("@/db/client", () => ({ db: () => ({}) }));
     const { allowRequest } = await import("@/modules/security/request-guard");
     process.env.TURNSTILE_SECRET_KEY = "1x0000000000000000000000000000000AA";
-    expect(await allowRequest("contact", "203.0.113.9")).toBe(true);
-    expect(hit).not.toHaveBeenCalled();
-    process.env.TURNSTILE_SECRET_KEY = "0x4AAAA-real-secret";
+    delete process.env.RATE_LIMITS;
     expect(await allowRequest("contact", "203.0.113.9")).toBe(false);
     expect(hit).toHaveBeenCalledOnce();
+    process.env.RATE_LIMITS = "off";
+    expect(await allowRequest("contact", "203.0.113.9")).toBe(true);
+    expect(hit).toHaveBeenCalledOnce();
+    delete process.env.RATE_LIMITS;
   });
 });

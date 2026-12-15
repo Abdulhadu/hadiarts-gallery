@@ -24,7 +24,7 @@ jobs:
     env:
       NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
       NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
-      SITE_URL: ${{ vars.SITE_URL || 'https://hadiarts-gallery.netlify.app' }}
+      SITE_URL: ${{ vars.SITE_URL || 'https://hadiarts.com' }}
     steps:
       - name: Check the Netlify secrets are set
         run: |

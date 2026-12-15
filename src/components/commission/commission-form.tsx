@@ -151,7 +151,7 @@ export function CommissionForm({ prices, siteKey, countries, table }: Props) {
               onClick={() => go(i + 1)}
               aria-current={step === i + 1 ? "step" : undefined}
               aria-label={`Step ${i + 1}: ${s.title}`}
-              className="group block w-full text-left disabled:cursor-default"
+              className="group -my-3 block w-full py-3 text-left disabled:cursor-default"
             >
               <span className={`block h-1 ${i + 1 <= step ? "bg-sienna" : "bg-charcoal/15"}`} />
               <span

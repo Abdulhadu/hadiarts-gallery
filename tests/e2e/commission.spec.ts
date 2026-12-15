@@ -264,3 +264,12 @@ test("the whole order can be sent with the keyboard alone", async ({ page, isMob
   await page.keyboard.press("Enter");
   await expect(page.getByRole("status")).toContainText(/Your number is HA-\d{4}-\d{4,}/);
 });
+
+test("the step buttons are big enough to tap on a phone", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "phone check");
+  await mockCommissionServices(page);
+  await page.goto("/commission");
+  await chooseSubjectAndSize(page, "Abstract", "16 × 20 in");
+  const box = await page.getByRole("button", { name: "Step 1: Subject" }).boundingBox();
+  expect(box!.height).toBeGreaterThanOrEqual(24);
+});

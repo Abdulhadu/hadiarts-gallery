@@ -58,6 +58,8 @@ describe("securityHeaders", () => {
         "X-Content-Type-Options",
         "Referrer-Policy",
         "Permissions-Policy",
+        "Cross-Origin-Opener-Policy",
+        "X-Frame-Options",
       ]),
     );
   });

@@ -84,4 +84,8 @@ describe("launchProblems", () => {
       expect.stringMatching(/EMAIL_FROM/),
     );
   });
+
+  it("refuses rate limits that are switched off", () => {
+    expect(launchProblems({ ...good, RATE_LIMITS: "off" })).toContainEqual(expect.stringMatching(/RATE_LIMITS/));
+  });
 });

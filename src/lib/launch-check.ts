@@ -22,7 +22,7 @@ const REQUIRED = [
 const DATABASE_ADDRESS = /^postgres(ql)?:\/\/[^\s"']+$/;
 const SITE_KEY = /^[0-3]x[\w-]{8,}$/;
 
-const INVOICE_KEYS = ["INVOICE_PAYONEER_EMAIL", "INVOICE_BANK_IBAN"] as const;
+const INVOICE_KEYS = ["INVOICE_PAYONEER_EMAIL", "INVOICE_US_ACCOUNT_NUMBER", "INVOICE_BANK_IBAN"] as const;
 
 function present(env: Source, key: string): boolean {
   return Boolean(env[key]?.trim());
@@ -34,6 +34,7 @@ export function launchProblems(env: Source): string[] {
     problems.push("TURNSTILE_SECRET_KEY is a Cloudflare test key");
   if (env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.startsWith("1x") || env.NEXT_PUBLIC_TURNSTILE_SITE_KEY?.startsWith("2x"))
     problems.push("NEXT_PUBLIC_TURNSTILE_SITE_KEY is a Cloudflare test key");
+  if (env.RATE_LIMITS === "off") problems.push("RATE_LIMITS is off, so the forms have no flood protection");
   if (env.EMAIL_TRANSPORT === "log") problems.push("EMAIL_TRANSPORT is log, so no email would be sent");
   if (present(env, "AUTH_SECRET") && (env.AUTH_SECRET ?? "").length < 32)
     problems.push("AUTH_SECRET is shorter than 32 characters");
@@ -63,7 +64,9 @@ function sameOrigin(a = "", b = ""): boolean {
 export function launchWarnings(env: Source): string[] {
   const warnings: string[] = [];
   if (!INVOICE_KEYS.some((key) => present(env, key)))
-    warnings.push("No INVOICE_PAYONEER_EMAIL or INVOICE_BANK_IBAN, so invoices show no way to pay");
+    warnings.push(
+      "No INVOICE_PAYONEER_EMAIL, INVOICE_US_ACCOUNT_NUMBER or INVOICE_BANK_IBAN, so invoices show no way to pay",
+    );
   if (env.EMAIL_FROM?.includes("@resend.dev"))
     warnings.push("EMAIL_FROM uses the Resend test sender, which only delivers to the account owner");
   return warnings;

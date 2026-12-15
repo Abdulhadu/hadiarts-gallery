@@ -45,9 +45,9 @@ test("pricing shows drying time and contact shows the email", async ({ page }) =
   await page.goto("/pricing");
   await expect(page.getByTestId("drying-time")).toContainText("7 to 10 days");
   await page.goto("/contact");
-  await expect(page.getByRole("link", { name: "hadi27767@gmail.com" })).toHaveAttribute(
+  await expect(page.getByRole("link", { name: "hello@hadiarts.com" })).toHaveAttribute(
     "href",
-    "mailto:hadi27767@gmail.com",
+    "mailto:hello@hadiarts.com",
   );
 });
 

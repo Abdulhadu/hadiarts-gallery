@@ -1,10 +1,20 @@
 "use client";
 
-import { useImperativeHandle, useMemo, useRef, useState, type Ref } from "react";
+import { useImperativeHandle, useMemo, useRef, useState, useSyncExternalStore, type Ref } from "react";
 import type { Gallery } from "@/modules/gallery3d/layout";
 import { mapShapes, toMap } from "@/modules/gallery3d/map";
 
 const WIDTH = 148;
+const COARSE = "(pointer: coarse)";
+
+function subscribeCoarse(change: () => void) {
+  const query = window.matchMedia(COARSE);
+  query.addEventListener("change", change);
+  return () => query.removeEventListener("change", change);
+}
+
+const coarseNow = () => window.matchMedia(COARSE).matches;
+const coarseOnServer = () => false;
 
 export type MapHandle = { move: (x: number, z: number, yaw: number) => void };
 
@@ -21,9 +31,9 @@ export function GalleryMap({
   ref: Ref<MapHandle>;
   className?: string;
 }) {
-  const [open, setOpen] = useState(
-    () => typeof window === "undefined" || !window.matchMedia("(pointer: coarse)").matches,
-  );
+  const coarse = useSyncExternalStore(subscribeCoarse, coarseNow, coarseOnServer);
+  const [choice, setChoice] = useState<boolean | null>(null);
+  const open = choice ?? !coarse;
   const marker = useRef<HTMLSpanElement>(null);
   const shapes = useMemo(() => mapShapes(gallery, WIDTH), [gallery]);
 
@@ -44,7 +54,7 @@ export function GalleryMap({
     >
       <button
         type="button"
-        onClick={() => setOpen((v) => !v)}
+        onClick={() => setChoice(!open)}
         aria-expanded={open}
         className="bg-canvas/90 ml-auto block px-3 py-2"
       >

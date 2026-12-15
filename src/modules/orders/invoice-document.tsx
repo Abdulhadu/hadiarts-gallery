@@ -1,5 +1,7 @@
-import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { Document, Font, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
 import type { InvoiceData } from "./invoice";
+
+Font.registerHyphenationCallback((word) => [word]);
 
 const SIENNA = "#9c5824";
 const INK = "#1f1b17";
@@ -20,9 +22,10 @@ const s = StyleSheet.create({
   total: { flexDirection: "row", paddingTop: 10 },
   totalText: { flex: 1, fontFamily: "Helvetica-Bold" },
   totalAmount: { width: 90, textAlign: "right", fontFamily: "Helvetica-Bold", fontSize: 12 },
-  methods: { flexDirection: "row", gap: 24, marginTop: 6 },
-  method: { flex: 1, padding: 12, backgroundColor: "#f5f0e8" },
-  methodTitle: { fontFamily: "Helvetica-Bold", marginBottom: 4 },
+  methods: { flexDirection: "column", gap: 8, marginTop: 6 },
+  method: { flexDirection: "row", gap: 16, padding: 12, backgroundColor: "#f5f0e8" },
+  methodLines: { flex: 1 },
+  methodTitle: { fontFamily: "Helvetica-Bold", width: 150 },
   footer: { position: "absolute", bottom: 36, left: 48, right: 48, fontSize: 8, color: MUTED, textAlign: "center" },
 });
 
@@ -69,9 +72,11 @@ export function InvoiceDocument({ data }: { data: InvoiceData }) {
             {data.payment.map((method) => (
               <View key={method.title} style={s.method}>
                 <Text style={s.methodTitle}>{method.title}</Text>
-                {method.lines.map((line) => (
-                  <Text key={line}>{line}</Text>
-                ))}
+                <View style={s.methodLines}>
+                  {method.lines.map((line) => (
+                    <Text key={line}>{line}</Text>
+                  ))}
+                </View>
               </View>
             ))}
           </View>
