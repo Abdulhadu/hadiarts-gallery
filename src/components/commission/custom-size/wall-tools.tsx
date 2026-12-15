@@ -4,6 +4,7 @@ import { forwardRef } from "react";
 import { cn } from "@/lib/cn";
 import type { SizeUnit } from "@/modules/commission/custom-size";
 import type { SizePreset } from "@/modules/commission/size-presets";
+import type { Readout } from "@/modules/commission/wall-readout";
 
 export type Mode = "type" | "draw" | "ready";
 
@@ -16,8 +17,6 @@ const MODES: { key: Mode; label: string }[] = [
 const field =
   "mt-1 block h-11 w-full rounded-[6px] border border-charcoal/25 bg-white px-3 text-base text-charcoal focus-visible:outline-sienna";
 const chip = "min-h-9 rounded-[6px] border px-3 text-sm transition-colors";
-
-export type Readout = { size: string; detail: string; price: string; error: string | null };
 
 type Props = {
   mode: Mode;

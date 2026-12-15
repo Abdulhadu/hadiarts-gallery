@@ -44,7 +44,7 @@ function Dimensions({ rect, scale }: { rect: Rect; scale: number }) {
   const top = rect.y - gap;
   const right = rect.x + rect.w + gap;
   return (
-    <g aria-hidden data-testid="wall-dimensions">
+    <g aria-hidden data-testid="wall-dimensions" pointerEvents="none">
       <line x1={rect.x} y1={top} x2={rect.x + rect.w} y2={top} {...line} />
       <line x1={rect.x} y1={top - tick} x2={rect.x} y2={top + tick} {...line} />
       <line x1={rect.x + rect.w} y1={top - tick} x2={rect.x + rect.w} y2={top + tick} {...line} />
@@ -91,8 +91,10 @@ export function WallCanvas({ rect, editing, scale }: Props) {
         fill="url(#ws-weave)"
         style={{ cursor: editing ? "move" : "default" }}
       />
-      <rect x={x + 0.4} y={y + 0.4} width={w - 0.8} height={h - 0.8} fill="none" stroke="#e9e3d7" strokeWidth="0.5" />
-      <rect x={x} y={y} width={w} height={h} fill="none" stroke="#cfc7b8" strokeWidth="0.18" />
+      <g pointerEvents="none">
+        <rect x={x + 0.4} y={y + 0.4} width={w - 0.8} height={h - 0.8} fill="none" stroke="#e9e3d7" strokeWidth="0.5" />
+        <rect x={x} y={y} width={w} height={h} fill="none" stroke="#cfc7b8" strokeWidth="0.18" />
+      </g>
       <Dimensions rect={rect} scale={scale} />
       {editing
         ? HANDLE_CORNERS.map((c) => {

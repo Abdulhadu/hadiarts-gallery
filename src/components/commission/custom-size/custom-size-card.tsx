@@ -50,7 +50,8 @@ export function CustomSizeCard({ form, prices }: { form: UseFormReturn<OrderForm
     });
   }
 
-  function applied(size: { w: number; h: number }) {
+  function applied(size: { w: number; h: number }, nextUnit: SizeUnit) {
+    setUnit(nextUnit);
     form.setValue("customWidthIn", size.w, { shouldValidate: true });
     form.setValue("customHeightIn", size.h, { shouldValidate: true });
   }
@@ -72,6 +73,7 @@ export function CustomSizeCard({ form, prices }: { form: UseFormReturn<OrderForm
               value={text[key]}
               onChange={(e) => typed(key, e.target.value)}
               aria-invalid={Boolean(key === "w" ? errors.customWidthIn : errors.customHeightIn)}
+              aria-describedby={`custom-${key === "w" ? "width" : "height"}-error custom-price`}
               className={inputClass}
             />
           </label>
@@ -96,7 +98,7 @@ export function CustomSizeCard({ form, prices }: { form: UseFormReturn<OrderForm
       </div>
       <FieldError id="custom-width-error" message={errors.customWidthIn?.message} />
       <FieldError id="custom-height-error" message={errors.customHeightIn?.message} />
-      <p className="mt-3 text-sm" aria-live="polite" data-testid="custom-price">
+      <p id="custom-price" className="mt-3 text-sm" aria-live="polite" data-testid="custom-price">
         {priceLine(w, h, prices)}
       </p>
       <button
@@ -111,7 +113,13 @@ export function CustomSizeCard({ form, prices }: { form: UseFormReturn<OrderForm
         See it on your wall
       </button>
       {open ? (
-        <WallModal rows={prices} initial={w && h ? { w, h } : null} onApply={applied} onClose={() => setOpen(false)} />
+        <WallModal
+          rows={prices}
+          initial={w && h ? { w, h } : null}
+          unit={unit}
+          onApply={applied}
+          onClose={() => setOpen(false)}
+        />
       ) : null}
     </div>
   );

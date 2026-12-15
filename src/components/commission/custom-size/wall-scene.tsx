@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type PointerEvent } from "react";
+import { useRef, type PointerEvent } from "react";
 import {
   CEILING_GAP_IN,
   SKIRTING_IN,
@@ -12,6 +12,7 @@ import {
   type Rect,
 } from "@/modules/commission/wall-geometry";
 import { Room, RoomDefs } from "./room-art";
+import { useBox } from "./use-box";
 import { opposite, WallCanvas, type Corner } from "./wall-canvas";
 
 const LABEL_PX = 12;
@@ -31,17 +32,7 @@ export function WallScene({ wallIn, wallFeet, rect, drawing, inset, onChange }: 
   const box = useRef<HTMLDivElement>(null);
   const svg = useRef<SVGSVGElement>(null);
   const drag = useRef<Drag | null>(null);
-  const [size, setSize] = useState({ w: 1000, h: 640 });
-
-  useEffect(() => {
-    const el = box.current;
-    if (!el) return;
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setSize({ w: entry.contentRect.width, h: entry.contentRect.height });
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, []);
+  const size = useBox(box, { w: 1000, h: 640 });
 
   const view = viewFor(size, wallIn, rect?.w ?? 0, inset);
   const scale = (LABEL_PX * view.k) / 2.9;

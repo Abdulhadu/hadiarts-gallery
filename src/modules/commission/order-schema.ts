@@ -27,8 +27,6 @@ const ORDER_SIZES = [...SIZE_KEYS, CUSTOM_KEY] as const;
 
 const inches = z
   .number("Enter a number")
-  .min(1, "Enter a size")
-  .max(CUSTOM_MAX_SIDE, `Up to ${CUSTOM_MAX_SIDE} in; write to Hadi for larger`)
   .transform((value) => Math.round(value * 10) / 10)
   .optional();
 
@@ -53,6 +51,14 @@ function checkCustomSize(
     const { customWidthIn: w, customHeightIn: h } = order;
     if (w === undefined) ctx.addIssue({ code: "custom", path: ["customWidthIn"], message: "Enter the width" });
     if (h === undefined) ctx.addIssue({ code: "custom", path: ["customHeightIn"], message: "Enter the height" });
+    for (const [key, value] of [
+      ["customWidthIn", w],
+      ["customHeightIn", h],
+    ] as const) {
+      if (value !== undefined && value > CUSTOM_MAX_SIDE) {
+        ctx.addIssue({ code: "custom", path: [key], message: `Up to ${CUSTOM_MAX_SIDE} in; write to Hadi for larger` });
+      }
+    }
     if (w !== undefined && h !== undefined && (Math.min(w, h) < CUSTOM_MIN.short || Math.max(w, h) < CUSTOM_MIN.long)) {
       ctx.addIssue({
         code: "custom",

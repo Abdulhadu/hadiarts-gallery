@@ -248,6 +248,8 @@ test("on a 320px phone the map and the walking stick do not overlap", async ({ p
   test.skip(info.project.name !== "mobile", "phone layout");
   await page.setViewportSize({ width: 320, height: 700 });
   await page.goto("/virtual-gallery");
+  await expect(page.getByTestId("gallery-map")).toBeVisible();
+  await expect(page.getByTestId("touch-stick")).toBeVisible();
   const map = await page.getByTestId("gallery-map").boundingBox();
   const stick = await page.getByTestId("touch-stick").boundingBox();
   expect(map && stick).toBeTruthy();

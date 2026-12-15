@@ -83,8 +83,6 @@ test("a custom size is typed, seen on the wall, picked from paper sizes and draw
   const [w, h] = drawn.replace(" in", "").split(" × ");
 
   await wall.getByRole("button", { name: "Done, use this size" }).click();
-  await expect(wall.getByLabel("Width")).toHaveValue(w!);
-  await wall.getByRole("button", { name: "Use this size" }).click();
   await expect(wall).toBeHidden();
   await expect(card.getByLabel("Width")).toHaveValue(w!);
   await expect(card.getByLabel("Height")).toHaveValue(h!);
@@ -137,4 +135,41 @@ test("the wall preview has no accessibility problems axe can find", async ({ pag
   expect(results.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`)).toEqual([]);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toBeHidden();
+});
+
+test("on a phone a finger draws the canvas without scrolling the page, and the page scrolls again after", async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, "touch drawing is a phone check");
+  const card = await openCustom(page);
+  await card.getByRole("button", { name: "See it on your wall" }).click();
+  const wall = page.getByRole("dialog", { name: "See it on your wall" });
+  await wall.getByRole("button", { name: "Draw", exact: true }).click();
+  const box = (await wall.getByTestId("wall-scene").boundingBox())!;
+  const from = { x: Math.round(box.x + box.width * 0.25), y: Math.round(box.y + box.height * 0.25) };
+  const cdp = await page.context().newCDPSession(page);
+  const touch = (type: "touchStart" | "touchMove" | "touchEnd", x: number, y: number) =>
+    cdp.send("Input.dispatchTouchEvent", {
+      type,
+      touchPoints: type === "touchEnd" ? [] : [{ x, y, id: 1 }],
+    });
+  const before = await page.evaluate(() => window.scrollY);
+  await touch("touchStart", from.x, from.y);
+  for (let i = 1; i <= 8; i++) await touch("touchMove", from.x + i * 14, from.y + i * 10);
+  await touch("touchEnd", from.x + 112, from.y + 80);
+  await expect(wall.getByTestId("wall-size")).not.toHaveText("24 × 30 in");
+  expect(await page.evaluate(() => window.scrollY)).toBe(before);
+  await wall.getByRole("button", { name: "Done, use this size" }).click();
+  await expect(wall).toBeHidden();
+  expect(await page.evaluate(() => document.documentElement.style.overflow)).toBe("");
+});
+
+test("a leftover custom number does not block a standard size", async ({ page }) => {
+  const card = await openCustom(page);
+  await card.getByLabel("Width").fill("150");
+  await card.getByLabel("Height").fill("0.5");
+  await option(page, "16 × 20 in").click();
+  await page.getByRole("button", { name: "Continue" }).click();
+  await expect(page.getByRole("button", { name: "Choose photos" })).toBeVisible();
 });

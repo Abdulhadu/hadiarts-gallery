@@ -6,6 +6,9 @@ export const CUSTOM_MIN = { short: 8, long: 10 } as const;
 export const CUSTOM_MAX_SIDE = 120;
 export const CUSTOM_PRICED_MAX = { short: 36, long: 48 } as const;
 export const SMALL_SURCHARGE_CENTS = 1000;
+const SMALL_KEY = "12x16";
+const LARGEST_KEY = "30x40";
+const FIT_TOLERANCE_IN = 0.2;
 const CM_PER_INCH = 2.54;
 
 export type SizeUnit = "in" | "cm";
@@ -41,14 +44,14 @@ export function matchCustomSize(width: number, height: number, rows: PriceRow[])
   const long = Math.max(width, height);
   if (short < CUSTOM_MIN.short || long < CUSTOM_MIN.long) return { kind: "too-small" };
   const sized = bySize(rows);
-  const smallest = sized[0];
-  const fit = sized.find(({ dims }) => short <= dims[0] && long <= dims[1]);
+  const within = (a: number, b: number) => a <= b + FIT_TOLERANCE_IN;
+  const fit = sized.find(({ dims }) => within(short, dims[0]) && within(long, dims[1]));
   if (fit) {
-    const exact = fit.dims[0] === short && fit.dims[1] === long;
-    return { kind: "priced", row: fit.row, label: fit.row.label, surcharge: fit === smallest && !exact };
+    const exact = Math.abs(fit.dims[0] - short) <= FIT_TOLERANCE_IN && Math.abs(fit.dims[1] - long) <= FIT_TOLERANCE_IN;
+    return { kind: "priced", row: fit.row, label: fit.row.label, surcharge: fit.row.sizeKey === SMALL_KEY && !exact };
   }
-  const largest = sized.at(-1);
-  if (largest && short <= CUSTOM_PRICED_MAX.short && long <= CUSTOM_PRICED_MAX.long) {
+  const largest = sized.find(({ row }) => row.sizeKey === LARGEST_KEY);
+  if (largest && within(short, CUSTOM_PRICED_MAX.short) && within(long, CUSTOM_PRICED_MAX.long)) {
     return { kind: "priced", row: largest.row, label: largest.row.label, surcharge: false };
   }
   return { kind: "quote" };

@@ -73,6 +73,13 @@ describe("order input", () => {
     expect(paths).toContain("name");
   });
 
+  it("ignores an out of range custom number left behind when a standard size is chosen", () => {
+    const parsed = orderInput.safeParse({ ...validOrder, customWidthIn: 150, customHeightIn: 0.5 });
+    expect(parsed.success).toBe(true);
+    const custom = orderInput.safeParse({ ...validOrder, sizeKey: "custom", customWidthIn: 150, customHeightIn: 30 });
+    expect(custom.error?.issues.map((i) => i.message)).toContain("Up to 120 in; write to Hadi for larger");
+  });
+
   it("drops custom numbers when a standard size is chosen", () => {
     const parsed = orderInput.parse({ ...validOrder, customWidthIn: 24, customHeightIn: 30 });
     expect(parsed.customWidthIn).toBeUndefined();

@@ -1,54 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { formatMoney } from "@/lib/money";
 import type { PriceRow } from "@/modules/commission/commission-types";
-import { cmFrom, customOption, inchesFrom, matchCustomSize, type SizeUnit } from "@/modules/commission/custom-size";
+import { cmFrom, inchesFrom, type SizeUnit } from "@/modules/commission/custom-size";
 import { canvasSizes, PAPER_SIZES, type SizePreset } from "@/modules/commission/size-presets";
-import { defaultPlacement, WALL_FEET, wallInches, type Rect } from "@/modules/commission/wall-geometry";
+import { readoutFor, type Size } from "@/modules/commission/wall-readout";
+import { defaultPlacement, moveRect, WALL_FEET, wallInches, type Rect } from "@/modules/commission/wall-geometry";
+import { useBox } from "./use-box";
 import { WallScene } from "./wall-scene";
-import { WallTools, type Mode, type Readout } from "./wall-tools";
-
-type Size = { w: number; h: number };
+import { WallTools, type Mode } from "./wall-tools";
 
 type Props = {
   rows: PriceRow[];
   initial: Size | null;
-  onApply: (size: Size) => void;
+  unit: SizeUnit;
+  onApply: (size: Size, unit: SizeUnit) => void;
   onClose: () => void;
 };
 
-const show = (inches: number, unit: SizeUnit) => String(unit === "cm" ? cmFrom(inches) : inches);
+const show = (inches: number | undefined, unit: SizeUnit) =>
+  inches === undefined ? "" : String(unit === "cm" ? cmFrom(inches) : inches);
 
-function readoutFor(size: Size | null, rows: PriceRow[]): Readout {
-  if (!size) return { size: "Draw on the wall", detail: "Or type a size", price: "—", error: null };
-  const head = `${size.w} × ${size.h} in`;
-  const cm = `${cmFrom(size.w)} × ${cmFrom(size.h)} cm`;
-  const match = matchCustomSize(size.w, size.h, rows);
-  if (match.kind === "too-small")
-    return { size: head, detail: cm, price: "—", error: "The smallest size is 8 × 10 in." };
-  if (match.kind === "quote")
-    return { size: head, detail: `${cm} · Hadi confirms the price`, price: "Quote", error: null };
-  const cents = customOption(size.w, size.h, rows)?.basePriceCents ?? null;
-  if (cents === null) return { size: head, detail: `${cm} · Hadi confirms the price`, price: "Quote", error: null };
-  return { size: head, detail: `${cm} · priced as ${match.label}`, price: formatMoney(cents, "USD"), error: null };
-}
+const START: Size = { w: 24, h: 30 };
 
-function useBox(ref: React.RefObject<HTMLElement | null>) {
-  const [box, setBox] = useState({ w: 0, h: 0 });
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const observer = new ResizeObserver(([entry]) => {
-      if (entry) setBox({ w: entry.contentRect.width, h: entry.contentRect.height });
-    });
-    observer.observe(el);
-    return () => observer.disconnect();
-  }, [ref]);
-  return box;
-}
-
-export function WallModal({ rows, initial, onApply, onClose }: Props) {
+export function WallModal({ rows, initial, unit: startUnit, onApply, onClose }: Props) {
   const dialog = useRef<HTMLDialogElement>(null);
   const tools = useRef<HTMLDivElement>(null);
   const toolsBox = useBox(tools);
@@ -56,10 +31,11 @@ export function WallModal({ rows, initial, onApply, onClose }: Props) {
   const [feet, setFeet] = useState<number>(WALL_FEET.initial);
   const wallIn = wallInches(feet);
   const [mode, setMode] = useState<Mode>("type");
-  const [unit, setUnit] = useState<SizeUnit>("in");
-  const [size, setSize] = useState<Size | null>(initial ?? { w: 24, h: 30 });
-  const [text, setText] = useState(() => ({ w: show(size?.w ?? 24, "in"), h: show(size?.h ?? 30, "in") }));
-  const [rect, setRect] = useState<Rect | null>(() => (size ? defaultPlacement(size.w, size.h, wallIn) : null));
+  const [unit, setUnit] = useState<SizeUnit>(startUnit);
+  const first = initial ?? START;
+  const [size, setSize] = useState<Size | null>(first);
+  const [text, setText] = useState({ w: show(first.w, startUnit), h: show(first.h, startUnit) });
+  const [rect, setRect] = useState<Rect | null>(() => defaultPlacement(first.w, first.h, wallIn));
 
   useEffect(() => {
     const el = dialog.current;
@@ -73,9 +49,9 @@ export function WallModal({ rows, initial, onApply, onClose }: Props) {
     };
   }, []);
 
-  function place(next: Size | null, feetIn = wallIn) {
+  function place(next: Size | null) {
     setSize(next);
-    setRect(next ? defaultPlacement(next.w, next.h, feetIn) : null);
+    setRect(next ? defaultPlacement(next.w, next.h, wallIn) : null);
   }
 
   function choose(next: Size) {
@@ -86,39 +62,43 @@ export function WallModal({ rows, initial, onApply, onClose }: Props) {
   function typed(key: "w" | "h", value: string) {
     const nextText = { ...text, [key]: value };
     setText(nextText);
-    const w = Number(nextText.w);
-    const h = Number(nextText.h);
-    if (w > 0 && h > 0) place({ w: inchesFrom(w, unit), h: inchesFrom(h, unit) });
+    const parse = (v: string) => (v !== "" && Number(v) > 0 ? inchesFrom(Number(v), unit) : undefined);
+    const otherKey = key === "w" ? "h" : "w";
+    const edited = parse(value);
+    const other = size?.[otherKey] ?? parse(nextText[otherKey]);
+    if (edited === undefined || other === undefined) return place(null);
+    place(key === "w" ? { w: edited, h: other } : { w: other, h: edited });
   }
 
   function changeUnit(next: SizeUnit) {
     setUnit(next);
-    if (size) setText({ w: show(size.w, next), h: show(size.h, next) });
+    setText({ w: show(size?.w, next), h: show(size?.h, next) });
   }
 
   function drawn(next: Rect) {
     setRect(next);
-    if (next.w > 0 && next.h > 0) {
-      setSize({ w: next.w, h: next.h });
-      setText({ w: show(next.w, unit), h: show(next.h, unit) });
-    }
+    const valid = next.w > 0 && next.h > 0;
+    setSize(valid ? { w: next.w, h: next.h } : null);
+    setText(valid ? { w: show(next.w, unit), h: show(next.h, unit) } : { w: "", h: "" });
   }
 
   function changeFeet(value: number) {
     if (!(value >= WALL_FEET.min && value <= WALL_FEET.max)) return;
     setFeet(value);
-    if (size && mode !== "draw") setRect(defaultPlacement(size.w, size.h, wallInches(value)));
+    const tall = wallInches(value);
+    if (!rect || rect.w <= 0) return;
+    setRect(
+      mode === "draw"
+        ? moveRect(rect, { x: rect.x, y: rect.y }, { x: 0, y: 0 }, tall)
+        : defaultPlacement(rect.w, rect.h, tall),
+    );
   }
 
   const readout = readoutFor(size, rows);
 
   function apply() {
     if (!size || readout.error) return;
-    if (mode === "draw") {
-      setMode("type");
-      return;
-    }
-    onApply(size);
+    onApply(size, unit);
     dialog.current?.close();
   }
 
@@ -190,10 +170,7 @@ export function WallModal({ rows, initial, onApply, onClose }: Props) {
           canvases={canvasSizes(rows)}
           current={size}
           onPreset={picked}
-          onRedraw={() => {
-            setRect(null);
-            setSize(null);
-          }}
+          onRedraw={() => drawn({ x: 0, y: 0, w: 0, h: 0 })}
           readout={readout}
           onApply={apply}
         />

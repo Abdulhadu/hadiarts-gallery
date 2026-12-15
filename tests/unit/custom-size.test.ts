@@ -95,6 +95,25 @@ describe("custom size pricing", () => {
   });
 });
 
+describe("custom size review fixes", () => {
+  it("quotes sizes past the largest offered size when 30 by 40 is switched off", () => {
+    const rows = ROWS.map((r) => (r.sizeKey === "30x40" ? { ...r, isActive: false } : r));
+    expect(matchCustomSize(28, 38, rows).kind).toBe("quote");
+    expect(matchCustomSize(34, 46, rows).kind).toBe("quote");
+  });
+
+  it("keeps the cm shown on a size card in that size", () => {
+    expect(price(inchesFrom(41, "cm"), inchesFrom(51, "cm"))).toBe(12000);
+    expect(price(inchesFrom(30, "cm"), inchesFrom(41, "cm"))).toBe(10000);
+    expect(price(inchesFrom(46, "cm"), inchesFrom(61, "cm"))).toBe(15000);
+  });
+
+  it("adds the 10 dollars only to sizes within 12 by 16", () => {
+    const rows = ROWS.map((r) => (r.sizeKey === "12x16" ? { ...r, isActive: false } : r));
+    expect(price(10, 12, rows)).toBe(12000);
+  });
+});
+
 describe("custom size helpers", () => {
   it("converts cm to inches with one decimal", () => {
     expect(inchesFrom(61, "cm")).toBe(24);
