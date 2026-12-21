@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { sql } from "drizzle-orm";
 import { createTestDb, type TestDb } from "../helpers/test-db";
 import { e2eDatabaseUrl } from "./helpers/admin-session";
+import { refreshCachedPages } from "./helpers/refresh-page";
 
 test.describe.configure({ mode: "serial" });
 test.skip(!e2eDatabaseUrl, "needs DATABASE_URL");
@@ -41,6 +42,10 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   await t?.deleteProductsWhereSlugStarts(prefix);
   await t?.cleanup();
+});
+
+test.afterAll(async ({ request }) => {
+  await refreshCachedPages(request, ["/portraits", "/abstract"]);
 });
 
 test("the main photo opens full screen with zoom, next and Escape; the client photo is not in it", async ({ page }) => {
@@ -153,7 +158,8 @@ test("a painting without a size has no room preview but still opens full screen"
   await expect(page.getByRole("button", { name: "Next →" })).toHaveCount(0);
 });
 
-test("the portraits page shows before-and-after pairs", async ({ page }) => {
+test("the portraits page shows before-and-after pairs", async ({ page, request }) => {
+  await refreshCachedPages(request, ["/portraits", "/abstract"]);
   await page.goto("/portraits");
   const section = page.getByRole("region", { name: "From photo to painting" });
   await expect(section.getByRole("link", { name: `Extras pair ${run}` })).toBeVisible();

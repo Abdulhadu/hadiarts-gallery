@@ -30,6 +30,15 @@ describe("pages stay cached for a day", () => {
   );
 });
 
+describe("on-demand revalidation", () => {
+  it.each(["src/app/(site)/[category]/page.tsx", "src/app/(site)/[category]/after/[cursor]/page.tsx"])(
+    "%s keeps dynamic params on, since revalidatePath on a route with them off answers 404 (NoFallbackError)",
+    (path) => {
+      expect(read(path)).not.toMatch(/dynamicParams = false/);
+    },
+  );
+});
+
 describe("deploys", () => {
   it("runs CI on pushes to main and develop", () => {
     expect(read(".github/workflows/ci.yml")).toMatch(/branches: \[main, develop\]/);

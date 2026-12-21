@@ -4,8 +4,6 @@ import { CATEGORIES } from "@/modules/catalog/gallery-page";
 
 export const revalidate = 86400;
 
-export const dynamicParams = false;
-
 export function generateStaticParams() {
   return Object.keys(CATEGORIES).map((category) => ({ category }));
 }

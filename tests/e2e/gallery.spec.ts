@@ -3,6 +3,7 @@ import { expect, test } from "@playwright/test";
 import { sql } from "drizzle-orm";
 import { createTestDb, type TestDb } from "../helpers/test-db";
 import { e2eDatabaseUrl, signInAsAdmin } from "./helpers/admin-session";
+import { refreshCachedPages } from "./helpers/refresh-page";
 
 test.describe.configure({ mode: "serial" });
 test.skip(!e2eDatabaseUrl, "needs DATABASE_URL");
@@ -28,7 +29,12 @@ test.afterAll(async () => {
   await t?.cleanup();
 });
 
-test("the gallery lists published paintings and hides drafts", async ({ page }) => {
+test.afterAll(async ({ request }) => {
+  await refreshCachedPages(request, ["/gallery", "/portraits", "/nature"]);
+});
+
+test("the gallery lists published paintings and hides drafts", async ({ page, request }) => {
+  await refreshCachedPages(request, ["/gallery", "/portraits", "/nature"]);
   await page.goto("/gallery");
   await expect(page.getByRole("heading", { level: 1, name: "Gallery" })).toBeVisible();
   await expect(page.getByRole("link", { name: new RegExp(`Gallery live ${run}`) })).toBeVisible();
