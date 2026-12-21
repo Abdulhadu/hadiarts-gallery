@@ -6,6 +6,12 @@
   NODE_VERSION = "22"
   NEXT_TELEMETRY_DISABLED = "1"
 
+[context.branch-deploy]
+  command = "next build"
+
+[context.deploy-preview]
+  command = "next build"
+
 [[plugins]]
   package = "@netlify/plugin-nextjs"
 

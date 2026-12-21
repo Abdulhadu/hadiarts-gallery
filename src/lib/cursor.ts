@@ -20,3 +20,12 @@ export function decodeCursor(raw: string): Cursor {
     throw new AppError("VALIDATION", "Invalid page cursor");
   }
 }
+
+export function isCursor(raw: string): boolean {
+  try {
+    decodeCursor(raw);
+    return true;
+  } catch {
+    return false;
+  }
+}

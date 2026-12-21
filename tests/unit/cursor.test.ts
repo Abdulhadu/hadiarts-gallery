@@ -33,3 +33,16 @@ describe("cursor bounds", () => {
     expect(() => decodeCursor(wrong)).toThrowError(expect.objectContaining({ code: "VALIDATION" }));
   });
 });
+
+describe("isCursor", () => {
+  it("accepts a cursor this site made", async () => {
+    const { isCursor } = await import("@/lib/cursor");
+    expect(isCursor(encodeCursor({ sortOrder: 4, id }))).toBe(true);
+  });
+
+  it("rejects anything else", async () => {
+    const { isCursor } = await import("@/lib/cursor");
+    expect(isCursor("%%%")).toBe(false);
+    expect(isCursor("bm9wZQ")).toBe(false);
+  });
+});

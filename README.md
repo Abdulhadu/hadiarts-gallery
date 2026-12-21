@@ -55,9 +55,11 @@ recognized, run `npm install -g pnpm@12.26.0` and open a new terminal.
 
 ## Release flow
 
-Every push and pull request runs CI (format, lint, types, unit and database tests, build, browser tests,
-Lighthouse). When CI passes on `main`, the Deploy workflow builds with the Netlify settings, checks that no setting is
-missing or left in test mode (`pnpm launch:check`), applies database migrations, deploys to production and then runs
-`pnpm smoke` against the live site. Pull requests are tested but never deployed, so the free Netlify plan's credits
-are spent only on real releases (about 15 credits per deploy, 300 a month). To go back to an older version, fix
-forward with a new commit, or use Publish deploy on an older deploy in the Netlify dashboard.
+Work happens on the `develop` branch. Every push to `develop` or `main`, and every pull request, runs CI (format,
+lint, types, unit and database tests, build, browser tests, Lighthouse). When CI passes on `develop`, the Deploy
+workflow publishes a branch preview at `develop--hadiarts-gallery.netlify.app` (Netlify login needed, no migrations,
+no production credits for the deploy). When `develop` is ready, open a pull request into `main` and merge it: CI passes
+on `main`, then the Deploy workflow checks the settings (`pnpm launch:check`), applies database migrations, deploys to
+production and runs `pnpm smoke` against the live site. That merge is the only production deploy (about 15 credits;
+the free plan has 300 a month, reset on the 12th). To go back to an older version, fix forward with a new commit, or
+use Publish deploy on an older deploy in the Netlify dashboard.

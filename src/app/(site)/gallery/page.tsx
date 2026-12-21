@@ -1,24 +1,9 @@
-import type { Metadata } from "next";
-import { GalleryView } from "@/components/gallery/gallery-view";
-import { loadGallery } from "@/modules/catalog/gallery-page";
+import { AllPaintings, allGalleryMetadata } from "@/components/gallery/gallery-routes";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "/gallery" },
-  title: "Gallery",
-  description: "Original oil paintings by HadiArts Gallery: portraits, abstract canvases and nature scenes.",
-};
+export const revalidate = 86400;
 
-type Props = { searchParams: Promise<{ cursor?: string }> };
+export const metadata = allGalleryMetadata;
 
-export default async function GalleryPage({ searchParams }: Props) {
-  const { cursor } = await searchParams;
-  const data = await loadGallery(undefined, cursor);
-  return (
-    <GalleryView
-      title="Gallery"
-      intro="Every painting here is an original in oil. Open one to see it larger, read its story and ask about it."
-      data={data}
-      basePath="/gallery"
-    />
-  );
+export default function GalleryPage() {
+  return <AllPaintings />;
 }

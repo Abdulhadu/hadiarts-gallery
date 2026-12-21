@@ -3,7 +3,7 @@ import { site } from "@/lib/site";
 import { sitemapEntries } from "@/modules/seo/structured-data";
 import { hasDatabase, sitemapPaintings } from "@/modules/services";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   if (!hasDatabase()) return sitemapEntries(site.url, [], new Date());

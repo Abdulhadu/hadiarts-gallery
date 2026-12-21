@@ -18,6 +18,8 @@ function refresh(id: string, slug?: string) {
   revalidatePath("/virtual-gallery");
   revalidatePath("/sitemap.xml");
   revalidatePath("/(site)/[category]", "page");
+  revalidatePath("/(site)/gallery/after/[cursor]", "page");
+  revalidatePath("/(site)/[category]/after/[cursor]", "page");
   revalidatePath("/(site)/art/[slug]", "page");
   revalidatePath("/admin/paintings");
   revalidatePath(`/admin/paintings/${id}`);

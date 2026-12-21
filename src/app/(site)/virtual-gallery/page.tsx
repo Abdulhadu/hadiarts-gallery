@@ -3,7 +3,7 @@ import Link from "next/link";
 import { VirtualGallery } from "@/components/gallery3d/virtual-gallery";
 import { loadGallery3d } from "./load-gallery";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "/virtual-gallery" },

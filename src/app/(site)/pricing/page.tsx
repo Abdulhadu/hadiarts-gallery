@@ -7,7 +7,7 @@ import { priceGrid } from "@/modules/commission/price-grid";
 import { loadPrices } from "../commission/load-prices";
 import { loadRateTable } from "../commission/load-shipping";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "/pricing" },

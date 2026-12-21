@@ -4,6 +4,7 @@ import { PaintingCard } from "@/components/art/painting-card";
 import { cn } from "@/lib/cn";
 import type { GalleryData } from "@/modules/catalog/gallery-page";
 import { CATEGORIES } from "@/modules/catalog/gallery-page";
+import { galleryPageHref } from "@/modules/catalog/gallery-links";
 
 type Props = {
   title: string;
@@ -60,7 +61,7 @@ export function GalleryView({ title, intro, active, data, basePath, children }: 
       {data.nextCursor ? (
         <div className="mt-6 text-center">
           <Link
-            href={`${basePath}?cursor=${encodeURIComponent(data.nextCursor)}`}
+            href={galleryPageHref(basePath, data.nextCursor)}
             className="border-charcoal/25 hover:border-sienna inline-flex min-h-12 items-center rounded-[2px] border px-6"
           >
             More paintings

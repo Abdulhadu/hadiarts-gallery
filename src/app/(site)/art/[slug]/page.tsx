@@ -15,7 +15,7 @@ import { breadcrumbJsonLd, paintingJsonLd, sharingImage } from "@/modules/seo/st
 import { dimensionsLabel, frameFor, galleryCards, priceLabel, responsiveImage } from "@/modules/catalog/display";
 import { catalogService, hasDatabase } from "@/modules/services";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export function generateStaticParams() {
   return [];

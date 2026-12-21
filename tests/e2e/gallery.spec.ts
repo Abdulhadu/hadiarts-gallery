@@ -45,10 +45,16 @@ test("category pages filter by category and unknown paths are 404", async ({ pag
   expect(response?.status()).toBe(404);
 });
 
-test("a tampered page cursor still shows the gallery", async ({ page }) => {
+test("an old query-string page address still shows the gallery", async ({ page }) => {
   const response = await page.goto("/gallery?cursor=%25%25%25");
   expect(response?.status()).toBe(200);
   await expect(page.getByRole("heading", { level: 1, name: "Gallery" })).toBeVisible();
+});
+
+test("a tampered page cursor in the path is 404, so junk pages are never cached", async ({ page }) => {
+  expect((await page.goto("/gallery/after/not-a-cursor"))?.status()).toBe(404);
+  expect((await page.goto("/portraits/after/not-a-cursor"))?.status()).toBe(404);
+  expect((await page.goto("/sculptures/after/not-a-cursor"))?.status()).toBe(404);
 });
 
 test("the painting page shows its photos in their shape, details, story and enquiry links", async ({ page }) => {

@@ -16,7 +16,7 @@ import { fiverrReviews, reviewStats, visibleReviews } from "@/modules/content/re
 import { organizationJsonLd } from "@/modules/seo/structured-data";
 import { catalogService, hasDatabase } from "@/modules/services";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export const metadata: Metadata = { alternates: { canonical: "/" } };
 

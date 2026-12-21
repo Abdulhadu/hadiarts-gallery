@@ -7,7 +7,7 @@ import { env } from "@/lib/env";
 import { toHomeWorks, type HomeWork } from "@/modules/catalog/home-works";
 import { catalogService, hasDatabase } from "@/modules/services";
 
-export const revalidate = 3600;
+export const revalidate = 86400;
 
 export const metadata: Metadata = {
   alternates: { canonical: "/about" },
